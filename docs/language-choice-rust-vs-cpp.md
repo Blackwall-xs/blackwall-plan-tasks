@@ -45,14 +45,14 @@ stutter, and the two projects below would not run games at all.
 
 Measured on this workstation, 2026-12-02, excluding build output:
 
-- `E:\Workspace\Projects\PORTO\VictoryNative`: **257,507 lines of Rust**,
-  zero C++ sources.
+- The team's earlier translation-layer codebase (VictoryNative, private):
+  **257,507 lines of Rust**, zero C++ sources.
 
 VictoryNative is exactly the kind of system the claim says Rust cannot do:
 it injects into a running Xbox Series title, hooks the engine's own
 functions, and translates D3D12.X draws to PC D3D12 without emulating
-console hardware. It works. Its measured problems (documented in the PORTO
-plan) are translation-coverage problems, not language problems.
+console hardware. It works. Its measured problems are translation-coverage
+problems, not language problems.
 
 ## Upstream evidence: XSEmu Core is Rust
 
@@ -122,7 +122,7 @@ Where performance actually lives in this kind of project, in any language:
 - how much work is hoisted out of the per-frame path into warm-up.
 
 None of these change with the language. They change with design and
-measurement. The PORTO plan already encodes this: every idea is measured
+measurement. The team's plan already encodes this: every idea is measured
 before the core code starts.
 
 ## Decision
@@ -137,7 +137,7 @@ before the core code starts.
   component in C++ and talking to the Rust core over a C ABI is a valid,
   measured decision.
 - **Any component-level language choice must carry a measurement**, the
-  same gate the PORTO plan applies to everything else.
+  same gate this plan applies to everything else.
 
 ## Projects to study (input for the initial documentation)
 
@@ -145,7 +145,7 @@ before the core code starts.
 |---|---|---|
 | [zortos293/XSEmu](https://github.com/zortos293/XSEmu) | Rust core, Qt 6 launcher | The direct model: PE loader, import routing, HLE in `crates/xcl/src/hle`, D3D12.X layer, RDNA2 to DXIL recompiler. GPL-3.0. |
 | [xsemu.org docs](https://xsemu.org/docs/) | - | Runner CLI (`inspect`, `disasm`, `shaders`, `warm-up`), `xcl.toml`, stub reporting via `logs/report.json`. |
-| [moesuito-dev/victory-native](https://github.com/moesuito-dev/victory-native) | Rust | Local reference at `E:\Workspace\Projects\PORTO\VictoryNative`. Per-draw translation layer; its measured costs are why PORTO exists. |
+| VictoryNative (the team's earlier translation layer, private repository) | Rust | Per-draw translation layer measured by this team: 257,507 lines of working Rust doing exactly this kind of work. |
 | [DexNom/VIctory](https://github.com/DexNom/VIctory) and [avatarmanz/VIctory-7900XTX](https://github.com/avatarmanz/VIctory-7900XTX) | Rust | Community runner forks shipped in the XSEmu launcher; examples of GPU-specific code paths on top of XCL. |
 | [xemu-project/xemu](https://github.com/xemu-project/xemu) | C++ | Xbox 360 full emulation. The contrast case: why full emulation is heavier than a translation layer. |
 | [xenia-project/xenia](https://github.com/xenia-project/xenia) | C++ | Xbox 360, strong shader emulation design notes. |

@@ -21,9 +21,9 @@ shaders (RDNA2 to DXIL) without emulating console hardware.
 
 ## 3. Method
 
-The method is the one this team already runs on PORTO: measured,
-spec-driven, one change per PR, task files with closed scope, issues as live
-state, PR classes A/B/C. Details in [`AGENTS.md`](AGENTS.md) and
+The method is measured, spec-driven, one change per PR, task files with
+closed scope, issues as live state, PR classes A/B/C. Details in
+[`AGENTS.md`](AGENTS.md) and
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## 4. Stages

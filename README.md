@@ -9,7 +9,7 @@ process documents. Core code lives in its own repository once it starts.
 
 ## Method
 
-This project runs on the same method the PORTO project proved:
+This project runs on a disciplined, measured method:
 
 - **Scope lives in task files**, one file per task under
   [`docs/tasks/`](docs/tasks/README.md), with a closed scope and acceptance
