@@ -28,7 +28,9 @@ Scope and live state are deliberately split (the "two halves"):
 | **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels, claimed branch and files | `tools/task.ps1` and `gh`, never a PR |
 
 A task is claimable when its issue has the `ready` label, no assignee and no
-open blocker. Claim it before writing anything:
+open blocker. The board is
+[github.com/orgs/Blackwall-VI/projects/1](https://github.org/orgs/Blackwall-VI/projects/1).
+Claim it before writing anything:
 
 ```
 pwsh tools/task.ps1 claim E1 -Branch e/e1-first-study -Files docs/re/first-study.md
@@ -110,3 +112,12 @@ There is no hosted CI yet; Shard owns bringing CI up. Until gates exist, a
 PR's "Local gates" section says `n/a: no gates yet in this repo`. The first
 CI task defines them; after that, a PR without a pasted gate summary is sent
 back.
+
+## 7. Known gaps
+
+- **Branch protection is not enforced on GitHub**: this is a private repo on
+  the org's free plan, and GitHub requires GitHub Pro for branch rules on
+  private repositories. The `main is sacred` rule is enforced by review only
+  until the org upgrades or the repo goes public.
+- The board is not auto-synced by `tools/task.ps1`; issue labels are the
+  source of truth and the board follows by hand.

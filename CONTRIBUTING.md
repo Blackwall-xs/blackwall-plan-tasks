@@ -9,7 +9,7 @@ without breaking `main`. The task system details live in
 1. **Read the rules.** Read [`AGENTS.md`](AGENTS.md) and this file. If you
    use an AI agent, tell it to read both first.
 2. **Find a free task.** Run `pwsh tools/task.ps1 list`, or look at the
-   org project board. A free task has the `ready` label, no assignee and no
+   [task board](https://github.com/orgs/Blackwall-VI/projects/1). A free task has the `ready` label, no assignee and no
    open blocker.
 3. **Claim it before you write anything.**
 
@@ -69,6 +69,7 @@ information is missing. If you need a decision, label the issue
 
 1. If the PR closed a task: close its issue with the PR link, the numbers
    and the next step.
-2. Check the board reflects the new state (`pwsh tools/task.ps1 list`).
+2. Check the board reflects the new state (`pwsh tools/task.ps1 list`); the
+   board's issue fields are updated by hand until a task needs automation.
 3. If the PR changed a result or a stage's status, update
    [`docs/STATUS.md`](docs/STATUS.md) in the same PR or right after.

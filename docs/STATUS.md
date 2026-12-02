@@ -15,3 +15,7 @@ the same PR that produced it. Dated entries, newest first.
 - No CI yet (Shard owns it). No gates defined yet. No tasks defined yet.
 - Licence: GPL-3.0-or-later, org-wide, so any future derivation from the
   XCL ecosystem is compliant from day one.
+- Task board: [github.com/orgs/Blackwall-VI/projects/1](https://github.com/orgs/Blackwall-VI/projects/1).
+- Branch protection on `main` is not enforceable on GitHub (private repo,
+  org free plan); the rule is review-only until the org upgrades to GitHub
+  Pro.
