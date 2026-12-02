@@ -1,0 +1,20 @@
+# Glossary
+
+A new or sharpened term goes here, in the same PR that starts using it.
+
+| Term | Meaning |
+|---|---|
+| **Title** | A game built with the Xbox Series X|S GDK; what the runner runs. |
+| **Title runner** | A program that loads and runs a title on Windows without emulating console hardware. |
+| **XCL** | The translation layer the XSEmu ecosystem builds on: console library replacements, D3D12.X translation, shader recompilation. |
+| **D3D12.X** | The console's Direct3D 12 variant; its device slots, descriptor heaps, command lists and `PresentX` map onto PC D3D12. |
+| **RDNA2** | The AMD GPU instruction set the console's shaders are compiled to; the runner recompiles it to HLSL and then DXIL. |
+| **DXIL** | DirectX Intermediate Language, what PC D3D12 drivers consume. |
+| **HLE** | High-level emulation: reimplementing a console library's API on top of host services instead of emulating hardware. |
+| **PE loader** | The piece that maps a title's EXE and DLLs into the runner's process: relocations, imports, delay-loads, TLS callbacks, exception tables. |
+| **Import routing** | Where each import of a title goes: our replacement, the title's own DLL, the Windows DLL of the same name, or a logged stub. |
+| **Stub** | A not-implemented function that logs the call; `report.json` lists them after a run. |
+| **Warm-up** | Pre-building shader pipelines before play so the first run does not stall. |
+| **Task file** | The closed-scope file under `docs/tasks/` that defines one task: what to build, what is out of scope, acceptance criteria. |
+| **Claim** | Reserving a task through `tools/task.ps1`, recorded on the task's issue. |
+| **PR class** | A (document, study, spec), B (code behind an off switch), C (behaviour on by default). Decides the evidence needed to merge. |

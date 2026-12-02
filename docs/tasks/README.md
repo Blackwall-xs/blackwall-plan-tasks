@@ -1,0 +1,66 @@
+# Tasks
+
+Every task of the plan has one file here, with a closed scope: what to
+build, what is out of scope, the acceptance criteria and what happens if it
+fails.
+
+## Two halves
+
+| | Where | Changes by |
+|---|---|---|
+| **Scope** (this folder) | `docs/tasks/<track>/<ID>-<slug>.md` | a PR (class A) |
+| **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels `ready`/`blocked`/`in-progress`, claimed branch and files, progress | [`tools/task.ps1`](../../tools/task.ps1) and `gh`, never a PR |
+
+## Folders and names
+
+| Folder | Track | Prefix |
+|---|---|---|
+| [`bench/`](bench/) | bench and measurement | `M` |
+| [`studies/`](studies/) | studies and reverse engineering | `E` |
+| [`poc/`](poc/) | proofs of concept behind a switch | `V` |
+| [`core/`](core/) | core runner work, once the core repo exists | `N` |
+
+File names pad the number to two digits so they sort (`E01-...`, `E17-...`);
+everywhere else the ID is written without padding (`E1`). A sub-task adds a
+letter (`V03a-...` for `V3a`).
+
+## Front matter
+
+| Field | Meaning |
+|---|---|
+| `id`, `title` | the task's ID and name, as in the issue title |
+| `kind` | only `parent`, for a task split into sub-tasks; it is never claimed itself |
+| `track`, `stage` | as in [`PLAN.md`](../../PLAN.md) sections 4 and 8 |
+| `status` | `open`, `done` or `dropped`. **Only the closing PR changes it.** `ready` and `blocked` are live state and live on the issue |
+| `issue` | the GitHub issue number |
+| `blocked_by` | task IDs that must be `done` first |
+| `requires_gates` | gates that must be green first (none defined yet) |
+| `feeds_gates` | gates this task produces evidence for |
+| `repo` | where the work happens: `blackwall-private` or the core repo |
+| `files` | the files the task writes |
+| `profile` | who can do it: RE, Rust, GPU, measurement, infra, CI |
+| `adrs` | the ADRs that bind the task |
+
+## Life of a task
+
+1. **Defined:** a PR adds the file (from [`template.md`](template.md)) and
+   its row in [`PLAN.md`](../../PLAN.md) section 8; a maintainer creates the
+   issue titled `<ID> - <name>` with the `task` label and the native
+   blocking edges.
+2. **Ready:** every `blocked_by` task is `done`; the issue gets `ready`.
+3. **Claimed:** someone runs
+   `pwsh tools/task.ps1 claim <ID> -Branch <branch> -Files <files>`, which
+   assigns them, adds `in-progress`, removes `ready` and posts the claim
+   block. One task, one owner.
+4. **Delivered:** the PR that meets the acceptance criteria sets
+   `status: done` and fills the "Outcome" section.
+5. **Closed:** after the merge, the merger closes the issue with the PR
+   link, the numbers and the next step.
+
+## Changing a task's scope
+
+A scope change is a PR to the task file, reviewed like code. If it changes
+a dependency between tasks or a decision, it also changes
+[`PLAN.md`](../../PLAN.md) or an ADR in the same PR. Splitting a task adds
+files and sub-issues, one issue per sub-task so that each has its own lock;
+the parent file gets `kind: parent` and lists its children.

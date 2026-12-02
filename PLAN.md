@@ -1,0 +1,71 @@
+# PLAN - Blackwall
+
+The living spec. Every stage, gate and task of the project is either here or
+linked from here. If a decision changes a goal, a gate or the order, this
+file changes in the same PR.
+
+## 1. Goal
+
+An experimental title runner for Xbox Series X|S (GDK) games on Windows x64,
+built clean-room by the Blackwall-VI team. The runner maps a title's own x64
+code onto the host CPU, replaces the console libraries Windows does not
+have, and translates the title's graphics calls (D3D12.X to PC D3D12) and
+shaders (RDNA2 to DXIL) without emulating console hardware.
+
+## 2. Non-goals
+
+- No emulation of console CPU or hardware.
+- No support for obtaining games: the runner takes unpacked titles the user
+  already owns.
+- No game data in any repository of this org.
+
+## 3. Method
+
+The method is the one this team already runs on PORTO: measured,
+spec-driven, one change per PR, task files with closed scope, issues as live
+state, PR classes A/B/C. Details in [`AGENTS.md`](AGENTS.md) and
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## 4. Stages
+
+| Stage | What it is | Gate to leave it |
+|---|---|---|
+| 0 - Foundation | This repo, the task system, CI, the language decision | CI green on a trivial PR |
+| 1 - Studies | Reverse engineering and reading: XCL behaviour, D3D12.X surface, RDNA2 shader containers | Each study card closed with an evidence level |
+| 2 - Proofs of concept | Small pieces behind switches, each with its own metric | PoC proves its claim or is parked in `exp/` |
+| 3 - Core | The runner itself, in its own repo, only after stage 2 evidence | First title boots to a frame |
+| 4 - Fidelity and reach | More titles, performance, caches, warm-up | Measured per title |
+
+## 5. Gates
+
+No gates are defined yet. The first CI task defines the gate commands; gate
+IDs (`G1`, `G2`, ...) are assigned then and listed here.
+
+## 6. Repos
+
+| Repo | What lives there | Visibility |
+|---|---|---|
+| `Blackwall-VI/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
+| core repo | the runner code, Rust by default | decided when created |
+
+## 7. Team
+
+| Who | Role |
+|---|---|
+| 7lokii | maintainer, owner |
+| Shard | maintainer, CI and documentation |
+
+Both maintainers merge; nobody merges their own PR.
+
+## 8. Task index
+
+Tasks are added by PR: a task file under `docs/tasks/<track>/` plus its row
+here plus its issue. The issue holds the live state; this table holds the
+scope links only.
+
+| ID | Task | Track | Status | Task file |
+|---|---|---|---|---|
+| (none yet) | | | | |
+
+Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
+Numbers pad to two digits in file names (`E01-...`), not in prose (`E1`).

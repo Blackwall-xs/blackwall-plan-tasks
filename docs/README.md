@@ -1,0 +1,19 @@
+# docs
+
+The map of every document in this repository.
+
+| Path | What it is |
+|---|---|
+| [`../PLAN.md`](../PLAN.md) | The master plan: goal, stages, gates, task index |
+| [`STATUS.md`](STATUS.md) | The current measured state, updated by PRs that change it |
+| [`language-choice-rust-vs-cpp.md`](language-choice-rust-vs-cpp.md) | The language decision record, with evidence |
+| [`tasks/`](tasks/README.md) | Task files, one per task, closed scope |
+| [`adr/`](adr/README.md) | Architecture decision records |
+| [`re/`](re/) | Reverse-engineering findings, with A/B/C evidence levels |
+
+## Rules that live across these folders
+
+- Scope changes are PRs, reviewed like code.
+- A finding without an evidence level is a rumour; label it A (proven), B
+  (consistent evidence) or C (single observation).
+- The PR that closes a task fills the task file's "Outcome" section.

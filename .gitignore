@@ -1,0 +1,15 @@
+# Windows junk
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Build output (the core repo will carry its own)
+bin/
+obj/
+target/
+
+# Logs and local state
+*.log
