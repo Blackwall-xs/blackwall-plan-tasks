@@ -26,7 +26,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Repo = 'Blackwall-VI/Blackwall-private'
+$Owner = 'Blackwall-VI'
+$RepoName = 'Blackwall-private'
+$Repo = "$Owner/$RepoName"
 $TaskLabel = 'task'
 $ReadyLabel = 'ready'
 $InProgressLabel = 'in-progress'
@@ -45,19 +47,23 @@ function Invoke-Gh {
 }
 
 # Every open task issue, parsed: Number, Id, Title, Assignees, Labels.
+# Vai por GraphQL: o REST list (repos/.../issues) ficou atrás num repo
+# recém-criado e devolvia vazio com a issue aberta e labeled.
 function Get-Tasks {
-    $json = Invoke-Gh @('issue', 'list', '-R', $Repo, '--label', $TaskLabel,
-        '--state', 'open', '--limit', '200',
-        '--json', 'number,title,assignees,labels,updatedAt')
-    $issues = @($json | ConvertFrom-Json)
-    foreach ($i in $issues) {
+    $query = 'query{repository(owner:"' + $Owner + '",name:"' + $RepoName + '"){issues(first:100,states:OPEN){nodes{number title updatedAt labels(first:20){nodes{name}} assignees(first:5){nodes{login}}}}}}'
+    $json = Invoke-Gh @('api', 'graphql', '-f', "query=$query")
+    $data = $json | ConvertFrom-Json
+    $nodes = @($data.data.repository.issues.nodes)
+    foreach ($i in $nodes) {
+        $labels = @($i.labels.nodes | ForEach-Object { $_.name })
+        if ($labels -notcontains $TaskLabel) { continue }
         $id = ($i.title -split ' - ', 2)[0]
         [pscustomobject]@{
             Number    = $i.number
             Id        = $id
             Title     = $i.title
-            Assignees = @($i.assignees | ForEach-Object { $_.login })
-            Labels    = @($i.labels | ForEach-Object { $_.name })
+            Assignees = @($i.assignees.nodes | ForEach-Object { $_.login })
+            Labels    = $labels
             Updated   = $i.updatedAt
         }
     }
@@ -112,7 +118,7 @@ switch ($Command) {
                      elseif ($t.Labels -contains $ReadyLabel) { 'ready' }
                      else { 'sem label de estado' }
             $who = if ($t.Assignees.Count -gt 0) { '@' + ($t.Assignees -join ', @') } else { '-' }
-            Write-Host ("  {0,-6} #{1,-6} {2,-12} {3,-20} {4}" -f $t.Id, "#$($t.Number)", $state, $who, $t.Title)
+            Write-Host ("  {0,-6} #{1,-5} {2,-12} {3,-20} {4}" -f $t.Id, $t.Number, $state, $who, $t.Title)
         }
         exit 0
     }
