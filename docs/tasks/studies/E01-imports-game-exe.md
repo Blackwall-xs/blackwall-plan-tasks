@@ -18,19 +18,24 @@ adrs: []
 
 ## What to build
 
-A reverse engineering report listing all imports of the title executable (Xbox Series build), separating Windows functions (478 present) from those coming from console DLLs (109: AcpHal, XCRDAPI, XboxBvhBuilder, amd_fidelityfx_loader_xbox, chad, d3d12_xs, xapu, xg_xs, xmem, Bink2Scarlett, libHttpClient.GDK). The report goes in `docs/re/imports-game-exe.md` with evidence level A/B/C.
+A reverse engineering report listing every import of the title executable (Xbox Series build), separating native Windows functions from those coming from console libraries. The report goes in `docs/re/imports-game-exe.md` with evidence level A/B/C.
 
 ## Scope
 
 **In scope:**
-- List the 587 total imports of the exe
-- Classify each import: native Windows vs console DLL
-- For each console DLL, list the functions and their known parameters
+- List every import of the executable
+- Classify each import: native Windows vs console library
+- For each console library, list the functions and their known parameters
 - Evidence level for each finding
 
 **Out of scope:**
-- Implement any of the DLLs (that is a core task, stage 3)
+- Implement any of the console libraries (that is a core task, stage 3)
 - Download or distribute game files
+- Extracted data in this task file. Import counts, library names and any
+  other table taken from the binary are game data under `AGENTS.md` section
+  4, so this file holds scope only (decision taken in review of PR #2). What
+  the report itself records, and how, is decided in the PR that writes
+  `docs/re/imports-game-exe.md` and reviewed against that same rule.
 
 ## Acceptance criteria
 
