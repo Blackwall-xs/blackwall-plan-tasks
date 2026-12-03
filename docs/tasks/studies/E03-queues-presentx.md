@@ -1,11 +1,11 @@
 ---
-id: E03
-title: Filas de comando e PresentX
+id: E3
+title: Command queues and PresentX
 track: study
 stage: 1
 status: open
 issue: 0
-blocked_by: [E01, E02]
+blocked_by: [E1, E2]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-private
@@ -14,28 +14,28 @@ profile: [RE, GPU]
 adrs: []
 ---
 
-# E03 - Filas de comando e PresentX
+# E3 - Command queues and PresentX
 
 ## What to build
 
-Um relatório de engenharia reversa que documenta as filas de comando do console: slots 16/17 (Signal/Wait), 20 (GetDesc), 35 (ExecuteCommandListsX), 32 (PresentX), e como a vtable da fila do PC acaba em 0x98 enquanto o PresentX é o slot 0x100 da fila do console. O relatório fica em `docs/re/queues-presentx.md` com nível de evidência.
+A reverse engineering report documenting the console command queues: slots 16/17 (Signal/Wait), 20 (GetDesc), 35 (ExecuteCommandListsX), 32 (PresentX), and how the PC queue vtable ends at 0x98 while PresentX is slot 0x100 of the console queue. The report goes in `docs/re/queues-presentx.md` with evidence level.
 
 ## Scope
 
 **In scope:**
-- Mapear slots da vtable da fila de comando do console
-- Documentar o comportamento de PresentX (cópia do render target do plano 0 para swap chain DXGI)
-- Documentar ExecuteCommandListsX e Signal/Wait
+- Map the console command queue vtable slots
+- Document PresentX behavior (render target copy from plane 0 to DXGI swap chain)
+- Document ExecuteCommandListsX and Signal/Wait
 
 **Out of scope:**
-- Implementar filas (task de core)
+- Implement queues (core task)
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/queues-presentx.md` com slots mapeados
-- [ ] Comportamento de PresentX documentado
-- [ ] Nível de evidência atribuído
+- [ ] Report in `docs/re/queues-presentx.md` with mapped slots
+- [ ] PresentX behavior documented
+- [ ] Evidence level assigned
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task)
+(filled by the PR that closes the task)

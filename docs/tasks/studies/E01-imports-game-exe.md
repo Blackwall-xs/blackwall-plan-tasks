@@ -1,6 +1,6 @@
 ---
-id: E01
-title: Imports do game_scarlett_master.exe
+id: E1
+title: Imports of the title executable
 track: study
 stage: 1
 status: open
@@ -14,31 +14,31 @@ profile: [RE]
 adrs: []
 ---
 
-# E01 - Imports do game_scarlett_master.exe
+# E1 - Imports of the title executable
 
 ## What to build
 
-Um relatório de engenharia reversa que lista todos os imports do `game_scarlett_master.exe` (build Xbox Series v1.0.2.1), separando funções do Windows (478 existentes) das que vêm das DLLs do console (109: AcpHal, XCRDAPI, XboxBvhBuilder, amd_fidelityfx_loader_xbox, chad, d3d12_xs, xapu, xg_xs, xmem, Bink2Scarlett, libHttpClient.GDK). O relatório fica em `docs/re/imports-game-exe.md` com nível de evidência A/B/C.
+A reverse engineering report listing all imports of the title executable (Xbox Series build), separating Windows functions (478 present) from those coming from console DLLs (109: AcpHal, XCRDAPI, XboxBvhBuilder, amd_fidelityfx_loader_xbox, chad, d3d12_xs, xapu, xg_xs, xmem, Bink2Scarlett, libHttpClient.GDK). The report goes in `docs/re/imports-game-exe.md` with evidence level A/B/C.
 
 ## Scope
 
 **In scope:**
-- Listar os 587 imports totais do exe
-- Classificar cada import: Windows nativo vs DLL do console
-- Para cada DLL do console, listar as funções e seus parâmetros conhecidos
-- Nível de evidência para cada descoberta
+- List the 587 total imports of the exe
+- Classify each import: native Windows vs console DLL
+- For each console DLL, list the functions and their known parameters
+- Evidence level for each finding
 
 **Out of scope:**
-- Implementar qualquer uma das DLLs (isso é task de core, estágio 3)
-- Baixar ou distribuir arquivos do jogo
+- Implement any of the DLLs (that is a core task, stage 3)
+- Download or distribute game files
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/imports-game-exe.md` com a lista completa de imports
-- [ ] Cada import classificado como Windows ou console
-- [ ] Nível de evidência (A/B/C) atribuído a cada grupo de DLLs do console
-- [ ] O relatório cita o comando usado para extrair a tabela de imports (ex: `dumpbin /imports`)
+- [ ] Report in `docs/re/imports-game-exe.md` with the complete import list
+- [ ] Each import classified as Windows or console
+- [ ] Evidence level (A/B/C) assigned to each console DLL group
+- [ ] The report cites the command used to extract the import table (e.g. `dumpbin /imports`)
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task: o que foi provado, com números, e o próximo passo)
+(filled by the PR that closes the task: what was proven, with numbers, and the next step)

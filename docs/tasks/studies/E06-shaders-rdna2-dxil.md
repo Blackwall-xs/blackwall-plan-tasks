@@ -1,11 +1,11 @@
 ---
-id: E06
-title: Tradutor de shaders RDNA2 para DXIL
+id: E6
+title: RDNA2 to DXIL shader translator
 track: study
 stage: 1
 status: open
 issue: 0
-blocked_by: [E02, E04]
+blocked_by: [E2, E4]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-private
@@ -14,29 +14,29 @@ profile: [RE, GPU]
 adrs: []
 ---
 
-# E06 - Tradutor de shaders RDNA2 para DXIL
+# E6 - RDNA2 to DXIL shader translator
 
 ## What to build
 
-Um relatório de engenharia reversa que documenta o formato dos containers de shaders RDNA2 do Xbox Series, como eles são compilados, e o que é necessário para traduzi-los para DXIL (o formato usado pelo PC via DXC). O relatório fica em `docs/re/shaders-rdna2-dxil.md` com nível de evidência.
+A reverse engineering report documenting the Xbox Series RDNA2 shader container format, how they are compiled, and what is needed to translate them to DXIL (the format used by PC via DXC). The report goes in `docs/re/shaders-rdna2-dxil.md` with evidence level.
 
 ## Scope
 
 **In scope:**
-- Documentar o formato dos containers de shader RDNA2
-- Documentar como o jogo carrega e usa shaders
-- Propostas de tradução RDNA2 -> DXIL
+- Document the RDNA2 shader container format
+- Document how the game loads and uses shaders
+- RDNA2 -> DXIL translation proposals
 
 **Out of scope:**
-- Implementar o tradutor de shaders (task de core, estágio 2 PoC)
-- Baixar ou distribuir shaders do jogo
+- Implement the shader translator (core task, stage 2 PoC)
+- Download or distribute game shaders
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/shaders-rdna2-dxil.md`
-- [ ] Formato de shader documentado
-- [ ] Nível de evidência atribuído
+- [ ] Report in `docs/re/shaders-rdna2-dxil.md`
+- [ ] Shader format documented
+- [ ] Evidence level assigned
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task)
+(filled by the PR that closes the task)

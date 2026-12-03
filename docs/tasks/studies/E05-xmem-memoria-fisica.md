@@ -1,11 +1,11 @@
 ---
-id: E05
-title: XMem e memória física do console
+id: E5
+title: XMem and console physical memory
 track: study
 stage: 1
 status: open
 issue: 0
-blocked_by: [E01]
+blocked_by: [E1]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-private
@@ -14,28 +14,28 @@ profile: [RE]
 adrs: []
 ---
 
-# E05 - XMem e memória física do console
+# E5 - XMem and console physical memory
 
 ## What to build
 
-Um relatório de engenharia reversa que documenta como o XMem do console aloca páginas físicas, como o jogo trata memória do jogo como memória da GPU, e como mapear endereços de memória do jogo para recursos de PC. O relatório fica em `docs/re/xmem-memoria-fisica.md` com nível de evidência.
+A reverse engineering report documenting how the console XMem allocates physical pages, how the game treats game memory as GPU memory, and how to map game memory addresses to PC resources. The report goes in `docs/re/xmem-memoria-fisica.md` with evidence level.
 
 ## Scope
 
 **In scope:**
-- Documentar alocação de páginas físicas pelo XMem
-- Documentar o problema "memória do jogo = memória da GPU"
-- Propostas de mapeamento de endereços
+- Document physical page allocation by XMem
+- Document the "game memory = GPU memory" problem
+- Address mapping proposals
 
 **Out of scope:**
-- Implementar XMem (task de core)
+- Implement XMem (core task)
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/xmem-memoria-fisica.md`
-- [ ] Alocação de páginas físicas documentada
-- [ ] Nível de evidência atribuído
+- [ ] Report in `docs/re/xmem-memoria-fisica.md`
+- [ ] Physical page allocation documented
+- [ ] Evidence level assigned
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task)
+(filled by the PR that closes the task)

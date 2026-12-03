@@ -1,11 +1,11 @@
 ---
-id: E04
-title: Descritores e heaps de recurso
+id: E4
+title: Descriptors and resource heaps
 track: study
 stage: 1
 status: open
 issue: 0
-blocked_by: [E02]
+blocked_by: [E2]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-private
@@ -14,29 +14,29 @@ profile: [RE, GPU]
 adrs: []
 ---
 
-# E04 - Descritores e heaps de recurso
+# E4 - Descriptors and resource heaps
 
 ## What to build
 
-Um relatório de engenharia reversa que documenta como descritores são endereços crus no console (32 bytes para views, 16 para samplers, endereço de GPU igual ao de CPU), como descriptor heaps são colocados e traduzidos, e como CBVs com endereço fora de buffers de PC derrubam o device (INVALID_CALL). O relatório fica em `docs/re/descriptors-heaps.md` com nível de evidência.
+A reverse engineering report documenting how descriptors are raw addresses on the console (32 bytes for views, 16 for samplers, GPU address equal to CPU address), how descriptor heaps are placed and translated, and how CBVs with an address outside PC buffers crash the device (INVALID_CALL). The report goes in `docs/re/descriptors-heaps.md` with evidence level.
 
 ## Scope
 
 **In scope:**
-- Documentar layout de descritores do console
-- Documentar criação e tradução de descriptor heaps
-- Documentar o problema de CBVs com endereços de memória do jogo vs PC
+- Document console descriptor layout
+- Document descriptor heap creation and translation
+- Document the CBV problem with game memory addresses vs PC
 
 **Out of scope:**
-- Implementar descritores (task de core)
+- Implement descriptors (core task)
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/descriptors-heaps.md`
-- [ ] Layout de descritores documentado
-- [ ] Problemas console vs PC registrados
-- [ ] Nível de evidência atribuído
+- [ ] Report in `docs/re/descriptors-heaps.md`
+- [ ] Descriptor layout documented
+- [ ] Console vs PC problems recorded
+- [ ] Evidence level assigned
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task)
+(filled by the PR that closes the task)

@@ -1,11 +1,11 @@
 ---
-id: E02
-title: Device D3D12.X e vtable do console
+id: E2
+title: Device D3D12.X and console vtable
 track: study
 stage: 1
 status: open
 issue: 0
-blocked_by: [E01]
+blocked_by: [E1]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-private
@@ -14,31 +14,31 @@ profile: [RE, GPU]
 adrs: []
 ---
 
-# E02 - Device D3D12.X e vtable do console
+# E2 - Device D3D12.X and console vtable
 
 ## What to build
 
-Um relatório de engenharia reversa que documenta a vtable do device D3D12.X do console: slots conhecidos (78-82 para frame pacing, 19 para CreateUnorderedAccessView, 26 para GetCustomHeapProperties, 48 para CreateCommandQueueX, 133 para texturas, etc.), layout de memória do device (device+0x10 tipo da fila, device+0x18 campos de lista de comando), e como os objetos D3D12.X diferem dos COM opacos do PC. O relatório fica em `docs/re/d3d12-device-vtable.md` com nível de evidência.
+A reverse engineering report documenting the console D3D12.X device vtable: known slots (78-82 for frame pacing, 19 for CreateUnorderedAccessView, 26 for GetCustomHeapProperties, 48 for CreateCommandQueueX, 133 for textures, etc.), device memory layout (device+0x10 queue type, device+0x18 command list fields), and how console D3D12.X objects differ from PC's opaque COM objects. The report goes in `docs/re/d3d12-device-vtable.md` with evidence level.
 
 ## Scope
 
 **In scope:**
-- Mapear slots da vtable do device D3D12.X do console
-- Documentar campos de memória lidos diretamente pelo jogo (device+0x18, device+0x10, etc.)
-- Documentar como descritores são endereços crus (32 bytes para views, 16 para samplers)
-- Comparar com a implementação PC (ID3D12Device1+) nas mesmas posições
+- Map the console D3D12.X device vtable slots
+- Document memory fields read directly by the game (device+0x18, device+0x10, etc.)
+- Document descriptors as raw addresses (32 bytes for views, 16 for samplers)
+- Compare with the PC implementation (ID3D12Device1+) at the same positions
 
 **Out of scope:**
-- Implementar o device D3D12.X (task de core)
-- Traduzir shaders (E06)
+- Implement the D3D12.X device (core task)
+- Translate shaders (E6)
 
 ## Acceptance criteria
 
-- [ ] Relatório em `docs/re/d3d12-device-vtable.md` com slots mapeados
-- [ ] Cada slot documentado com offset, função e assinatura
-- [ ] Diferenças console vs PC registradas
-- [ ] Nível de evidência atribuído
+- [ ] Report in `docs/re/d3d12-device-vtable.md` with mapped slots
+- [ ] Each slot documented with offset, function and signature
+- [ ] Console vs PC differences recorded
+- [ ] Evidence level assigned
 
 ## Outcome
 
-(preenchido pelo PR que fecha a task)
+(filled by the PR that closes the task)
