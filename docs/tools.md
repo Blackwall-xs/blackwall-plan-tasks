@@ -2,9 +2,38 @@
 
 List of tools, MCP servers, and skills useful for contributing to Blackwall. Each contributor installs and configures what they need locally; nothing from this list is committed to the repository.
 
+## Downloads
+
+| Tool | Where to get it | Can it be shared? |
+|---|---|---|
+| Ghidra | https://github.com/NationalSecurityAgency/ghidra/releases (Apache-2.0, current release: Ghidra 12.2) | Yes, public download |
+| Ghidra MCP bridge (`bridge-mcp-ghidra`) | https://github.com/bethington/ghidra-mcp/releases — asset `ghidra_mcp_bridge-<version>-py3-none-any.whl` (current release: 7.1.0) | Yes, public download |
+| Security-Labs MCP servers | Kept in a private repository; no public download | **No.** Private. Ask a maintainer if a task needs one. |
+| Skills | Kept locally; not published anywhere | **No.** Not shared yet. See [Available skills](#available-skills). |
+
+Install the Ghidra MCP bridge from the downloaded wheel:
+
+```
+uv tool install ./ghidra_mcp_bridge-<version>-py3-none-any.whl
+```
+
+or, without `uv`:
+
+```
+pip install ./ghidra_mcp_bridge-<version>-py3-none-any.whl
+```
+
+Both commands install the `bridge-mcp-ghidra` console script, which on Windows is `bridge-mcp-ghidra.exe`. It lands in the tool's own bin directory; put that directory on `PATH` or use the absolute path in `mcp.json`.
+
+### What is not shared
+
+Security-Labs holds the source of most MCP servers below. It lives in a private repository and is not published, so it cannot be downloaded. The skills listed in this document are maintained locally and are not published either.
+
+Not having them does not block the plan: documents, C++ code, tests and reviews can all be done without a private MCP server or a private skill. Ask a maintainer when a task genuinely needs one.
+
 ## MCP servers
 
-Configured in the agent's `mcp.json`. Each points to a local executable or script:
+Configured in the agent's `mcp.json`. Each points to a local executable or script. The `ghidra` server comes from the public bridge above; the other five come from Security-Labs and are private.
 
 | MCP | What it does | Local command |
 |---|---|---|
@@ -19,43 +48,36 @@ Security-Labs venvs are located in a local `mcp/.venv/` directory (and `-vmware`
 
 ## Ghidra
 
-- Executable: `bridge-mcp-ghidra.exe` (local path, configure in `mcp.json`)
+- Ghidra: download from https://github.com/NationalSecurityAgency/ghidra/releases and unpack it anywhere on your machine. No installer and no license key.
+- Bridge: download the wheel from https://github.com/bethington/ghidra-mcp/releases and install it with `uv tool install` or `pip install` as shown in [Downloads](#downloads). This produces `bridge-mcp-ghidra.exe`.
 - Bridge URL: `http://127.0.0.1:8089`
 - Prerequisite: Ghidra CodeBrowser open with the imported program loaded.
 - Use for: static binary analysis, import RE, identifying target functions for hooks.
 
 ## Available skills
 
-Skills that can be loaded by agents for specific tasks:
-
-| Skill | What it's for |
-|---|---|
-| `cpp-engineering` | C++ code engineering, review, and implementation. |
-| `kernel-development` | Kernel and driver development. |
-| `kernel-debugging` | Kernel debugging. |
-| `native-debugging` | Native debugging (Win32, x64). |
-| `security-review` | Code security review. |
-| `threat-modeling` | Threat modeling. |
-| `release-checklist` | Release checklist. |
-
-More skills may exist in your local skills directory.
+Skills that can be loaded by agents for specific tasks. They are not published yet, so there is no link to give: each contributor uses their own local skills directory until they are shared.
 
 | Skill | What it's for | Where to get |
 |---|---|---|
-| `cpp-engineering` | C++ code engineering, review, and implementation. | Local skills directory |
-| `kernel-development` | Kernel and driver development. | Local skills directory |
-| `kernel-debugging` | Kernel debugging. | Local skills directory |
-| `native-debugging` | Native debugging (Win32, x64). | Local skills directory |
-| `security-review` | Code security review. | Local skills directory |
-| `threat-modeling` | Threat modeling. | Local skills directory |
-| `release-checklist` | Release checklist. | Local skills directory |
+| `cpp-engineering` | C++ code engineering, review, and implementation. | Not shared yet |
+| `kernel-development` | Kernel and driver development. | Not shared yet |
+| `kernel-debugging` | Kernel debugging. | Not shared yet |
+| `native-debugging` | Native debugging (Win32, x64). | Not shared yet |
+| `security-review` | Code security review. | Not shared yet |
+| `threat-modeling` | Threat modeling. | Not shared yet |
+| `release-checklist` | Release checklist. | Not shared yet |
+
+More skills may exist in your local skills directory. A contributor who does not have these skills can still do the work: they are aids for an agent, not a requirement for a pull request.
 
 ## Contributor setup
 
-1. Install the tools listed above (or adjust paths in your `mcp.json`).
-2. For the Ghidra MCP: open Ghidra CodeBrowser, enable the bridge on port 8089, and load the program to analyze.
-3. Load the skills your agent needs before starting a task that requires them.
-4. Tasks in the Blackwall repository require `pwsh tools/task.ps1 claim` before any work — see `AGENTS.md` and `CONTRIBUTING.md`.
+1. Install Ghidra from its official releases page and unpack it.
+2. Install the Ghidra MCP bridge from the released wheel, and note the path of `bridge-mcp-ghidra.exe`.
+3. For the Ghidra MCP: open Ghidra CodeBrowser, enable the bridge on port 8089, and load the program to analyze. Point the `ghidra` entry in `mcp.json` at the bridge executable.
+4. The Security-Labs MCP servers are private: skip them unless a maintainer gives you access.
+5. Load the skills your agent needs before starting a task that requires them, or use your own equivalents while they are not shared.
+6. Tasks in the Blackwall repository require `pwsh tools/task.ps1 claim` before any work — see `AGENTS.md` and `CONTRIBUTING.md`.
 
 ## Repository rules
 
