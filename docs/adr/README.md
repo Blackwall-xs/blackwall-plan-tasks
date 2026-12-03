@@ -26,4 +26,4 @@ What this makes easier, harder or impossible.
 
 | ADR | Title | Status |
 |---|---|---|
-| (none yet) | | |
+| 0001 | C++ as core language (ScarlettX base) | accepted |
