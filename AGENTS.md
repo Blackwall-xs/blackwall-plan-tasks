@@ -81,8 +81,10 @@ back.
 
 ## 3. Governance
 
-- Two maintainers: **7lokii** (owner) and **Shard**.
-- Both maintainers merge. Either may merge their own PR after review.
+- Three maintainers: **7lokii** (owner), **Shard** (CI and documentation)
+  and **MarcosJava24**.
+- All maintainers merge. Any maintainer may merge their own PR after review
+  by another maintainer.
 - A decision that binds future work goes into an ADR under `docs/adr/`.
 
 ## 4. Never do

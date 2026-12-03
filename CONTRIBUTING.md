@@ -1,6 +1,6 @@
 # How to contribute: branches, pull requests and merge
 
-The rules for two maintainers and any contributor to work on the same plan
+The rules for the maintainers and any contributor to work on the same plan
 without breaking `main`. The task system details live in
 [`AGENTS.md`](AGENTS.md); the plan itself is [`PLAN.md`](PLAN.md).
 

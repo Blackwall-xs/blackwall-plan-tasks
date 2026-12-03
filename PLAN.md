@@ -56,7 +56,7 @@ IDs (`G1`, `G2`, ...) are assigned then and listed here.
 | Shard | maintainer, CI and documentation |
 | MarcosJava24 | maintainer |
 
-Maintainers merge; any maintainer may merge their own PR after review by another maintainer.
+All maintainers merge; any maintainer may merge their own PR after review by another maintainer.
 
 ## 8. Task index
 
