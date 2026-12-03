@@ -1,6 +1,9 @@
 # Language choice: Rust or C++ for Blackwall
 
-Status: decision record, drafted 2026-12-02.
+Status: **superseded by ADR 0001** (2026-12-03). This document records the
+original 2026-12-02 decision (Rust by default). ADR 0001 reverses it:
+**C++ is now the default core language**, adapted from the existing C++
+codebase ScarlettX.
 Audience: the Blackwall team (owner + Shard) and future contributors.
 This document settles the "Rust causes stutter" claim with evidence before
 the first line of core code is written.

@@ -46,7 +46,7 @@ IDs (`G1`, `G2`, ...) are assigned then and listed here.
 | Repo | What lives there | Visibility |
 |---|---|---|
 | `Blackwall-VI/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
-| core repo | the runner code, Rust by default | decided when created |
+| core repo | the runner code, C++ by default (adapted from ScarlettX) | decided when created |
 
 ## 7. Team
 
