@@ -26,7 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Owner = 'Blackwall-VI'
+$Owner = 'Blackwall-6'
 $RepoName = 'Blackwall-private'
 $Repo = "$Owner/$RepoName"
 $TaskLabel = 'task'
