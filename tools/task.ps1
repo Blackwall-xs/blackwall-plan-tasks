@@ -1,5 +1,5 @@
 <#
-task.ps1 - the task system of Blackwall-VI/Blackwall-private.
+task.ps1 - the task system of Blackwall-6/Blackwall-private.
 
 Commands:
   list                                   show every open task issue and its live state
