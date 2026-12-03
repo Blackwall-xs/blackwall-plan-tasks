@@ -20,8 +20,8 @@ This project runs on a disciplined, measured method:
 - **PR classes** A (documents, RE, specs), B (code behind an off switch) and
   C (behaviour on by default) carry different evidence requirements. See
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Two maintainers** (the owner and Shard). Both merge; either may merge
-  their own PR after review.
+- **Three maintainers** (the owner, Shard and MarcosJava24). All merge; any
+  maintainer may merge their own PR after review by another maintainer.
 - **Everything is measured** before it becomes a decision. A change without
   a number is an opinion.
 

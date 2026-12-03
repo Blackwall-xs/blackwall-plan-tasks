@@ -54,8 +54,9 @@ IDs (`G1`, `G2`, ...) are assigned then and listed here.
 |---|---|
 | 7lokii | maintainer, owner |
 | Shard | maintainer, CI and documentation |
+| MarcosJava24 | maintainer |
 
-Both maintainers merge; either may merge their own PR after review.
+All maintainers merge; any maintainer may merge their own PR after review by another maintainer.
 
 ## 8. Task index
 
