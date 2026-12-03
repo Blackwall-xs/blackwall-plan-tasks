@@ -34,6 +34,7 @@ try {
         $ext = [System.IO.Path]::GetExtension($relPath).ToLowerInvariant()
         if ($forbiddenExts -contains $ext) {
             $g1Errors.Add("G1: forbidden binary/game-asset extension in '$relPath'")
+            continue
         }
 
         if ($pathExclusions -contains $relPath) { continue }
