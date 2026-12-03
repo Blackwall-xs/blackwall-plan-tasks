@@ -9,7 +9,7 @@ without breaking `main`. The task system details live in
 1. **Read the rules.** Read [`AGENTS.md`](AGENTS.md) and this file. If you
    use an AI agent, tell it to read both first.
 2. **Find a free task.** Run `pwsh tools/task.ps1 list`, or look at the
-   [task board](https://github.com/orgs/Blackwall-VI/projects/1). A free task has the `ready` label, no assignee and no
+   [task board](https://github.com/orgs/Blackwall-6/projects/1). A free task has the `ready` label, no assignee and no
    open blocker.
 3. **Claim it before you write anything.**
 
@@ -46,8 +46,6 @@ without breaking `main`. The task system details live in
   code, strings, tables or captures.
 - Put personal paths in a commit, PR or issue.
 - Force-push to `main`, or rewrite its history.
-- **Merge your own PR.** The other maintainer merges it after review. This
-  applies to both maintainers; cross review is the whole point.
 - Start work on a task before the claim script assigned you.
 
 ## If you're stuck
