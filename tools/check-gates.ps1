@@ -24,7 +24,11 @@ try {
 
     # --- G1: Hygiene (personal paths & binary/game extensions) ---
     $g1Errors = [System.Collections.Generic.List[string]]::new()
-    $pathPattern = '(?i)(?:[A-Z]:\\Users\\|E:\\Workspace\\|/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)'
+    # Personal-path pattern. Kept in single quotes on purpose: PowerShell must not
+    # consume the backslashes, so what the regex engine sees is exactly this text.
+    # Each '\\' below is one regex escape for one literal backslash, and '[\\/]'
+    # accepts either separator so 'E:\Workspace\...' and 'E:/Workspace/...' both match.
+    $pathPattern = '(?i)(?:[A-Z]:[\\/]Users[\\/]|E:[\\/]Workspace(?:[\\/]|$)|/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)'
     $pathExclusions = @('AGENTS.md', 'tools/check-gates.ps1')
     $forbiddenExts = @('.exe', '.dll', '.pdb', '.xex', '.xvd', '.wic', '.xvc', '.msi', '.bin', '.pak', '.iso')
 
