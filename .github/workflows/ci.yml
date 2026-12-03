@@ -14,5 +14,4 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run repository gates (G1-G3)
-        shell: pwsh
-        run: ./tools/check-gates.ps1
+        run: pwsh -NoProfile -File tools/check-gates.ps1
