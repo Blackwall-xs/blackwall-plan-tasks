@@ -7,7 +7,7 @@ file changes in the same PR.
 ## 1. Goal
 
 An experimental title runner for Xbox Series X|S (GDK) games on Windows x64,
-built clean-room by the Blackwall-VI team. The runner maps a title's own x64
+built clean-room by the Blackwall-6 team. The runner maps a title's own x64
 code onto the host CPU, replaces the console libraries Windows does not
 have, and translates the title's graphics calls (D3D12.X to PC D3D12) and
 shaders (RDNA2 to DXIL) without emulating console hardware.
@@ -45,7 +45,7 @@ IDs (`G1`, `G2`, ...) are assigned then and listed here.
 
 | Repo | What lives there | Visibility |
 |---|---|---|
-| `Blackwall-VI/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
+| `Blackwall-6/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
 | core repo | the runner code, C++ by default (adapted from ScarlettX) | decided when created |
 
 ## 7. Team
@@ -55,7 +55,7 @@ IDs (`G1`, `G2`, ...) are assigned then and listed here.
 | 7lokii | maintainer, owner |
 | Shard | maintainer, CI and documentation |
 
-Both maintainers merge; nobody merges their own PR.
+Both maintainers merge; either may merge their own PR after review.
 
 ## 8. Task index
 

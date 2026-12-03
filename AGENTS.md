@@ -14,9 +14,11 @@ holds the plan, task files, specs, ADRs and the task tooling. Core code gets
 its own repository when it starts; until then, no code lives here.
 
 The language decision is made and recorded:
-[`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md).
-Rust by default, C++ allowed per component with a measurement. Never rewrite
-working Rust to C++.
+[`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md)
+(superseded by ADR 0001) and
+[`docs/adr/0001-cplusplus-core-language.md`](docs/adr/0001-cplusplus-core-language.md).
+**C++ is the default core language**, adapted from the existing C++ codebase
+ScarlettX. Any per-component language exception requires a measurement.
 
 ## 1. The task system
 
@@ -29,7 +31,7 @@ Scope and live state are deliberately split (the "two halves"):
 
 A task is claimable when its issue has the `ready` label, no assignee and no
 open blocker. The board is
-[github.com/orgs/Blackwall-VI/projects/1](https://github.org/orgs/Blackwall-VI/projects/1).
+[github.com/orgs/Blackwall-6/projects/1](https://github.com/orgs/Blackwall-6/projects/1).
 Claim it before writing anything:
 
 ```
@@ -80,8 +82,7 @@ back.
 ## 3. Governance
 
 - Two maintainers: **7lokii** (owner) and **Shard**.
-- Both maintainers merge. **Nobody merges their own PR**, not even a
-  maintainer. Cross review is the rule.
+- Both maintainers merge. Either may merge their own PR after review.
 - A decision that binds future work goes into an ADR under `docs/adr/`.
 
 ## 4. Never do
@@ -91,7 +92,6 @@ back.
 - Put personal paths (`C:\Users\...`, `E:\Workspace\...`) in a commit, PR or
   issue.
 - Force-push to `main` or rewrite its history.
-- Merge your own PR.
 - Start work on a task before the claim script assigned you.
 - Commit without the licence question settled for derived code: XSEmu, XCL
   and the VIctory forks are GPL-3. This org is GPL-3 for that reason.

@@ -2,7 +2,7 @@
 
 Plan, specs and task tracking for **Blackwall**, an experimental title runner
 for Xbox Series X|S (GDK) games on Windows x64, built clean-room by the
-Blackwall-VI team.
+Blackwall-6 team.
 
 **This repository is private.** It holds the plan, the task system and the
 process documents. Core code lives in its own repository once it starts.
@@ -20,8 +20,8 @@ This project runs on a disciplined, measured method:
 - **PR classes** A (documents, RE, specs), B (code behind an off switch) and
   C (behaviour on by default) carry different evidence requirements. See
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Two maintainers** (the owner and Shard). Both merge, but nobody merges
-  their own PR.
+- **Two maintainers** (the owner and Shard). Both merge; either may merge
+  their own PR after review.
 - **Everything is measured** before it becomes a decision. A change without
   a number is an opinion.
 
@@ -33,7 +33,8 @@ This project runs on a disciplined, measured method:
 | [`AGENTS.md`](AGENTS.md) | The rules for people and AI agents working here |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to claim a task and land a PR |
 | [`docs/tasks/README.md`](docs/tasks/README.md) | How the task system works |
-| [`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md) | Why the core is Rust by default |
+| [`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md) | Original language decision (superseded by ADR 0001) |
+| [`docs/adr/0001-cplusplus-core-language.md`](docs/adr/0001-cplusplus-core-language.md) | C++ as the default core language (ScarlettX base), accepted |
 | [`docs/STATUS.md`](docs/STATUS.md) | The current measured state |
 | [`docs/adr/`](docs/adr/README.md) | Architecture decision records |
 
