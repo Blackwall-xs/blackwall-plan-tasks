@@ -28,6 +28,14 @@
 
 using namespace v4;
 
+// The table slots this demo hooks. A real runner discovers these from the
+// queue object; the shape of the arguments alone cannot name a role, because
+// a PresentX with two arguments looks exactly like a Signal or a Wait.
+static constexpr uint32_t kPresentxSlot = 7;
+static constexpr uint32_t kSignalSlot = 3;
+static constexpr uint32_t kWaitSlot = 4;
+static constexpr uint32_t kExecuteSlot = 5;
+
 static void print_separator(const char* title) {
     std::cout << "\n=== " << title << " ===\n";
 }
@@ -39,7 +47,7 @@ static FrameToken synthetic_frame_event_wait(uint64_t frame_index) {
 }
 
 // Synthetic PresentX call made by the title on a given queue.
-static void synthetic_present(QueueProxy& proxy, QueueId queue,
+static void synthetic_present(QueueProxy& proxy,
                               FrameToken token, uint32_t plane_count,
                               uintptr_t return_address) {
     // Args: plane_count, plane_params_ptr, ?present_params_ptr
@@ -49,34 +57,34 @@ static void synthetic_present(QueueProxy& proxy, QueueId queue,
     if (plane_count > 0) {
         args.push_back(0x2000u);       // optional present params pointer
     }
-    proxy.log_call(7, args, return_address, token.value); // slot 7 = PresentX
+    proxy.log_call(kPresentxSlot, args, return_address, token.value);
 }
 
 // Synthetic Signal call.
-static void synthetic_signal(QueueProxy& proxy, QueueId queue, FenceId fence,
+static void synthetic_signal(QueueProxy& proxy, FenceId fence,
                              uint64_t value, uintptr_t return_address) {
     std::vector<uint64_t> args;
     args.push_back(fence.value);
     args.push_back(value);
-    proxy.log_call(3, args, return_address, 0); // slot 3 = Signal
+    proxy.log_call(kSignalSlot, args, return_address, 0);
 }
 
 // Synthetic Wait call.
-static void synthetic_wait(QueueProxy& proxy, QueueId queue, FenceId fence,
+static void synthetic_wait(QueueProxy& proxy, FenceId fence,
                            uint64_t value, uintptr_t return_address) {
     std::vector<uint64_t> args;
     args.push_back(fence.value);
     args.push_back(value);
-    proxy.log_call(4, args, return_address, 0); // slot 4 = Wait
+    proxy.log_call(kWaitSlot, args, return_address, 0);
 }
 
 // Synthetic ExecuteCommandLists call.
-static void synthetic_execute(QueueProxy& proxy, QueueId queue,
+static void synthetic_execute(QueueProxy& proxy,
                               uint32_t list_count, uintptr_t return_address) {
     std::vector<uint64_t> args;
     args.push_back(list_count);
     args.push_back(0x3000u); // command list array pointer (synthetic)
-    proxy.log_call(5, args, return_address, 0); // slot 5 = ExecuteCommandLists
+    proxy.log_call(kExecuteSlot, args, return_address, 0);
 }
 
 int main() {
@@ -115,16 +123,16 @@ int main() {
     {
         FrameToken token = synthetic_frame_event_wait(0);
 
-        synthetic_execute(proxy_a, queue_a, 2, 0x4000u);
+        synthetic_execute(proxy_a, 2, 0x4000u);
         metrics.record_execute(token);
 
-        synthetic_signal(proxy_a, queue_a, FenceId{10}, 5, 0x4010u);
+        synthetic_signal(proxy_a, FenceId{10}, 5, 0x4010u);
         metrics.record_signal(token);
 
-        synthetic_wait(proxy_a, queue_a, FenceId{10}, 5, 0x4020u);
+        synthetic_wait(proxy_a, FenceId{10}, 5, 0x4020u);
         metrics.record_wait(token);
 
-        synthetic_present(proxy_b, queue_b, token, 1, 0x4030u);
+        synthetic_present(proxy_b, token, 1, 0x4030u);
         metrics.record_present(queue_b, token, 1);
     }
 
@@ -132,13 +140,13 @@ int main() {
     {
         FrameToken token = synthetic_frame_event_wait(1);
 
-        synthetic_execute(proxy_a, queue_a, 3, 0x4100u);
+        synthetic_execute(proxy_a, 3, 0x4100u);
         metrics.record_execute(token);
 
-        synthetic_signal(proxy_a, queue_a, FenceId{10}, 8, 0x4110u);
+        synthetic_signal(proxy_a, FenceId{10}, 8, 0x4110u);
         metrics.record_signal(token);
 
-        synthetic_present(proxy_b, queue_b, token, 2, 0x4120u);
+        synthetic_present(proxy_b, token, 2, 0x4120u);
         metrics.record_present(queue_b, token, 2);
     }
 
@@ -146,7 +154,7 @@ int main() {
     {
         FrameToken token = synthetic_frame_event_wait(2);
 
-        synthetic_present(proxy_b, queue_b, token, 0, 0x4200u);
+        synthetic_present(proxy_b, token, 0, 0x4200u);
         metrics.record_present(queue_b, token, 0);
     }
 
@@ -155,8 +163,9 @@ int main() {
     // ------------------------------------------------------------------
     print_separator("3. Argument-shape classification");
 
-    auto all_records = proxy_a.snapshot();
+    auto a_records = proxy_a.snapshot();
     auto b_records = proxy_b.snapshot();
+    auto all_records = a_records;
     all_records.insert(all_records.end(), b_records.begin(), b_records.end());
 
     for (const auto& rec : all_records) {
@@ -164,6 +173,7 @@ int main() {
         std::cout << "slot=" << rec.slot
                   << " role=" << static_cast<int>(c.role)
                   << " confidence=" << c.confidence
+                  << " shapes_matched=" << shape_match_count(rec.args)
                   << " args=[";
 
         for (std::size_t i = 0; i < rec.args.size(); ++i) {
@@ -179,6 +189,9 @@ int main() {
             }
             std::cout << "]";
         }
+        if (shape_match_count(rec.args) > 1) {
+            std::cout << "  (ambiguous: shape alone cannot name the role)";
+        }
         std::cout << "\n";
     }
 
@@ -187,26 +200,34 @@ int main() {
     // ------------------------------------------------------------------
     print_separator("4. PresentX call capture (plane count + queue + token)");
 
-    for (const auto& rec : all_records) {
-        Classification c = classify(rec.args);
-        if (c.role != CallRole::PresentX) continue;
+    // Presents are taken from the slot this demo hooked for PresentX, and the
+    // queue is the proxy the call arrived on. Reading every PresentX-shaped
+    // record instead would report a Signal's fence value as a plane count.
+    auto report_presents = [](const std::vector<QueueProxy::CallRecord>& records,
+                              QueueId queue) {
+        for (const auto& rec : records) {
+            if (rec.slot != kPresentxSlot) continue;
 
-        auto extracted = extract_present(queue_b, rec.args);
-        if (!extracted) continue;
+            auto extracted = extract_present(queue, rec.args);
+            if (!extracted) continue;
 
-        std::cout << "PresentX captured:\n";
-        std::cout << "  queue:        " << extracted->queue.to_string() << "\n";
-        std::cout << "  plane count:  " << extracted->plane_count << "\n";
-        std::cout << "  frame token:  " << extracted->token.to_string() << "\n";
-        std::cout << "  planes:       " << extracted->planes.size() << "\n";
-        if (extracted->present_params) {
-            std::cout << "  present params: immediate_threshold_percent="
-                      << extracted->present_params->immediate_threshold_percent
-                      << "\n";
-        } else {
-            std::cout << "  present params: (none)\n";
+            std::cout << "PresentX captured:\n";
+            std::cout << "  queue:        " << extracted->queue.to_string() << "\n";
+            std::cout << "  plane count:  " << extracted->plane_count << "\n";
+            std::cout << "  frame token:  " << extracted->token.to_string() << "\n";
+            std::cout << "  planes:       " << extracted->planes.size() << "\n";
+            if (extracted->present_params) {
+                std::cout << "  present params: immediate_threshold_percent="
+                          << extracted->present_params->immediate_threshold_percent
+                          << "\n";
+            } else {
+                std::cout << "  present params: (none)\n";
+            }
         }
-    }
+    };
+
+    report_presents(a_records, queue_a);
+    report_presents(b_records, queue_b);
 
     // ------------------------------------------------------------------
     // 5. Metrics snapshot.

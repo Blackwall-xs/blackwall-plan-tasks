@@ -82,6 +82,15 @@ Classification classify(const std::vector<uint64_t>& args) {
     return c;
 }
 
+std::size_t shape_match_count(const std::vector<uint64_t>& args) {
+    std::size_t matches = 0;
+    if (looks_like_presentx(args)) ++matches;
+    if (looks_like_signal(args)) ++matches;
+    if (looks_like_wait(args)) ++matches;
+    if (looks_like_execute_command_lists(args)) ++matches;
+    return matches;
+}
+
 std::optional<ExtractedPresent> extract_present(
     QueueId queue, const std::vector<uint64_t>& args) {
     if (!looks_like_presentx(args)) return std::nullopt;

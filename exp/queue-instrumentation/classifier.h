@@ -49,6 +49,12 @@ std::optional<Classification> classify_execute_command_lists(
 // Top-level classifier: tries each documented shape and returns the best match.
 Classification classify(const std::vector<uint64_t>& args);
 
+// How many documented shapes this argument vector matches. A two-argument
+// vector matches PresentX, Signal and Wait at once, so at two arguments the
+// shape alone cannot pick a role; the runner has to fall back on the table
+// slot it hooked. Reported so a log never looks more certain than it is.
+std::size_t shape_match_count(const std::vector<uint64_t>& args);
+
 // ---------------------------------------------------------------------------
 // Extracted present data from a PresentX-shaped classification, used by the
 // metrics and substitution layers.

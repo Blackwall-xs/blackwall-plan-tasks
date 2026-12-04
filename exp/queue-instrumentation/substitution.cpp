@@ -97,8 +97,11 @@ std::vector<ProofOutcome> run_all_proofs(bool present_stubbed_ok,
     out.push_back(run_stub_present_proof(
         present_stubbed_ok, present_stubbed_ok, 1));
     out.push_back(run_stub_signal_proof(signal_stubbed_ok, signal_stubbed_ok));
-    out.push_back(run_frame_token_correlation_proof(
-        FrameToken{42}, FrameToken{42}));
+    // The correlation proof has to be driven by tokens_match, otherwise it
+    // always passes and proves nothing.
+    const FrameToken wait_token{42};
+    const FrameToken present_token = tokens_match ? wait_token : FrameToken{43};
+    out.push_back(run_frame_token_correlation_proof(wait_token, present_token));
     return out;
 }
 
