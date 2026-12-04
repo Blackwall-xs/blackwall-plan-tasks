@@ -3,7 +3,7 @@ id: E4
 title: Descriptors and resource heaps
 track: study
 stage: 1
-status: open
+status: done
 issue: 13
 blocked_by: [E2]
 requires_gates: []
@@ -33,11 +33,17 @@ A reverse engineering report documenting how descriptors are raw addresses on th
 
 ## Acceptance criteria
 
-- [ ] Report in `docs/re/descriptors-heaps.md`
-- [ ] Descriptor layout documented, with no size or offset taken from the binary
-- [ ] Console vs PC problems recorded
-- [ ] Evidence level assigned
+- [x] Report in `docs/re/descriptors-heaps.md`
+- [x] Descriptor layout documented, with no size or offset taken from the binary
+- [x] Console vs PC problems recorded
+- [x] Evidence level assigned
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Completed in `docs/re/descriptors-heaps.md` (overall evidence level B):
+- Documented the handle model split: console CPU and GPU descriptor handles are documented as the address of the descriptor, PC handles are opaque and valid only inside a device-owned heap.
+- Documented descriptor layout by kind without any binary size or offset: mixed CBV/SRV/UAV view heaps with a single increment, separate sampler heaps, and CPU-only RTV/DSV heaps; every view descriptor stores a GPU VA of a resource.
+- Documented heap creation on both platforms and three translation strategies (real heap plus mirror, shadow memory with bind-time translation, VA identity), with handle resolution for heaps, hand-built tables and unmapped addresses.
+- Recorded the CBV failure the task calls `INVALID_CALL` on its three paths: `CreateConstantBufferView` with a title address (public `CREATE_CONSTANT_BUFFER_VIEW_INVALID_RESOURCE`, error #649, on a `void` call), raw console descriptor bytes in a shader-visible heap (GPU fault, no API error), and a root CBV (no descriptor, deferred fault).
+- Recorded the dependency on `E3` for rewriting table handles in the command stream.
+- Next step: the Stage 2 proof of concept answers the five questions in section 9, starting with the per-path CBV failure symptom per host GPU and the per-bind cost of bind-time translation.

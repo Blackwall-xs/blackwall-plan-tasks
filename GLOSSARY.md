@@ -21,3 +21,7 @@ A new or sharpened term goes here, in the same PR that starts using it.
 | **Role map** | An ordered list of an object's vtable members described by what each one does and its signature, with no slot number, offset or size from a binary. |
 | **Anchor method** | A vtable mapping step: pin a few members whose arguments cannot be confused, then confirm the order of the rest against the public header declaration order. |
 | **Raw descriptor** | A descriptor on the console, held as a plain virtual address in unified memory rather than as a handle into a provider-owned heap. |
+| **XMem** | The GDK memory manager: virtual allocation, physical page frames, mappings and the title heap. |
+| **Page frame number (PFN)** | The address of a 64 KB physical page, returned by the console allocator as an index; not usable until mapped into a virtual range. |
+| **UMA** | Unified memory architecture: the CPU and the GPU share one physical memory pool. The console is UMA; an integrated PC GPU is UMA; a discrete GPU is not. |
+| **Game address** | The address the title holds and uses as both a CPU and a GPU address on console. The runner keeps it as the host address and translates only where the GPU needs one. |
