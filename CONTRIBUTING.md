@@ -26,9 +26,10 @@ without breaking `main`. The task system details live in
    most). Know your PR class: **A** is a document, study, spec, task file or
    ADR; **B** is code behind a switch that is off; **C** turns a switch on
    by default. Each class needs different evidence before merge.
-6. **Check before you push.** There is no hosted CI yet: write
-   `n/a: no gates yet in this repo` in the PR's "Local gates" section until
-   the first CI task lands.
+6. **Check before you push.** Run `pwsh tools/check-gates.ps1` locally
+   (G1-G3 gates) before opening or updating a PR, and paste its output
+   summary into the PR's "Local gates" section. Hosted CI runs the same
+   script via `.github/workflows/ci.yml`.
 7. **Open the PR.** Fill in every field of
    [`.github/pull_request_template.md`](.github/pull_request_template.md).
    Say what the change proves and what it does not prove. An empty template
