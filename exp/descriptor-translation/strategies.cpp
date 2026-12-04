@@ -34,7 +34,7 @@ std::vector<Translation> shadowBindTimeTranslate(const Heap& heap,
     out.reserve(src.size());
     for (const auto& d : src) {
         out.push_back(makeTranslation(d));
-        out.back().note = "strategy 2: bind-time translation into scratch " +
+        out.back().note = std::string("strategy 2: bind-time translation into scratch ") +
                           "shader-visible heap " + std::to_string(heap.id);
     }
     return out;
