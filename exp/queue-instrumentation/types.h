@@ -18,7 +18,9 @@ namespace v4 {
 // runner can attribute a present to the queue it arrived on.
 struct QueueId {
     uint64_t value = 0;
-    bool operator==(const QueueId&) const = default;
+    bool operator==(const QueueId& other) const { return value == other.value; }
+    // Ordered so this type can key a std::map.
+    bool operator<(const QueueId& other) const { return value < other.value; }
     std::string to_string() const;
 };
 
@@ -26,14 +28,16 @@ struct QueueId {
 // parameters of PresentX. Correlates present / signal / wait to one frame.
 struct FrameToken {
     uint64_t value = 0;
-    bool operator==(const FrameToken&) const = default;
+    bool operator==(const FrameToken& other) const { return value == other.value; }
+    // Ordered so this type can key a std::map.
+    bool operator<(const FrameToken& other) const { return value < other.value; }
     std::string to_string() const;
 };
 
 // A fence object identity used by Signal / Wait.
 struct FenceId {
     uint64_t value = 0;
-    bool operator==(const FenceId&) const = default;
+    bool operator==(const FenceId& other) const { return value == other.value; }
     std::string to_string() const;
 };
 

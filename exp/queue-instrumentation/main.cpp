@@ -3,6 +3,7 @@
 #include "proxy.h"
 #include "substitution.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <iomanip>
