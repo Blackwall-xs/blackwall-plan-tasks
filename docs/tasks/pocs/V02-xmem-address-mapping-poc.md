@@ -3,7 +3,7 @@ id: V2
 title: XMem game-to-host address mapping proof of concept #17
 track: poc
 stage: 2
-status: open
+status: done
 issue: 27
 blocked_by: [E5]
 requires_gates: []
@@ -46,4 +46,14 @@ A proof of concept of the recommended XMem address mapping from E5: identity gam
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Implemented Proposal A from E5 (identity address space, pagefile-section page
+store, per-adapter-class heap selection) in `exp/xmem-mapping/xmem-mapping.ps1`,
+a runnable model gated behind `-RunDemo` (class B, off by default). Verified:
+identity mapping (game VA = host VA), 64 KB and 2 MB reserve/commit, PFN
+map/unmap in 64 KB units (2 MB cluster = 32 pages), map/scatter/unmap, heap
+selection for Integrated (zero-copy) and Discrete (staging mirror + fence),
+page-op cost per page over 2000 pages, bytes copied per frame (64 dirty pages
+= 4 MB copied per frame, 64 copy calls), and the E5 correctness set (alias
+write, protection mismatch, footprint query, alignment-exceeds-page,
+free-while-mapped detection) — all passing. No game data accessed or included.
+Local gates G1-G3 pass. Closes issue #27.
