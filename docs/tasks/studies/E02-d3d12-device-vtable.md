@@ -1,6 +1,6 @@
 ---
 id: E2
-title: Device D3D12.X and console vtable
+title: Device D3D12.X console vtable #11
 track: study
 stage: 1
 status: open
