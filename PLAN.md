@@ -51,7 +51,7 @@ Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File 
 | Repo | What lives there | Visibility |
 |---|---|---|
 | `Blackwall-6/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
-| core repo | the runner code, C++ by default (adapted from ScarlettX) | `Blackwall-6/Blackwall` |
+| `Blackwall-6/Blackwall` (core repo) | the runner code, C++ by default (adapted from ScarlettX) | private |
 
 ## 7. Team
 
