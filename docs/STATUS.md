@@ -3,6 +3,17 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-04 - CI, gates, and tasks live
+
+- CI: Stage 0 CI workflow and G1-G3 gate checks merged via PR #3
+  (`.github/workflows/ci.yml` + `tools/check-gates.ps1`).
+- Gates: G1 (hygiene), G2 (docs-and-tasks), G3 (scripts) defined in
+  `PLAN.md` section 5 and running on every PR and push to `main`.
+- Tasks: E1-E6 study tasks defined with GitHub issues #10-#15, all task
+  files linked via PR #16. E1 in-progress; E2-E6 ready.
+- Team: MarcosJava24 added as third maintainer (PR #8).
+- Core repo: `Blackwall-6/Blackwall` created (C++20/CMake, GPL-3.0-or-later).
+
 ## 2026-12-03 - governance and language
 
 - Governance: both maintainers may merge their own PR after review (previously
@@ -22,7 +33,6 @@ the same PR that produced it. Dated entries, newest first.
   measurement.
 - Task system in place: `docs/tasks/`, `tools/task.ps1`
   (`list`, `claim`, `update`, `release`).
-- No CI yet (Shard owns it). No gates defined yet. No tasks defined yet.
 - Licence: GPL-3.0-or-later, org-wide, so any future derivation from the
   XCL ecosystem is compliant from day one.
 - Task board: [github.com/orgs/Blackwall-6/projects/1](https://github.com/orgs/Blackwall-6/projects/1).

@@ -15,8 +15,7 @@ before.)
 
 ## Local gates
 
-(n/a: no gates yet in this repo - until the first CI task lands. After
-that: paste the gate summary for the head commit.)
+(Paste the gate summary from `pwsh tools/check-gates.ps1` for the head commit.)
 
 ## Ran in the game
 
