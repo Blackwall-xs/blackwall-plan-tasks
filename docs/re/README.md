@@ -17,4 +17,4 @@ captures.
 
 | Finding | Level | File |
 |---|---|---|
-| (none yet) | | |
+| Descriptors and resource heaps: console address model vs PC handle model, and the CBV failure | B | [descriptors-heaps.md](descriptors-heaps.md) |
