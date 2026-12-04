@@ -33,7 +33,13 @@ repo will carry its own. Compile with any C++17 compiler:
 
 ```
 c++ -std=c++17 exp/queue-instrumentation/*.cpp -o queue-instrumentation
+./queue-instrumentation
 ```
+
+CI does this for you: the `exp-build` job in `.github/workflows/ci.yml` builds
+and runs every `exp/` demo on each pull request, and the demo exits non-zero if
+any acceptance criterion fails. The job log and the demo output are attached to
+the run.
 
 ## Data discipline
 

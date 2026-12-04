@@ -46,8 +46,9 @@ A proof of concept implementing an instrumented run that logs plane count, prese
 
 ## Outcome
 
-Implemented in PR #36 (branch pocs/v4-queue-instrumentation, merged into
-main). The PoC delivers a logging proxy table with a page-wide thunk table
+Implemented in PR #36 (branch pocs/v4-queue-instrumentation). This task
+completes when that PR merges; until then the code lives on the branch, not on
+main. The PoC delivers a logging proxy table with a page-wide thunk table
 (exp/queue-instrumentation/proxy.*), argument-shape classification
 (exp/queue-instrumentation/classifier.*), PresentX call capture with plane
 count, presenting queue identity, and frame token per present, ExecuteCommandLists
