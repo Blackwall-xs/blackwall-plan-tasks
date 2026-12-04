@@ -101,11 +101,15 @@ std::optional<ExtractedPresent> extract_present(
     ep.plane_count = static_cast<uint32_t>(args[0] & 0xFFFFFFFFu);
     // args[1] = pointer to plane parameter block array; we synthesise plane
     // params from it rather than reading title memory.
-    PlaneParams pp;
-    pp.token = FrameToken{args[1] & 0xFFFFFFFFu};
-    pp.resource_count = 1;
-    pp.resources.push_back(0x1000u); // synthetic handle only
-    ep.planes.push_back(pp);
+    const FrameToken carry_token{args[1] & 0xFFFFFFFFu};
+    ep.token = carry_token;
+    for (uint32_t i = 0; i < ep.plane_count; ++i) {
+        PlaneParams pp;
+        pp.token = carry_token;
+        pp.resource_count = 1;
+        pp.resources.push_back(0x1000u); // synthetic handle only
+        ep.planes.push_back(pp);
+    }
 
     // args[2] if present = optional present parameters block
     if (args.size() == 3) {
