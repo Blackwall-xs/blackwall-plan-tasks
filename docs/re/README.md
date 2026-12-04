@@ -17,4 +17,4 @@ captures.
 
 | Finding | Level | File |
 |---|---|---|
-| (none yet) | | |
+| D3D12.X device object: vtable mapping method and role map | C | [d3d12-device-vtable.md](d3d12-device-vtable.md) |
