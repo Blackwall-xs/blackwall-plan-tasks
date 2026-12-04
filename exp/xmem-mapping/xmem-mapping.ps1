@@ -372,6 +372,7 @@ function Run-CorrectnessSet {
 # ---------------------------------------------------------------------------
 function Measure-PageOps([int]$PageCount) {
     Write-Host "`n=== Page operation cost ($PageCount pages) ==="
+    Write-Host 'PowerShell model timing (stopwatch around model calls), not real memory or a GPU.'
     $pfns = Allocate-PhysicalPages -PageCount $PageCount
     $vas  = [System.Collections.Generic.List[int64]]::new()
     for ($i = 0; $i -lt $PageCount; $i++) {
@@ -408,6 +409,7 @@ function Measure-CopiesPerFrame([int]$FramePages) {
     $script:Metrics.CopiesPerFrame = $FramePages
     $script:Metrics.BytesCopiedPerFrame = $bytesCopied
     Write-Host "`n=== Bytes copied per frame (discrete adapter, $FramePages dirty pages) ==="
+    Write-Host 'Arithmetic on the model page size, not real memory or a GPU.'
     Write-Host ("  Copy calls per frame : {0}" -f $FramePages)
     Write-Host ("  Bytes copied per frame: {0} bytes ({1} KB)" -f $bytesCopied, [math]::Round($bytesCopied / 1KB, 2))
 }
@@ -438,6 +440,8 @@ function Run-Demo {
     Write-Host 'Proposal A from E5: identity address space (game VA = host VA),'
     Write-Host 'pagefile-section page store, per-adapter-class heap selection.'
     Write-Host 'No game data is accessed or included.'
+    Write-Host 'Every number below is a PowerShell model timing or arithmetic on the model.'
+    Write-Host 'Nothing here is measured on real memory or a GPU.'
     Write-Host ""
 
     Reserve-VaArena -Size 4GB

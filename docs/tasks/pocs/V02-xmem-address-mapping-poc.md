@@ -52,8 +52,13 @@ a runnable model gated behind `-RunDemo` (class B, off by default). Verified:
 identity mapping (game VA = host VA), 64 KB and 2 MB reserve/commit, PFN
 map/unmap in 64 KB units (2 MB cluster = 32 pages), map/scatter/unmap, heap
 selection for Integrated (zero-copy) and Discrete (staging mirror + fence),
-page-op cost per page over 2000 pages, bytes copied per frame (64 dirty pages
-= 4 MB copied per frame, 64 copy calls), and the E5 correctness set (alias
-write, protection mismatch, footprint query, alignment-exceeds-page,
-free-while-mapped detection) — all passing. No game data accessed or included.
-Local gates G1-G3 pass. Closes issue #27.
+and the E5 correctness set (alias write, protection mismatch, footprint query,
+alignment-exceeds-page, free-while-mapped detection), all passing. Two metrics
+are reported, and neither is a hardware measurement:
+
+- Page-op cost per page over 2000 pages: a PowerShell model timing (stopwatch
+  around the model's map/unmap/free calls), not real memory or a GPU.
+- Bytes copied per frame, 64 dirty pages = 4 MB and 64 copy calls per frame:
+  arithmetic on the model's page size, not real memory or a GPU.
+
+No game data accessed or included. Local gates G1-G3 pass. Closes issue #27.

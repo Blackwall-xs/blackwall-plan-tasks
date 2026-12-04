@@ -9,6 +9,11 @@ code (behaviour off by default) and proves its own metrics. It does **not** call
 D3D12, does **not** touch a title, and accesses **no game data**. All addresses
 and page frames are synthetic.
 
+Every number this PoC prints comes from this PowerShell model: page-op cost is a
+PowerShell stopwatch around model function calls, and bytes per frame is
+arithmetic on the model's page size. None of it is measured on real memory or a
+GPU.
+
 ## What it implements
 
 - **XMem virtual allocator**: reserve/commit of 64 KB and 2 MB pages inside a
@@ -26,7 +31,8 @@ and page frames are synthetic.
   never a vendor check.
 - **Metrics**: page-op cost per page (allocate/map/unmap/free over a few
   thousand pages), bytes copied per frame and copy calls per frame, page-table
-  lookup cost and hit rate.
+  lookup cost and hit rate. All of these are PowerShell model timings and
+  arithmetic, not real memory or a GPU.
 - **Correctness set** (E5 section 4.7): alias write, protection mismatch,
   footprint query, texture alignment exceeding a page, free-while-mapped
   detection.
@@ -52,7 +58,9 @@ No `-RunDemo` means the script only defines the model functions and exits
   layer.
 - Heap selection differs correctly between integrated (UMA, zero-copy) and
   discrete (GPU-local + staging mirror) adapter classes.
-- Page-op cost and bytes copied per frame are measurable.
+- Page-op cost and bytes copied per frame are measurable in the model. The
+  values are PowerShell stopwatch timings and page-size arithmetic; they are
+  not measured on real memory or a GPU.
 
 ## What it does not prove
 
