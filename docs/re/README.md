@@ -17,4 +17,4 @@ captures.
 
 | Finding | Level | File |
 |---|---|---|
-| (none yet) | | |
+| XMem and console physical memory | C | [xmem-memoria-fisica.md](xmem-memoria-fisica.md) |

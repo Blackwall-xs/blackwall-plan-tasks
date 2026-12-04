@@ -75,7 +75,7 @@ scope links only.
 | E2 | Device D3D12.X and console vtable | study | open | docs/tasks/studies/E02-d3d12-device-vtable.md |
 | E3 | Command queues and PresentX | study | open | docs/tasks/studies/E03-queues-presentx.md |
 | E4 | Descriptors and resource heaps | study | open | docs/tasks/studies/E04-descriptors-heaps.md |
-| E5 | XMem and console physical memory | study | open | docs/tasks/studies/E05-xmem-memoria-fisica.md |
+| E5 | XMem and console physical memory | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
 | E6 | RDNA2 to DXIL shader translator | study | open | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
