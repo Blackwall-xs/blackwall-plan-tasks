@@ -18,3 +18,7 @@ A new or sharpened term goes here, in the same PR that starts using it.
 | **Task file** | The closed-scope file under `docs/tasks/` that defines one task: what to build, what is out of scope, acceptance criteria. |
 | **Claim** | Reserving a task through `tools/task.ps1`, recorded on the task's issue. |
 | **PR class** | A (document, study, spec), B (code behind an off switch), C (behaviour on by default). Decides the evidence needed to merge. |
+| **XMem** | The GDK memory manager: virtual allocation, physical page frames, mappings and the title heap. |
+| **Page frame number (PFN)** | The address of a 64 KB physical page, returned by the console allocator as an index; not usable until mapped into a virtual range. |
+| **UMA** | Unified memory architecture: the CPU and the GPU share one physical memory pool. The console is UMA; an integrated PC GPU is UMA; a discrete GPU is not. |
+| **Game address** | The address the title holds and uses as both a CPU and a GPU address on console. The runner keeps it as the host address and translates only where the GPU needs one. |
