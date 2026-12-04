@@ -138,7 +138,7 @@ Results on this host (detail, method and limits in
 | Measurement | C# (.NET 8) | C++17 |
 |---|---|---|
 | decode + IR + emit, median of 20,000 iterations | 2.5 - 2.6 us | 2.5 us |
-| process start to `main` | 62.8 - 66.9 ms | 19.7 - 21.8 ms |
+| process start to `main` | 62.8 - 66.9 ms | 19.7 - 32.1 ms |
 | DXC per compile | 42.7 - 50.1 ms (`dxc.exe` child process) | 3.60 - 3.65 ms warm, 5.74 - 6.05 ms cold, in process |
 | build from clean | 1,753 ms (`dotnet build -c Release`) | about 157 ms (`cl /O2`, one 500-line unit) |
 
@@ -148,7 +148,7 @@ boundary, not a different compiler.
 
 Decision the measurement supports: keep this PoC in C# as the stage 2 record of
 the container chain, and write the stage 3 translator in C++, where the measured
-gain is. The compute path costs the same in both languages; C++ removes a 43 ms
+gain is. The compute path costs the same in both languages; C++ removes a 30 to 47 ms
 runtime start per process, calls DXC in process at 3.6 ms instead of 42 to 50 ms
 per shader, and needs no managed/native bridge into a core repository that ADR
 0001 decided is C++. Porting this PoC now would produce the same bytes for no

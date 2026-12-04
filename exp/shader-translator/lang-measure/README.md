@@ -63,13 +63,14 @@ implementations do the same work on the same input and produce the same bytes.
 
 | | C# (.NET 8) | C++17 |
 |---|---|---|
-| process start to `main` | 62.8 - 66.9 ms | 19.7 - 21.8 ms |
+| process start to `main` | 62.8 - 66.9 ms | 19.7 - 32.1 ms |
 
 Both numbers include process creation on this machine, which is not free here
-(a native `cmd /c exit` costs about 20 ms under the local anti-malware scan).
-The difference, roughly 43 ms, is the .NET runtime loading before the first
-line of the program runs. It is paid once per process, which matters for a CLI
-tool and does not matter for a long-lived process.
+(a native `cmd /c exit` costs about 20 ms under the local anti-malware scan) and
+both move with machine load. The difference is 30 to 47 ms, about 43 ms in the
+typical run, and it is the .NET runtime loading before the first line of the
+program runs. It is paid once per process, which matters for a CLI tool and does
+not matter for a long-lived process.
 
 ### The DXC step, which is where the PoC spends its time
 
