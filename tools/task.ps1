@@ -57,12 +57,7 @@ function Get-Tasks {
     foreach ($i in $nodes) {
         $labels = @($i.labels.nodes | ForEach-Object { $_.name })
         if ($labels -notcontains $TaskLabel) { continue }
-        # Issue titles are '<ID> - <name>'. Some titles in this repo carry a
-        # non-ASCII separator (e.g. 'V3 ÔÇö Descriptor...') instead of ' - ',
-        # so a plain split on ' - ' returns the whole title and no ID ever
-        # matches. Extract the leading task ID token ([A-Z][A-Z0-9]*) which
-        # works for either separator form.
-        $id = if ($i.title -match '^([A-Z][A-Z0-9]*)') { $matches[1] } else { ($i.title -split ' - ', 2)[0] }
+        $id = ($i.title -split ' - ', 2)[0]
         [pscustomobject]@{
             Number    = $i.number
             Id        = $id
