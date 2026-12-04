@@ -18,23 +18,25 @@ adrs: []
 
 ## What to build
 
-A reverse engineering report documenting the console command queues: slots 16/17 (Signal/Wait), 20 (GetDesc), 35 (ExecuteCommandListsX), 32 (PresentX), and how the PC queue vtable ends at 0x98 while PresentX is slot 0x100 of the console queue. The report goes in `docs/re/queues-presentx.md` with evidence level.
+A reverse engineering report documenting the console command queues: which queue calls the game makes (Signal, Wait, GetDesc, ExecuteCommandListsX, PresentX), what each one does, and how the console queue differs from the PC queue. The report goes in `docs/re/queues-presentx.md` with evidence level. Slot numbers and offsets seen in the title binary are game data under `AGENTS.md` section 4, so neither this file nor the report records the values (decision taken in review of PR #2).
 
 ## Scope
 
 **In scope:**
-- Map the console command queue vtable slots
-- Document PresentX behavior (render target copy from plane 0 to DXGI swap chain)
-- Document ExecuteCommandListsX and Signal/Wait
+- Document the method and tooling used to map the console command queue vtable
+- Document PresentX behaviour (render target copy from plane 0 to DXGI swap chain)
+- Document ExecuteCommandListsX and Signal/Wait behaviour
 
 **Out of scope:**
 - Implement queues (core task)
+- Record slot numbers or offsets taken from the binary: game data under `AGENTS.md` section 4
 
 ## Acceptance criteria
 
-- [ ] Report in `docs/re/queues-presentx.md` with mapped slots
-- [ ] PresentX behavior documented
+- [ ] Report in `docs/re/queues-presentx.md` with the method used to map the queue
+- [ ] PresentX behaviour documented
 - [ ] Evidence level assigned
+- [ ] No slot number or offset from the binary in the report
 
 ## Outcome
 

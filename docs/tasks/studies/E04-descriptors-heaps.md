@@ -18,22 +18,23 @@ adrs: []
 
 ## What to build
 
-A reverse engineering report documenting how descriptors are raw addresses on the console (32 bytes for views, 16 for samplers, GPU address equal to CPU address), how descriptor heaps are placed and translated, and how CBVs with an address outside PC buffers crash the device (INVALID_CALL). The report goes in `docs/re/descriptors-heaps.md` with evidence level.
+A reverse engineering report documenting how descriptors are raw addresses on the console (GPU address equal to CPU address), how descriptor heaps are placed and translated, and how a CBV pointing outside PC buffers crashes the device (INVALID_CALL). The report goes in `docs/re/descriptors-heaps.md` with evidence level. Descriptor sizes and offsets seen in the title binary are game data under `AGENTS.md` section 4, so neither this file nor the report records the values (decision taken in review of PR #2).
 
 ## Scope
 
 **In scope:**
-- Document console descriptor layout
+- Document the console descriptor layout by kind (views, samplers)
 - Document descriptor heap creation and translation
 - Document the CBV problem with game memory addresses vs PC
 
 **Out of scope:**
 - Implement descriptors (core task)
+- Record descriptor sizes or offsets taken from the binary: game data under `AGENTS.md` section 4
 
 ## Acceptance criteria
 
 - [ ] Report in `docs/re/descriptors-heaps.md`
-- [ ] Descriptor layout documented
+- [ ] Descriptor layout documented, with no size or offset taken from the binary
 - [ ] Console vs PC problems recorded
 - [ ] Evidence level assigned
 

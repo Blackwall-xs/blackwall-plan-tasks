@@ -18,26 +18,28 @@ adrs: []
 
 ## What to build
 
-A reverse engineering report documenting the console D3D12.X device vtable: known slots (78-82 for frame pacing, 19 for CreateUnorderedAccessView, 26 for GetCustomHeapProperties, 48 for CreateCommandQueueX, 133 for textures, etc.), device memory layout (device+0x10 queue type, device+0x18 command list fields), and how console D3D12.X objects differ from PC's opaque COM objects. The report goes in `docs/re/d3d12-device-vtable.md` with evidence level.
+A reverse engineering report documenting the console D3D12.X device vtable: which slots the game calls and for what, how the device object is laid out in memory by role, and how console D3D12.X objects differ from PC's opaque COM objects. The report goes in `docs/re/d3d12-device-vtable.md` with evidence level. Slot numbers, offsets and sizes seen in the title binary are game data under `AGENTS.md` section 4, so neither this file nor the report records the values (decision taken in review of PR #2).
 
 ## Scope
 
 **In scope:**
-- Map the console D3D12.X device vtable slots
-- Document memory fields read directly by the game (device+0x18, device+0x10, etc.)
-- Document descriptors as raw addresses (32 bytes for views, 16 for samplers)
-- Compare with the PC implementation (ID3D12Device1+) at the same positions
+- Document the method and tooling used to map the console D3D12.X device vtable
+- Document which device memory fields the game reads directly, by role
+- Document that descriptors are raw addresses on the console and what that means for the runner
+- Compare with the PC implementation (ID3D12Device1+) for the same calls
 
 **Out of scope:**
 - Implement the D3D12.X device (core task)
 - Translate shaders (E6)
+- Record slot numbers, offsets or sizes taken from the binary: game data under `AGENTS.md` section 4
 
 ## Acceptance criteria
 
-- [ ] Report in `docs/re/d3d12-device-vtable.md` with mapped slots
-- [ ] Each slot documented with offset, function and signature
+- [ ] Report in `docs/re/d3d12-device-vtable.md` with the method used to map the vtable
+- [ ] Each slot documented by role and signature, with no value taken from the binary
 - [ ] Console vs PC differences recorded
 - [ ] Evidence level assigned
+- [ ] No slot number, offset or size from the binary in the report
 
 ## Outcome
 

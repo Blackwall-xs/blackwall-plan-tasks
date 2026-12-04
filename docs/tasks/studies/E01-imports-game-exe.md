@@ -18,30 +18,29 @@ adrs: []
 
 ## What to build
 
-A reverse engineering report listing every import of the title executable (Xbox Series build), separating native Windows functions from those coming from console libraries. The report goes in `docs/re/imports-game-exe.md` with evidence level A/B/C.
+A reverse engineering report on the imports of the title executable (Xbox Series build), recording how the import table is taken, the rule used to separate native Windows functions from console library functions, and the evidence level of every conclusion. The report goes in `docs/re/imports-game-exe.md`. It records the method and the conclusions the runner needs. The table itself, its size and the console library list are game data under `AGENTS.md` section 4, so they do not enter the report or this file (decision taken in review of PR #2).
 
 ## Scope
 
 **In scope:**
-- List every import of the executable
-- Classify each import: native Windows vs console library
-- For each console library, list the functions and their known parameters
-- Evidence level for each finding
+- Document the extraction method: the exact command, the tool and its version
+- Document the classification rule: native Windows vs console library
+- State the API families the runner has to cover, from the classification
+- Evidence level for each conclusion
 
 **Out of scope:**
 - Implement any of the console libraries (that is a core task, stage 3)
+- Reproduce the import table, its size, the console library list or any other
+  table taken from the binary: game data under `AGENTS.md` section 4
 - Download or distribute game files
-- Extracted data in this task file. Import counts, library names and any
-  other table taken from the binary are game data under `AGENTS.md` section
-  4, so this file holds scope only (decision taken in review of PR #2). What
-  the report itself records, and how, is decided in the PR that writes
-  `docs/re/imports-game-exe.md` and reviewed against that same rule.
 
 ## Acceptance criteria
 
-- [ ] Report in `docs/re/imports-game-exe.md` with the complete import list
-- [ ] Each import classified as Windows or console
-- [ ] Evidence level (A/B/C) assigned to each console DLL group
+- [ ] Report in `docs/re/imports-game-exe.md` with the extraction method
+- [ ] Classification rule (Windows vs console) documented
+- [ ] The API families the runner has to cover listed, with no name taken from the binary
+- [ ] Evidence level (A/B/C) assigned to each conclusion
+- [ ] The report reproduces no table, size, address or string from the binary
 - [ ] The report cites the command used to extract the import table (e.g. `dumpbin /imports`)
 
 ## Outcome
