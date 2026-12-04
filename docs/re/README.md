@@ -17,4 +17,8 @@ captures.
 
 | Finding | Level | File |
 |---|---|---|
-| (none yet) | | |
+| D3D12.X device object: vtable mapping method and role map | C | [d3d12-device-vtable.md](d3d12-device-vtable.md) |
+| Command queues and PresentX (E3) | B | [queues-presentx.md](queues-presentx.md) |
+| Descriptors and resource heaps: console address model vs PC handle model, and the CBV failure | B | [descriptors-heaps.md](descriptors-heaps.md) |
+| XMem and console physical memory | C | [xmem-memoria-fisica.md](xmem-memoria-fisica.md) |
+| RDNA2 shader containers and a path to DXIL | C | [shaders-rdna2-dxil.md](shaders-rdna2-dxil.md) |

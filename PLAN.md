@@ -71,12 +71,12 @@ scope links only.
 
 | ID | Task | Track | Status | Task file |
 |---|---|---|---|---|
-| E1 | Imports of the title executable #1 | study | open | docs/tasks/studies/E01-imports-game-exe.md |
-| E2 | Device D3D12.X console vtable #11 | study | open | docs/tasks/studies/E02-d3d12-device-vtable.md |
-| E3 | Command queues and PresentX #12 | study | open | docs/tasks/studies/E03-queues-presentx.md |
-| E4 | Descriptors and resource heaps #13 | study | open | docs/tasks/studies/E04-descriptors-heaps.md |
-| E5 | XMem and console physical memory #14 | study | open | docs/tasks/studies/E05-xmem-memoria-fisica.md |
-| E6 | RDNA2 to DXIL shader translator #15 | study | open | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
+| E1 | Imports of the title executable #1 | study | done | docs/tasks/studies/E01-imports-game-exe.md |
+| E2 | Device D3D12.X console vtable #11 | study | done | docs/tasks/studies/E02-d3d12-device-vtable.md |
+| E3 | Command queues and PresentX #12 | study | done | docs/tasks/studies/E03-queues-presentx.md |
+| E4 | Descriptors and resource heaps #13 | study | done | docs/tasks/studies/E04-descriptors-heaps.md |
+| E5 | XMem and console physical memory #14 | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
+| E6 | RDNA2 to DXIL shader translator #15 | study | done | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
 Numbers pad to two digits in file names (`E01-...`), not in prose (`E1`).
