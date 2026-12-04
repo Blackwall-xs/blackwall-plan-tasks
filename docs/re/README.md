@@ -18,3 +18,4 @@ captures.
 | Finding | Level | File |
 |---|---|---|
 | Command queues and PresentX (E3) | B | [queues-presentx.md](queues-presentx.md) |
+| Descriptors and resource heaps: console address model vs PC handle model, and the CBV failure | B | [descriptors-heaps.md](descriptors-heaps.md) |
