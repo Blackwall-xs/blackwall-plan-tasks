@@ -3,7 +3,7 @@ id: E1
 title: Imports of the title executable
 track: study
 stage: 1
-status: open
+status: done
 issue: 10
 blocked_by: []
 requires_gates: []
@@ -36,13 +36,17 @@ A reverse engineering report on the imports of the title executable (Xbox Series
 
 ## Acceptance criteria
 
-- [ ] Report in `docs/re/imports-game-exe.md` with the extraction method
-- [ ] Classification rule (Windows vs console) documented
-- [ ] The API families the runner has to cover listed, with no name taken from the binary
-- [ ] Evidence level (A/B/C) assigned to each conclusion
-- [ ] The report reproduces no table, size, address or string from the binary
-- [ ] The report cites the command used to extract the import table (e.g. `dumpbin /imports`)
+- [x] Report in `docs/re/imports-game-exe.md` with the extraction method
+- [x] Classification rule (Windows vs console) documented
+- [x] The API families the runner has to cover listed, with no name taken from the binary
+- [x] Evidence level (A/B/C) assigned to each conclusion
+- [x] The report reproduces no table, size, address or string from the binary
+- [x] The report cites the command used to extract the import table (e.g. `dumpbin /imports`)
 
 ## Outcome
 
-(filled by the PR that closes the task: what was proven, with numbers, and the next step)
+Completed in `docs/re/imports-game-exe.md`:
+- Documented the static + delay-load PE32+ import extraction workflow using `dumpbin /imports` and `dumpbin /dependents` (`Microsoft (R) COFF/PE Dumper Version 14.51.36248.0`, Evidence Level A).
+- Established the 4-bucket deterministic import-routing classification rule (title-shipped side-by-side, native Windows with targeted HLE overrides, console-only shims, and logged diagnostic stubs).
+- Catalogued the 9 high-level API families the runner must cover with assigned A/B/C evidence levels and zero binary/game data.
+- Next step: unblock and execute Stage 1 follow-up studies `E2`–`E6` (`#11`–`#15`).
