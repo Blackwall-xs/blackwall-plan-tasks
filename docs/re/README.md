@@ -17,4 +17,4 @@ captures.
 
 | Finding | Level | File |
 |---|---|---|
-| (none yet) | | |
+| RDNA2 shader containers and a path to DXIL | C | [shaders-rdna2-dxil.md](shaders-rdna2-dxil.md) |
