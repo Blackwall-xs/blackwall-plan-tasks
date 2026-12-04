@@ -4,7 +4,7 @@ title: Command queues and PresentX
 track: study
 stage: 1
 status: open
-issue: 0
+issue: 12
 blocked_by: [E1, E2]
 requires_gates: []
 feeds_gates: []

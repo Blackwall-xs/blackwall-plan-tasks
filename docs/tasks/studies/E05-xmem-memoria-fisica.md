@@ -4,7 +4,7 @@ title: XMem and console physical memory
 track: study
 stage: 1
 status: open
-issue: 0
+issue: 14
 blocked_by: [E1]
 requires_gates: []
 feeds_gates: []

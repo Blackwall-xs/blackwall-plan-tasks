@@ -4,7 +4,7 @@ title: Descriptors and resource heaps
 track: study
 stage: 1
 status: open
-issue: 0
+issue: 13
 blocked_by: [E2]
 requires_gates: []
 feeds_gates: []
