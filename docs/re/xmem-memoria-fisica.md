@@ -15,7 +15,7 @@ reproduced, and no flagged value from a gated reference appears here.
 
 **Overall: C.** Nothing in this report was reproduced against a title. The
 console and PC models are documented, the mapping is a design proposal, and
-the numeric evidence that would confirm it is listed in section 5.
+the numeric evidence that would confirm it is listed in section 4.7.
 
 | Part | Level | Why |
 |---|---|---|
@@ -229,7 +229,7 @@ answer for a title's allocator.
 
 | Console behaviour | PC consequence | Runner obligation |
 |---|---|---|
-| Descriptor contains a game address | Driver sees an address it does not own; the classic `INVALID_CALL` from E4 | Translate at descriptor write or bind time, never store a game address |
+| Descriptor contains a game address | Driver sees an address it does not own; the classic `INVALID_CALL` covered by E4 | Translate at descriptor write or bind time, never store a game address |
 | Placed resource created at a game address | PC placement needs a heap and an offset | Map the address to a heap slot, or move the placement and translate |
 | CPU writes, GPU reads immediately | With a default heap the data never reaches the resource | Copy dirty ranges, or place in a CPU-visible heap |
 | GPU writes, CPU reads immediately | The CPU pointer is a different memory | Readback copy behind a fence |
@@ -250,7 +250,8 @@ separate "the page the title owns" from "the placement the driver accepts".
 ### 3.4 Two shortcuts that do not work
 
 - **Pass the CPU pointer to D3D12.** Illegal, and the failure mode is the
-  device removal E4 records, not a clean error at the call site.
+  device removal the descriptor study E4 covers, not a clean error at the
+  call site.
 - **Put every allocation in an upload heap.** It is nearly correct and it is
   slow: upload heaps are not the fast path for GPU reads, textures lose their
   optimal layout, and a discrete adapter pays the bandwidth every frame. It
