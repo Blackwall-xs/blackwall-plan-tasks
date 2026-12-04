@@ -42,25 +42,31 @@ class Program
     // ---- CLI ------------------------------------------------------------------
     static int Main(string[] args)
     {
+        // Captured first, before any work, so bench output can report what the
+        // .NET runtime costs before the PoC starts.
+        double processStartToMainMs = StartupMs();
+
         string? dxcPath = null;
         string? containerPath = null;
         string? outHlsl = null;
         string? outDxil = null;
         string? metricsPath = null;
         bool genFixture = false;
+        int benchIterations = 0;
 
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
             {
                 case "--gen-fixture": genFixture = true; break;
+                case "--bench": benchIterations = int.Parse(args[++i]); break;
                 case "--dxc": dxcPath = args[++i]; break;
                 case "--container": containerPath = args[++i]; break;
                 case "--out-hlsl": outHlsl = args[++i]; break;
                 case "--out-dxil": outDxil = args[++i]; break;
                 case "--metrics": metricsPath = args[++i]; break;
                 default:
-                    Console.Error.WriteLine($"argumento desconhecido: {args[i]}");
+                    Console.Error.WriteLine($"unknown argument: {args[i]}");
                     return 2;
             }
         }
@@ -71,11 +77,19 @@ class Program
         {
             string path = containerPath ?? Path.Combine(AppContext.BaseDirectory, "fixture", "container.rda2");
             GenerateFixture(path);
-            Console.WriteLine($"fixture gerado: {path}");
+            Console.WriteLine($"fixture written: {path}");
             return 0;
         }
 
         containerPath ??= Path.Combine(AppContext.BaseDirectory, "fixture", "container.rda2");
+
+        // Language measurement (docs/tasks/pocs/V01-shader-translator-poc.md): the
+        // same decode + IR + emit loop the C++ harness in lang-measure/ runs, so the
+        // two numbers are comparable. No DXC call, no device step.
+        if (benchIterations > 0)
+        {
+            return RunBench(containerPath, benchIterations, processStartToMainMs);
+        }
         outHlsl ??= Path.Combine(AppContext.BaseDirectory, "out", "shader.hlsl");
         outDxil ??= Path.Combine(AppContext.BaseDirectory, "out", "shader.dxil");
         metricsPath ??= Path.Combine(AppContext.BaseDirectory, "out", "metrics.json");
@@ -88,7 +102,7 @@ class Program
         var doc = Decoder.Decode(container);
         sw.Stop();
         metrics.DecodeMs = sw.Elapsed.TotalMilliseconds;
-        Console.WriteLine($"[decoder] container {container.Length} bytes, etapa={doc.Stage}, partes={doc.PartCount}");
+        Console.WriteLine($"[decoder] container {container.Length} bytes, stage={doc.Stage}, parts={doc.PartCount}");
 
         // 2. Typed IR -----------------------------------------------------------
         sw.Restart();
@@ -96,13 +110,13 @@ class Program
         sw.Stop();
         metrics.IRBuildMs = sw.Elapsed.TotalMilliseconds;
         metrics.InstructionCount = ir.Operations.Count;
-        Console.WriteLine($"[IR] {ir.Operations.Count} operacoes, etapa={ir.Stage}");
+        Console.WriteLine($"[IR] {ir.Operations.Count} operations, stage={ir.Stage}");
 
         // 3. HLSL emitter -------------------------------------------------------
         string hlsl = HlslEmitter.Emit(ir);
         Directory.CreateDirectory(Path.GetDirectoryName(outHlsl)!);
         File.WriteAllText(outHlsl, hlsl, new UTF8Encoding(false));
-        Console.WriteLine($"[emitter] HLSL gravado: {outHlsl} ({new FileInfo(outHlsl).Length} bytes)");
+        Console.WriteLine($"[emitter] HLSL written: {outHlsl} ({new FileInfo(outHlsl).Length} bytes)");
 
         // 4. DXC -> DXIL --------------------------------------------------------
         sw.Restart();
@@ -110,9 +124,9 @@ class Program
         sw.Stop();
         metrics.DxcMs = sw.Elapsed.TotalMilliseconds;
         metrics.DxilSizeBytes = dxcOk ? new FileInfo(outDxil).Length : 0;
-        if (!dxcOk) { Console.WriteLine("[dxc] FALHA na compilacao"); metrics.DxcOk = false; WriteMetrics(metricsPath, metrics); return 1; }
+        if (!dxcOk) { Console.WriteLine("[dxc] compilation FAILED"); metrics.DxcOk = false; WriteMetrics(metricsPath, metrics); return 1; }
         metrics.DxcOk = true;
-        Console.WriteLine($"[dxc] DXIL gerado: {outDxil} ({metrics.DxilSizeBytes} bytes)");
+        Console.WriteLine($"[dxc] DXIL written: {outDxil} ({metrics.DxilSizeBytes} bytes)");
 
         // 5. D3D12 device load (criterion 5) ------------------------------------
         // The driver validates the DXIL when the pipeline state is created, so a
@@ -152,9 +166,65 @@ class Program
         }
 
         WriteMetrics(metricsPath, metrics);
-        Console.WriteLine($"[metricas] gravado: {metricsPath}");
-        Console.WriteLine($"  tempo traducao(ms)={metrics.TranslationMs:F1} dxil(bytes)={metrics.DxilSizeBytes} instrucoes={metrics.InstructionCount}");
+        Console.WriteLine($"[metrics] written: {metricsPath}");
+        Console.WriteLine($"  translation time(ms)={metrics.TranslationMs:F1} dxil(bytes)={metrics.DxilSizeBytes} instructions={metrics.InstructionCount}");
         return 0;
+    }
+
+    // ---- language measurement (C# side) ---------------------------------------
+    // Same work the C++ harness in lang-measure/ does: container decode, typed IR
+    // build, HLSL emit. One warm-up iteration keeps JIT out of the samples, and the
+    // HLSL hash proves both harnesses emit the same bytes.
+    static int RunBench(string containerPath, int iterations, double processStartToMainMs)
+    {
+        byte[] container = File.ReadAllBytes(containerPath);
+        var warm = Decoder.Decode(container);
+        HlslEmitter.Emit(IrBuilder.Build(warm));
+
+        var samples = new double[iterations];
+        ulong checksum = 0;
+        ulong lastHash = 0;
+        int hlslLength = 0;
+        for (int i = 0; i < iterations; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            var doc = Decoder.Decode(container);
+            var ir = IrBuilder.Build(doc);
+            string hlsl = HlslEmitter.Emit(ir);
+            sw.Stop();
+            samples[i] = sw.Elapsed.TotalMilliseconds;
+            lastHash = Fnv1a64(hlsl);
+            unchecked { checksum += lastHash; }
+            hlslLength = hlsl.Length;
+        }
+
+        Array.Sort(samples);
+        double sum = 0;
+        foreach (double s in samples) sum += s;
+        Console.WriteLine($"[bench] lang=C# iterations={iterations} min={samples[0]:F5} median={samples[iterations / 2]:F5} mean={sum / iterations:F5} ms/iteration");
+        Console.WriteLine($"[bench] hlsl-length={hlslLength} hlsl-fnv1a64=0x{lastHash:X16} checksum=0x{checksum:X16}");
+        Console.WriteLine($"[bench] process-start-to-main={processStartToMainMs:F2} ms");
+        return 0;
+    }
+
+    // Wall time from process creation to this call, i.e. what the .NET runtime
+    // costs before the PoC does any work. The C++ harness cannot report an
+    // equivalent number because native startup is below its measurement floor.
+    static double StartupMs()
+    {
+        var started = Process.GetCurrentProcess().StartTime.ToUniversalTime();
+        return (DateTime.UtcNow - started).TotalMilliseconds;
+    }
+
+    static ulong Fnv1a64(string s)
+    {
+        ulong h = 14695981039346656037UL;
+        foreach (byte b in Encoding.UTF8.GetBytes(s))
+        {
+            h ^= b;
+            h *= 1099511628211UL;
+        }
+        return h;
     }
 
     // ---- fixture generation (synthetic, no game data) -------------------------
@@ -331,9 +401,13 @@ class Program
         {
             deflate.Write(data, 0, data.Length);
         }
-        // adler32 trailer
+        // adler32 trailer (zlib stores it big-endian; bwBigEndian is not interchangeable
+        // with the little-endian writer used for the container fields)
         uint adler = Adler32(data);
-        bw(ms, adler);
+        ms.WriteByte((byte)((adler >> 24) & 0xFF));
+        ms.WriteByte((byte)((adler >> 16) & 0xFF));
+        ms.WriteByte((byte)((adler >> 8) & 0xFF));
+        ms.WriteByte((byte)(adler & 0xFF));
         return ms.ToArray();
     }
 
@@ -465,17 +539,17 @@ static class Decoder
 {
     public static ContainerDoc Decode(byte[] file)
     {
-        if (file.Length < 32) throw new InvalidDataException("container menor que o cabeçalho DXBC");
+        if (file.Length < 32) throw new InvalidDataException("container is smaller than the DXBC header");
         var doc = new ContainerDoc();
 
         // outer DXBC header
         string magic = Encoding.ASCII.GetString(file, 0, 4);
-        if (magic != "DXBC") throw new InvalidDataException($"magia DXBC invalida: {magic}");
+        if (magic != "DXBC") throw new InvalidDataException($"invalid DXBC magic: {magic}");
         ushort major = BitConverter.ToUInt16(file, 20);
         ushort minor = BitConverter.ToUInt16(file, 22);
         uint fileSize = BitConverter.ToUInt32(file, 24);
         uint partCount = BitConverter.ToUInt32(file, 28);
-        if (fileSize != (uint)file.Length) throw new InvalidDataException($"tamanho do container bateu: {fileSize} != {file.Length}");
+        if (fileSize != (uint)file.Length) throw new InvalidDataException($"container size does not match the header: {fileSize} != {file.Length}");
         doc.PartCount = (int)partCount;
 
         uint[] offsets = new uint[partCount];
@@ -485,10 +559,10 @@ static class Decoder
         for (int i = 0; i < partCount; i++)
         {
             uint off = offsets[i];
-            if (off + 8 > (uint)file.Length) throw new InvalidDataException($"parte {i} fora dos limites");
+            if (off + 8 > (uint)file.Length) throw new InvalidDataException($"part {i} is out of bounds");
             string name = Encoding.ASCII.GetString(file, (int)off, 4);
             uint size = BitConverter.ToUInt32(file, (int)off + 4);
-            if (off + 8 + size > (uint)file.Length) throw new InvalidDataException($"parte {name} excede o container");
+            if (off + 8 + size > (uint)file.Length) throw new InvalidDataException($"part {name} exceeds the container");
             byte[] data = new byte[size];
             Buffer.BlockCopy(file, (int)(off + 8), data, 0, (int)size);
 
@@ -499,30 +573,30 @@ static class Decoder
             }
         }
         doc.HasDxilPart = hasDxil;
-        if (!hasDxil) throw new InvalidDataException("parte DXIL nao encontrada");
+        if (!hasDxil) throw new InvalidDataException("DXIL part not found");
         return doc;
     }
 
     static void DecodeDxilPart(ContainerDoc doc, byte[] data)
     {
-        if (data.Length < 24) throw new InvalidDataException("parte DXIL menor que o cabecalho do programa");
+        if (data.Length < 24) throw new InvalidDataException("DXIL part is smaller than the program header");
         // DxilProgramHeader
         uint programVersion = BitConverter.ToUInt32(data, 0);
         uint sizeInUint32 = BitConverter.ToUInt32(data, 4);
         uint dxilMagic = BitConverter.ToUInt32(data, 8);
-        if (dxilMagic != 0x4C495844) throw new InvalidDataException("magia DXIL invalida");
+        if (dxilMagic != 0x4C495844) throw new InvalidDataException("invalid DXIL magic");
         uint bitcodeOffset = BitConverter.ToUInt32(data, 16);
         uint bitcodeSize = BitConverter.ToUInt32(data, 20);
 
         doc.ShaderModelMajor = (int)((programVersion >> 4) & 0xF);
         doc.ShaderModelMinor = (int)(programVersion & 0xF);
         doc.Stage = StageName((programVersion >> 16) & 0xFF);
-        if ((int)(sizeInUint32 * 4) > data.Length) throw new InvalidDataException("tamanho da parte DXIL excede o buffer");
+        if ((int)(sizeInUint32 * 4) > data.Length) throw new InvalidDataException("DXIL part size exceeds the buffer");
 
         // XDAT at part-data +0x18
-        if (data.Length < 0x18 + 12) throw new InvalidDataException("DXIL sem area XDAT");
+        if (data.Length < 0x18 + 12) throw new InvalidDataException("DXIL part has no XDAT area");
         string xdatMagic = Encoding.ASCII.GetString(data, 0x18, 4);
-        if (xdatMagic != "XDAT") throw new InvalidDataException("magia XDAT invalida");
+        if (xdatMagic != "XDAT") throw new InvalidDataException("invalid XDAT magic");
         uint xdatCount = BitConverter.ToUInt32(data, 0x1C);
         uint tableOffset = BitConverter.ToUInt32(data, 0x20);
         doc.HasXdat = true;
@@ -530,11 +604,11 @@ static class Decoder
         for (uint i = 0; i < xdatCount; i++)
         {
             uint entryOff = tableOffset + i * 12;
-            if (entryOff + 12 > (uint)data.Length) throw new InvalidDataException("entrada XDAT fora dos limites");
+            if (entryOff + 12 > (uint)data.Length) throw new InvalidDataException("XDAT entry is out of bounds");
             uint id = BitConverter.ToUInt32(data, (int)entryOff);
             uint offset = BitConverter.ToUInt32(data, (int)entryOff + 4);
             uint size = BitConverter.ToUInt32(data, (int)entryOff + 8);
-            if (offset + size > (uint)data.Length) throw new InvalidDataException($"entrada XDAT id=0x{id:X} fora dos limites");
+            if (offset + size > (uint)data.Length) throw new InvalidDataException($"XDAT entry id=0x{id:X} is out of bounds");
 
             if (id == Program.XdatIdXbch)
             {
@@ -547,20 +621,20 @@ static class Decoder
                 // hash entry: 16 bytes
             }
         }
-        if (!doc.HasXbch) throw new InvalidDataException("nenhuma entrada XBCH (0x0D) no XDAT");
+        if (!doc.HasXbch) throw new InvalidDataException("no XBCH (0x0D) entry in the XDAT");
     }
 
     static void DecodeXbch(ContainerDoc doc, byte[] data, uint offset, uint size)
     {
-        if (offset + 24 > (uint)data.Length) throw new InvalidDataException("cabecalho XBCH fora dos limites");
+        if (offset + 24 > (uint)data.Length) throw new InvalidDataException("XBCH header is out of bounds");
         uint xbchMagic = BitConverter.ToUInt32(data, (int)offset);
-        if (xbchMagic != 0x48434258) throw new InvalidDataException("magia XBCH invalida");
+        if (xbchMagic != 0x48434258) throw new InvalidDataException("invalid XBCH magic");
         uint version = BitConverter.ToUInt32(data, (int)offset + 4);
-        if (version != 3) throw new InvalidDataException($"versao XBCH nao suportada: {version}");
+        if (version != 3) throw new InvalidDataException($"unsupported XBCH version: {version}");
         ulong packedSize = BitConverter.ToUInt64(data, (int)offset + 8);
         ulong unpackedSize = BitConverter.ToUInt64(data, (int)offset + 16);
         uint zlibStart = (uint)(offset + 24);
-        if (zlibStart + packedSize > (uint)data.Length) throw new InvalidDataException("stream zlib XBCH fora dos limites");
+        if (zlibStart + packedSize > (uint)data.Length) throw new InvalidDataException("XBCH zlib stream is out of bounds");
         byte[] packed = new byte[packedSize];
         Buffer.BlockCopy(data, (int)zlibStart, packed, 0, (int)packedSize);
 
@@ -572,26 +646,26 @@ static class Decoder
             deflate.CopyTo(msOut);
             fssm = msOut.ToArray();
         }
-        if ((ulong)fssm.Length != unpackedSize) throw new InvalidDataException($"tamanho descompactado bateu: {fssm.Length} != {unpackedSize}");
+        if ((ulong)fssm.Length != unpackedSize) throw new InvalidDataException($"unpacked size does not match the header: {fssm.Length} != {unpackedSize}");
 
         DecodeFssm(doc, fssm);
     }
 
     static void DecodeFssm(ContainerDoc doc, byte[] fssm)
     {
-        if (fssm.Length < 16) throw new InvalidDataException("FSSM menor que o cabecalho");
+        if (fssm.Length < 16) throw new InvalidDataException("FSSM is smaller than its header");
         uint fssmMagic = BitConverter.ToUInt32(fssm, 0);
-        if (fssmMagic != 0x4D535346) throw new InvalidDataException("magia FSSM invalida");
+        if (fssmMagic != 0x4D535346) throw new InvalidDataException("invalid FSSM magic");
         uint version = BitConverter.ToUInt32(fssm, 4);
-        if (version != 0x101) throw new InvalidDataException($"versao FSSM nao suportada: 0x{version:X}");
+        if (version != 0x101) throw new InvalidDataException($"unsupported FSSM version: 0x{version:X}");
         ulong payloadSize = BitConverter.ToUInt64(fssm, 8);
-        if ((ulong)fssm.Length - 16 != payloadSize) throw new InvalidDataException("PayloadSize do FSSM bateu");
+        if ((ulong)fssm.Length - 16 != payloadSize) throw new InvalidDataException("FSSM PayloadSize does not match the buffer");
 
         byte[] payload = new byte[fssm.Length - 16];
         Buffer.BlockCopy(fssm, 16, payload, 0, payload.Length);
 
         // stage descriptor begins at payload +0x10
-        if (payload.Length < 0x10 + 0x54) throw new InvalidDataException("descritor de etapa fora dos limites");
+        if (payload.Length < 0x10 + 0x54) throw new InvalidDataException("stage descriptor is out of bounds");
         ulong codeOffset = BitConverter.ToUInt64(payload, 0x10 + 0x00);
         ulong codeSize = BitConverter.ToUInt64(payload, 0x10 + 0x08);
         uint flags = BitConverter.ToUInt32(payload, 0x10 + 0x14);
@@ -607,7 +681,7 @@ static class Decoder
         // descriptor (payload-relative code offset, plus 0x10 for file offset).
         long codeFileOff = (long)((ulong)0x10 + codeOffset);
         if (codeFileOff < 0 || codeFileOff + (long)codeSize > payload.Length)
-            throw new InvalidDataException("regiao de codigo do FSSM fora dos limites");
+            throw new InvalidDataException("FSSM code region is out of bounds");
         doc.Code = new byte[(int)codeSize];
         Buffer.BlockCopy(payload, (int)codeFileOff, doc.Code, 0, (int)codeSize);
     }
