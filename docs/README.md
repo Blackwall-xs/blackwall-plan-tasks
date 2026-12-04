@@ -11,6 +11,7 @@ The map of every document in this repository.
 | [`tasks/`](tasks/README.md) | Task files, one per task, closed scope |
 | [`adr/`](adr/README.md) | Architecture decision records |
 | [`re/`](re/) | Reverse-engineering findings, with A/B/C evidence levels |
+| [`reference-analysis-jaxe-amd.md`](reference-analysis-jaxe-amd.md) | Plan for reading a third-party reference build, without game data |
 
 ## Rules that live across these folders
 
