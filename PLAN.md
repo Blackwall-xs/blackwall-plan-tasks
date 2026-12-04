@@ -51,7 +51,7 @@ Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File 
 | Repo | What lives there | Visibility |
 |---|---|---|
 | `Blackwall-6/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
-| core repo | the runner code, C++ by default (adapted from ScarlettX) | `Blackwall-6/Blackwall` |
+| `Blackwall-6/Blackwall` (core repo) | the runner code, C++ by default (adapted from ScarlettX) | private |
 
 ## 7. Team
 
@@ -71,12 +71,21 @@ scope links only.
 
 | ID | Task | Track | Status | Task file |
 |---|---|---|---|---|
-| E1 | Imports of the title executable | study | open | docs/tasks/studies/E01-imports-game-exe.md |
-| E2 | Device D3D12.X and console vtable | study | open | docs/tasks/studies/E02-d3d12-device-vtable.md |
-| E3 | Command queues and PresentX | study | open | docs/tasks/studies/E03-queues-presentx.md |
-| E4 | Descriptors and resource heaps | study | done | docs/tasks/studies/E04-descriptors-heaps.md |
-| E5 | XMem and console physical memory | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
-| E6 | RDNA2 to DXIL shader translator | study | done | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
+| E1 | Imports of the title executable #1 | study | done | docs/tasks/studies/E01-imports-game-exe.md |
+| E2 | Device D3D12.X console vtable #11 | study | done | docs/tasks/studies/E02-d3d12-device-vtable.md |
+| E3 | Command queues and PresentX #12 | study | done | docs/tasks/studies/E03-queues-presentx.md |
+| E4 | Descriptors and resource heaps #13 | study | done | docs/tasks/studies/E04-descriptors-heaps.md |
+| E5 | XMem and console physical memory #14 | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
+| E6 | RDNA2 to DXIL shader translator #15 | study | done | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
+| V1 | RDNA2 to DXIL shader translator proof of concept #26 | poc | open | docs/tasks/pocs/V01-shader-translator-poc.md |
+| V2 | XMem game-to-host address mapping proof of concept #27 | poc | open | docs/tasks/pocs/V02-xmem-address-mapping-poc.md |
+| V3 | Descriptor translation proof of concept #28 | poc | open | docs/tasks/pocs/V03-descriptor-translation-poc.md |
+| V4 | Command queue and PresentX instrumentation proof of concept #29 | poc | open | docs/tasks/pocs/V04-command-queue-instrumentation-poc.md |
+| N1 | Core runner setup (C++20/CMake, GPL-3.0-or-later) #30 | core | open | docs/tasks/core/N01-core-runner-setup.md |
+| N2 | PE loader and import routing #31 | core | open | docs/tasks/core/N02-pe-loader-import-routing.md |
+| N3 | D3D12.X to PC D3D12 translation layer #32 | core | open | docs/tasks/core/N03-d3d12x-translation-layer.md |
+| N4 | XMem memory mapping integration #33 | core | open | docs/tasks/core/N04-xmem-memory-mapping.md |
+| M1 | Benchmark harness (frame time, page-op cost, bytes copied per frame) #34 | bench | open | docs/tasks/bench/M01-benchmark-harness.md |
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
 Numbers pad to two digits in file names (`E01-...`), not in prose (`E1`).
