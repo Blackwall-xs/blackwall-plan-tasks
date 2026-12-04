@@ -110,10 +110,7 @@ back.
 
 ## 6. Local gates
 
-There is no hosted CI yet; Shard owns bringing CI up. Until gates exist, a
-PR's "Local gates" section says `n/a: no gates yet in this repo`. The first
-CI task defines them; after that, a PR without a pasted gate summary is sent
-back.
+Run `tools/check-gates.ps1` (`G1`–`G3`, defined in [`PLAN.md`](PLAN.md) section 5) before opening or updating a PR, and paste its output summary into the PR's "Local gates" section. Hosted CI runs the same script on every pull request and push to `main`. A PR without a pasted gate summary is sent back.
 
 ## 7. Known gaps
 

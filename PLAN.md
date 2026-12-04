@@ -38,8 +38,13 @@ closed scope, issues as live state, PR classes A/B/C. Details in
 
 ## 5. Gates
 
-No gates are defined yet. The first CI task defines the gate commands; gate
-IDs (`G1`, `G2`, ...) are assigned then and listed here.
+Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-gates.ps1` (or `pwsh tools/check-gates.ps1`); CI runs the same script via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+| ID | Name | What it checks |
+|---|---|---|
+| `G1` | `hygiene` | No personal paths or forbidden binary/game-asset extensions in tracked files |
+| `G2` | `docs-and-tasks` | Valid task front matter under `docs/tasks/` and resolving relative markdown links |
+| `G3` | `scripts` | PowerShell AST syntax check on `tools/*.ps1` |
 
 ## 6. Repos
 
