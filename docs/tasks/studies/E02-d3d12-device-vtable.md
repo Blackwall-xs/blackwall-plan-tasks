@@ -4,7 +4,7 @@ title: Device D3D12.X and console vtable
 track: study
 stage: 1
 status: open
-issue: 0
+issue: 11
 blocked_by: [E1]
 requires_gates: []
 feeds_gates: []

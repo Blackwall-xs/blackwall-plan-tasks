@@ -4,7 +4,7 @@ title: RDNA2 to DXIL shader translator
 track: study
 stage: 1
 status: open
-issue: 0
+issue: 15
 blocked_by: [E2, E4]
 requires_gates: []
 feeds_gates: []
