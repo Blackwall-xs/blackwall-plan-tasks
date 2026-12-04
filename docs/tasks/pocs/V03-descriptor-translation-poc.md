@@ -25,7 +25,7 @@ A proof of concept of the three descriptor translation strategies from E4: (1) r
 **In scope:**
 - Three translation strategies implemented side by side
 - Handle resolution for heaps, hand-built tables, and unmapped addresses
-- CBV failure reproduction on all three paths
+- CBV failure modelled on all three paths
 - Metrics: per-bind cost of bind-time translation, CBV failure symptom per host GPU
 
 **Out of scope:**
@@ -36,7 +36,7 @@ A proof of concept of the three descriptor translation strategies from E4: (1) r
 
 - [x] All three translation strategies implemented
 - [x] Handle resolution works for heaps, hand-built tables, unmapped addresses
-- [x] CBV failure reproduced on all three paths (title address, raw bytes, root CBV)
+- [x] CBV failure modelled on all three paths (title address, raw bytes, root CBV)
 - [x] Metrics recorded: per-bind cost of bind-time translation, CBV failure symptom per host GPU
 - [x] No game data accessed or included
 
@@ -50,10 +50,12 @@ no game data accessed or included):
   (identity path depends on E5 and is flagged as such).
 - Handle resolution works for heaps, hand-built title tables, and unmapped
   / stale handles (diagnostic, not a crash).
-- CBV INVALID_CALL reproduced on all three paths: CreateConstantBufferView
+- CBV INVALID_CALL modelled on all three paths: CreateConstantBufferView
   with a title address (debug layer #649; call returns void), raw console
   descriptor bytes in a shader-visible heap (GPU fault / device removal / hang,
-  no API error), root CBV (device removal or fault at execution).
+  no API error), root CBV (device removal or fault at execution). It is
+  modelled, not reproduced: no D3D12 device is used, so the per-path symptom is
+  the E4 expected-symptom model pending a host run.
 - Metrics recorded: per-bind bind-time translation cost (nanoseconds per bind
   measured in the PoC harness; host-verified timing pending a D3D12 device)
   and CBV failure symptom per host GPU class (expected-symptom model,

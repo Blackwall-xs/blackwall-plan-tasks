@@ -116,9 +116,9 @@ int main() {
               << (resolutionWorks ? "YES" : "NO") << "\n";
 
     // ------------------------------------------------------------------
-    // 3. CBV failure reproduced on all three paths (INVALID_CALL).
+    // 3. CBV failure modelled on all three paths (INVALID_CALL).
     // ------------------------------------------------------------------
-    printBanner("CBV failure reproduction (INVALID_CALL)");
+    printBanner("CBV failure model (INVALID_CALL)");
     std::vector<Resource> resources;   // no host resource owns the title VA
     GpuVa titleVa;
     titleVa.value = 0x5000u;           // synthetic title VA, not a host resource
@@ -141,7 +141,7 @@ int main() {
         }
         std::cout << "    detail: " << r.detail << "\n";
     }
-    std::cout << "  CBV failure reproduced on all three paths: "
+    std::cout << "  CBV failure modelled on all three paths: "
               << (allThreePaths ? "YES" : "NO") << "\n";
 
     // ------------------------------------------------------------------

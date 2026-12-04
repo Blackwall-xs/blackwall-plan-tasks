@@ -47,8 +47,10 @@ CbvPathResult pathRawDescriptorBytes(const std::vector<Resource>& resources,
 // Nothing at bind time; device removal or fault at execution.
 CbvPathResult pathRootCbv(GpuVa titleVa);
 
-// Reproduce the INVALID_CALL on all three paths, returning one result per
-// path.
+// Model the INVALID_CALL on all three paths, returning one result per path.
+// Nothing here talks to a D3D12 device: the per-path symptom comes from the
+// E4 expected-symptom model, so this models the failure rather than
+// reproducing it on a host.
 std::vector<CbvPathResult> reproduceCbvFailure(const std::vector<Resource>& resources,
                                                GpuVa titleVa);
 
