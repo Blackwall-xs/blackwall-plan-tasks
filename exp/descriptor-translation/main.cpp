@@ -123,7 +123,7 @@ int main() {
     GpuVa titleVa;
     titleVa.value = 0x5000u;           // synthetic title VA, not a host resource
 
-    auto cbvResults = reproduceCbvFailure(resources, titleVa);
+    auto cbvResults = modelCbvFailure(resources, titleVa);
     bool allThreePaths = cbvResults.size() == 3;
     for (const auto& r : cbvResults) {
         std::cout << "  path: " << r.path << "\n";

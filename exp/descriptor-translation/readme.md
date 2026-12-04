@@ -30,9 +30,13 @@ symptom follows the E4 expected-symptom model rather than a host observation.
 
 ## Local gates
 
-G1 (hygiene): PASS - no personal paths, no binary/game-asset extensions.
-G2 (docs-and-tasks): PASS - valid task front matter, relative links resolve.
-G3 (scripts): PASS - tools/task.ps1 parses cleanly.
+Output of `tools/check-gates.ps1` on this branch:
+
+```
+G1 (hygiene): PASS (58 tracked files)
+G2 (docs-and-tasks): PASS (38 markdown files, 15 task files)
+G3 (scripts): PASS (2 script(s))
+```
 
 ## Files
 

@@ -82,8 +82,8 @@ CbvPathResult pathRootCbv(GpuVa /*titleVa*/) {
     return r;
 }
 
-std::vector<CbvPathResult> reproduceCbvFailure(const std::vector<Resource>& resources,
-                                               GpuVa titleVa) {
+std::vector<CbvPathResult> modelCbvFailure(const std::vector<Resource>& resources,
+                                            GpuVa titleVa) {
     std::vector<CbvPathResult> out;
     out.reserve(3);
     out.push_back(pathCreateConstantBufferView(resources, titleVa, 0u));

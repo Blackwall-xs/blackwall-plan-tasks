@@ -51,7 +51,7 @@ CbvPathResult pathRootCbv(GpuVa titleVa);
 // Nothing here talks to a D3D12 device: the per-path symptom comes from the
 // E4 expected-symptom model, so this models the failure rather than
 // reproducing it on a host.
-std::vector<CbvPathResult> reproduceCbvFailure(const std::vector<Resource>& resources,
-                                               GpuVa titleVa);
+std::vector<CbvPathResult> modelCbvFailure(const std::vector<Resource>& resources,
+                                            GpuVa titleVa);
 
 }  // namespace descriptor_poc
