@@ -451,8 +451,8 @@ Public, and reachable without an Xbox developer account:
   UMA adapters have a single memory segment.
 - Public hardware specifications for the Series X and Series S memory sizes
   and bandwidth split, as published by Microsoft in 2020.
-- [E2](d3d12-device-vtable.md) section 7: descriptors are raw addresses, and
-  the console memory model is unified.
+- E2 (task #11, report in review) section 7: descriptors are raw addresses,
+  and the console memory model is unified.
 
 ---
 
