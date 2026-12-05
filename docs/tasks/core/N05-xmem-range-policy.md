@@ -39,6 +39,11 @@ The four rungs the decision chooses between:
    as an offset into a buffer, so the runner refuses it visibly instead of
    silently copying or silently zeroing.
 
+Done means ADR 0003 is merged, not written. The owner of this task writes the
+ADR; another maintainer accepts it, because nobody merges their own pull
+request. A written ADR that no one else has accepted is not a decision the
+runner can be built on.
+
 ## Scope
 
 **In scope:**
