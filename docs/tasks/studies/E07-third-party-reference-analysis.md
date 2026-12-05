@@ -11,7 +11,7 @@ feeds_gates: []
 repo: blackwall-private
 files: [docs/re/reference-build-jaxe-amd.md]
 profile: [RE, GPU, measurement]
-adrs: []
+adrs: [0002-third-party-reference-material]
 ---
 
 # E7 - Third-party reference analysis of a working compatibility build
@@ -108,7 +108,7 @@ technique we copy:
 
 A fourth finding is a licence carve-out the plan did not have: the FidelityFX
 licence inside the archive forbids reverse engineering of those binaries, so
-`fidelityfx/*.dll` is metadata-only for us. This belongs in ADR 0002.
+`fidelityfx/*.dll` is metadata-only for us. ADR 0002 records this carve-out.
 
 ## Work already done without the archive
 

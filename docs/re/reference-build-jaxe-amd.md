@@ -377,11 +377,11 @@ mode, sync interval, tearing, and presented versus rendered frames.
 
 ---
 
-## 11. Red lines and the licence check (input for ADR 0002)
+## 11. Red lines and the licence check against ADR 0002
 
-The plan's section 5 lists "ADR 0002: how a third-party build is read" as a
-follow-up. This analysis produces three concrete rules for it, one of which the
-plan does not yet have.
+ADR 0002, `docs/adr/0002-third-party-reference-material.md`, is accepted and
+governs this finding. Three of its rules came out of this analysis, and all are
+applied above.
 
 1. **A GPL-3.0 binary whose source offer cannot be met can still be read.** The
    release's own `README.md` offers the corresponding source as a tag in their
@@ -393,8 +393,8 @@ plan does not yet have.
    disassembly of that software are not permitted. So the three
    `amd_fidelityfx_*.dll` files are metadata-only for us: file hash, PE version
    resource, and the five documented entry points that the public FidelityFX SDK
-   already declares. Nothing else, and no disassembly. This carve-out is
-   missing from the plan and would have been easy to breach by accident.
+   already declares. Nothing else, and no disassembly. ADR 0002 records this
+   carve-out.
 3. **The Agility SDK runtime is redistributable but not analysable for
    derivation.** `D3D12Core.dll` is Microsoft's, shipped unmodified, and its
    version is a fact we may record. We derive nothing from it.
