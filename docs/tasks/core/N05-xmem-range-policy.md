@@ -43,6 +43,8 @@ The four rungs the decision chooses between:
 
 **In scope:**
 
+- Every rung keeps C1 and C2 from `docs/xmem-identity-conditions.md`; a range
+  that fails a condition is rung 4 and is refused with a log line.
 - The range classes the policy has to separate, at least: buffers the GPU reads
   once (command buffers, constant data), buffers the title and GPU both touch
   (frame data, world stream), textures, and ranges that change protection or are
@@ -70,12 +72,14 @@ The four rungs the decision chooses between:
 ## Inputs already measured
 
 From `blackwall xmem-selftest --existing-heaps` on an RX 6750 XT and on WARP,
-in the core repository:
+in the core repository, published as PR #42 on branch
+`n/xmem-existing-heaps-probe`:
 
 - The feature is advertised on both adapters, and `ID3D12Device13` is present on
   Windows 11 24H2.
-- A committed 64 MiB region opens as a heap in 10.4 ms on the GPU, 4.1 ms on
-  WARP; a `SEC_COMMIT` section of 64 MiB opens in 8.2 ms.
+- A committed 64 MiB region opens as a heap in 10.2 to 10.9 ms on the GPU and
+  4.1 to 5.7 ms on WARP, across runs; a `SEC_COMMIT` section of 64 MiB opens in
+  8.2 ms.
 - A placed buffer is refused with `E_INVALIDARG` unless it carries
   `D3D12_RESOURCE_FLAG_ALLOW_CROSS_ADAPTER`.
 - A placed texture with the default layout is refused and with `ROW_MAJOR` it is
