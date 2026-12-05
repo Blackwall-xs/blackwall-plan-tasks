@@ -148,11 +148,12 @@ the plan's section 1 do not rot.
    files. That removes the second red-line gate this task used to carry; the
    archive still does not get committed, and its hash is what gets shared.
 
-## What the owner still has to do
+## What still needs doing
 
 The measurement half of plan rows 3.5, 3.7 and 3.8 needs the archive on an AMD
-RDNA machine and cannot be delegated to a reader without a GPU. In order of
-value per minute:
+RDNA machine and cannot be delegated to a reader without a GPU. Who runs these
+is an open question; plan section 7 leaves it unassigned. In order of value per
+minute:
 
 | # | Work | What it produces |
 |---|---|---|

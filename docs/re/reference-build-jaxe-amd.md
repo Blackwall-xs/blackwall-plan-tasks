@@ -48,7 +48,7 @@ hashes, PE metadata, public API names and observed behaviour are recorded.
 licence texts, and nothing else. That settles the premise the earlier draft of
 this task carried, and it means the archive can be hashed, inventoried and
 described here without a second red-line gate. It still does not get committed:
-the org keeps hashes, and the archive itself stays on the owner's disk.
+the org keeps hashes, and the archive itself stays outside the org's repositories.
 
 Layout:
 
@@ -83,28 +83,22 @@ generation pair.
 | 3.9 Red lines | reviewed, one licence carve-out added (section 11) | A |
 
 Seven of nine rows answered, one of them without any measurement. Section 13
-lists exactly what a run by the owner would add.
+lists exactly what a run would add.
 
 ---
 
 ## 3. Plan row 3.1 - project shape, build system, language
 
-- **Language: Rust.** The binary carries `rustc` source paths from commit
-  `48a229ceaefd4985c50990b14116b6d856af0985`, one `RUST_MIN_STACK` read, the
-  standard Rust panic and backtrace machinery, and a Rust `clap`-style
-  command-line surface.
-- **Workspace layout, from the panic paths the binary keeps:**
-  `apps/jaxe/src/shader/scan.rs`, `crates/jaxe-core`,
-  `crates/jaxe-gpu/src/{descriptor.rs,descriptor/host.rs,draw.rs,upload.rs,feedback.rs,lightprobe.rs,pipeline/{known.rs,known/writer.rs,library.rs,host.rs,make.rs},host/{card_steps.rs,alloc_cap.rs}}`.
-  A diagnosed build root of `C:\jaxe-amd\` is baked into those strings, along
-  with a `docs/asset-policy.md` reference. The project is a workspace of a
-  front-end plus a core crate plus a GPU crate, and the GPU crate itself is
-  split by subsystem exactly along the lines our own E2 to E6 studies are.
-- **Named threads** carry names such as `jaxe-lista`, `jaxe-heap-sync`,
-  `jaxe-under`, `jaxe-wide`, `jaxe-pipeline-watch`. The thread names alone show
-  they separated list translation, heap synchronisation, submission and pipeline
-  watching into independent loops.
-- **Build artefacts:** a CodeView entry naming `jaxe.pdb`, plus PE debug records
+- **Language: Rust.** Rust toolchain markers from commit
+  `48a229ceaefd4985c50990b14116b6d856af0985` (panic paths, backtrace
+  machinery), one `RUST_MIN_STACK` read, and a command-line
+  surface.
+- **Workspace layout:** a front-end crate, a core crate and a GPU crate; the
+  GPU crate is split by subsystem (descriptors, draw, upload, feedback,
+  pipelines, host allocation).
+- **Threads** separate list translation, heap synchronisation, submission and
+  pipeline watching into independent loops.
+- **Build artefacts:** a CodeView entry plus PE debug records
   of type 12 and 13 (a feature marker and a PDB hash record).
 - **No resource directory at all**: no embedded manifest, no version resource,
   no icon. The version is a side file. DPI awareness is set at runtime.
@@ -112,12 +106,6 @@ lists exactly what a run by the owner would add.
   1.4 MiB of raw bytes (entropy 0.09), `.pdata`, `.reloc`. It is a plain,
   unpacked Rust binary. There is no packer, no protector and no anti-debug
   beyond an `IsDebuggerPresent` import.
-- **Command-line surface, from the usage strings:** `run`, `execute`, `shaders`,
-  `warm`, `translate`, `validate`, `disasm`, `shader-info`, `census`, `inspect`,
-  `lib`, `imports`, `exports`, `paths`, plus flags for `strict`, `jobs`,
-  `limit`, `again`, `used`, `import`, `verbose`, `output`. Two facts matter
-  to us: the runtime is also its own analyst tool, and `shaders`/`warm` are
-  first-class verbs rather than background work.
 - **Licence: GPL-3.0**, and `README.md` states the full source is the matching
   tag in their repository. That repository is gone (section 11), so the source
   offer their own release makes cannot currently be met. It does not affect our
@@ -139,12 +127,12 @@ the real VRAM size from the display driver's registry key; classify the adapter
 into a GPU generation; derive a settings tier from VRAM, system RAM and thread
 count; write every setting into the child's environment; optionally run the
 precompile pass; then start `jaxe.exe` with the title's path and a profile name.
-It writes three artefacts per run: `logs\run-<stamp>.log`, `logs\frames-<stamp>.csv`
-and `logs\settings-<stamp>.txt`. It also has a shader-cache reset that moves the
+It writes three artefacts per run: a run log, a per-frame CSV,
+and a settings snapshot. It also has a shader-cache reset that moves the
 cache aside instead of deleting it, and its update check calls the GitHub
 releases API, which now 404s.
 
-Two things here are worth copying at the level of idea and nothing else:
+Two ideas from here are relevant to us, as data points:
 
 - **The settings snapshot.** Every run drops a text file with the full hardware
   line, the derived profile, and every knob in force. Our M1 harness writes no
@@ -171,17 +159,14 @@ What the import table shows about how it takes the title:
 | `CreateFileMappingW`, `MapViewOfFile`, `NtCreateNamedPipeFile`, `CreateHardLinkW` | named section and object hand-off between host and child |
 | `timeBeginPeriod`, `xinput1_4`, `GetAsyncKeyState`, `DeviceIoControl` | a fixed timer resolution, the gamepad, the keyboard, and a driver control path |
 
-The diagnostic strings agree with that reading: `suspending the title`,
-`title suspended`, `title did not finish suspending in time`, and a window
-property named for the memory allocation hooks, next to a `xmem allocation
-hooks` string. The build therefore starts the title, holds it suspended, patches
-its memory, marks it, and then lets it run while the host stays the process that
-owns the D3D12 device.
+The build therefore starts the title, holds it suspended, patches its memory,
+marks it, and then lets it run while the host stays the process that owns the
+D3D12 device.
 
-**Level: A for the import set and the strings, B for the injection site.** The
-exact patch site is not visible from imports, and it does not need to be: the
-answer our N2 needed is a single bit, and it is the same bit we chose. A working
-build owns the process, from outside it, without an export-compatible proxy.
+**Level: A for the import set, B for the injection site.** The exact patch site
+is not visible from imports, and it does not need to be: the answer our N2
+needed is a single bit. A working build owns the process, from outside it,
+without an export-compatible proxy.
 
 ---
 
@@ -192,8 +177,7 @@ build owns the process, from outside it, without an export-compatible proxy.
 `D3D12SerializeVersionedRootSignature`; from `dxgi.dll` only
 `CreateDXGIFactory2`; from `d3dcompiler_47.dll` only `D3DCompile`. Everything
 else in the D3D12 API is reached through the device and queue vtables the host
-built itself. That is the same shape our E2 role map, V4 thunk table and N2
-process model assume, seen from the other side.
+built itself.
 
 `D3D12GetDebugInterface` being imported matters on its own: the reference build
 can turn the D3D12 debug layer on from inside, which is why its own errors read
@@ -221,8 +205,7 @@ Two consequences for us:
 
 1. **N3 gets a decision, not a question.** We ship the Agility SDK runtime in a
    `D3D12` folder next to our host executable, export both constants, and the
-   inbox `d3d12.dll` loads ours. This is a working build's own answer, and it is
-   the pattern the rest of the industry uses.
+   inbox `d3d12.dll` loads ours. This is a working build's own answer, and the exported-constants form is the documented spelling Microsoft's specification shows, so N3 can close it as a decision.
 2. **The foot-gun is worth a startup check.** In Rust the natural spelling of
    these exports produces a pointer, which is correct here, but a mistake in
    either direction fails silently: the loader quietly falls back to the system
@@ -251,13 +234,12 @@ and it is not in the translator: it is in what surrounds it.
 - A native RDNA2 instruction decoder is inside `jaxe.exe`, not in a separate
   library: the binary carries the console instruction-family names as one
   contiguous string table - scalar and vector ALU families, memory and buffer
-  families, interpolation, export and data-share families - together with
-  diagnostics such as `implausible VGPR count`, `unexpected FSSM slot count` and
-  `FSSM record out of bounds`. FSSM is the native-program metadata block our
+  families, interpolation, export and data-share families.
+  FSSM is the native-program metadata block our
   `docs/re/shaders-rdna2-dxil.md` already describes, so their decoder reads the
   same container we mapped.
-- Output is **DXIL**: the binary distinguishes DXIL from DXBC explicitly
-  (`not a DXBC container`, `no DXIL part (SM5 or older)`), and root signatures
+- Output is **DXIL**: the binary distinguishes DXIL from DXBC explicitly,
+and root signatures
   are built on the host with `D3D12SerializeVersionedRootSignature`.
 - The root-signature model is built from parsed resource metadata, and the
   internal vocabulary is visible: staged resource classes for CBVs, SRVs, UAVs,
@@ -269,7 +251,7 @@ and it is not in the translator: it is in what surrounds it.
   cannot be translated drops the pipelines that use it rather than failing the
   frame.
 
-**What surrounds it - the part we should copy as a requirement on ourselves.**
+**What surrounds it - a data point for our own design.**
 
 1. **Two separate on-disk caches with different lifetimes.**
    `known-shaders.bin` holds translation results keyed by shader hash;
@@ -278,9 +260,7 @@ and it is not in the translator: it is in what surrounds it.
    when in use and with its pages explicitly released afterwards. Three
    artefacts, three lifetimes: translation, pipeline shape, driver object.
 2. **A translator fingerprint.** Entries are stamped with a translator version
-   and re-translated when it moves, and the binary carries a developer note
-   aimed at itself about bumping it when the output changes. This is the
-   difference between a cache and a liability.
+   and re-translated when it moves. That version stamp is the difference between a cache and a liability.
 3. **A precompile phase that runs before the game starts**, as a separate
    invocation with a job count, skipping whatever is already done: translate all
    shaders out of the title's shader archive first, then compile every recorded
@@ -311,14 +291,7 @@ family - plus `CreateFileMappingW`, `MapViewOfFile`, `GetWriteWatch` and
 as placeholders, map views of a section into it at chosen addresses, and track
 which pages were written with the write-watch API.
 
-**Backing store.** The launcher's own settings expose a switch, in its own
-words, that puts the title's memory behind a file on the SSD on machines under
-a RAM threshold and keeps it in physical memory above it; its comment records
-why, in a measurement: with the larger memory budget the pages went out to disk
-and came back while the world streamed in, producing very long frames while
-moving. A section size knob and a "reclaim placed" knob sit next to it. The
-binary's own strings talk about sections, placed shapes, fillers and reclaim in
-the same breath.
+**Backing store.** The launcher exposes a switch that puts the title's memory behind a file on the SSD on machines under a RAM threshold and keeps it in physical memory above it. A section size knob and a reclaim knob sit next to it.
 
 **Residency control.** `K32EmptyWorkingSet`, `K32QueryWorkingSetEx`,
 `SetProcessInformation`, `GetPhysicallyInstalledSystemMemory` and a residency
@@ -326,14 +299,11 @@ priority knob are all present, alongside knobs for a simulated VRAM and RAM size
 - that is, they can make the runtime believe it is on a smaller machine, which
 is how they developed the 8 GB / 16 GB profile.
 
-**Verdict: corroboration, with one amendment to V2.** The plan says "large, flat
-memory footprint backed by the pagefile: V2 proposal A does exactly this -
-covered; their numbers are corroboration". Their choice is narrower and
-better than the plan's wording: the store is a **section backed by a file the
-tool owns**, not the system pagefile, and page writes are tracked rather than
-inferred. A file-backed section gives us three things a pagefile does not: the
-disk backing can be placed and sized, it can be trimmed or moved without a
-reboot-level policy, and it is not shared with everything else on the machine.
+**Verdict: corroboration, with one amendment to V2.** The plan's V2 proposal A
+backs memory with the pagefile. A file-backed section with write-watch page
+tracking is strictly better for us: the disk backing can be placed and sized,
+trimmed or moved without a reboot-level policy, and it is not shared with the
+machine. This corroborates the choice.
 `docs/re/xmem-memoria-fisica.md` and the V2 proposal should be amended to name
 sections plus write-watch as the mechanism, and to keep the pagefile only as the
 last resort when no section can be created.
@@ -342,7 +312,7 @@ last resort when no section can be created.
 
 ## 8. Plan row 3.6 - descriptors and heaps
 
-Source layout names are visible (`descriptor.rs`, `descriptor/host.rs`), a
+The layout exposes descriptor records, a
 dedicated thread is named for heap synchronisation, and the diagnostics describe
 the strategy in sentences:
 
@@ -361,8 +331,7 @@ the strategy in sentences:
 4.3, this is the second one: shadow memory plus bind-time translation, with a
 deduplicating cache in front and recycled tables behind. It is not VA identity
 for descriptors and not a single real heap with a mirror. That does not change
-our decision, and it is worth one line in V3: a working build takes the same
-route, so strategy 2 is not a fallback, it is the realistic default.
+our decision, and it is worth one line in V3: strategy 2 is not a fallback, it is the realistic default.
 
 ---
 
@@ -371,10 +340,7 @@ route, so strategy 2 is not a fallback, it is the realistic default.
 **Lists.** Translation is threaded separately from submission, with distinct
 worker pools for two phases the binary names itself, and a knob for how many
 frames may be in flight. Allocators are pooled and capped. Lists that go unused
-are trimmed after an idle period, and the binary carries the measured note that
-a very small pool made the tool recreate half a thousand list objects per frame
-at a visible cost - which is the same conclusion our V4 instrumentation should
-reach by measurement rather than by quote.
+are trimmed after an idle period. A very small pool made the tool recreate half a thousand list objects per frame at a visible cost, a cost our V4 instrumentation should confirm by measurement rather than assume.
 
 **Presentation.** The frame interval is set explicitly in milliseconds with a
 documented accepted range and a "keep the title's interval" fallback; vsync and
@@ -384,12 +350,10 @@ is on, for the reason the driver needs to be told which frames it generated.
 
 Two sentences in the binary are directly useful to E3 and V4:
 
-- `a queue still stood at a wait at a present: it was not met` - this is the
-  exact failure our V4 frame-token correlation has to detect and log, in the
-  same place, with the same words. It confirms that the present-time wait is
+- A present-time wait that is not met - the exact failure our V4 frame-token
+  correlation has to detect and log. It confirms that the present-time wait is
   where a mistranslated signal surfaces first.
-- `FidelityFX frame generation: no proxy swap chain; presenting without it` -
-  a working build **does not** inject a second swap chain to run frame
+- Frame generation runs without a proxy swap chain: a working build **does not** inject a second swap chain to run frame
   generation. It drives FidelityFX against the swap chain it owns and degrades
   to plain presentation when the provider cannot be built. That is a cheaper
   shape than the one our E3 study lists as an option, and it belongs in E3 as
@@ -404,14 +368,14 @@ counts, and queue count. Those need a run and PresentMon.
 
 **Not taken.** This analysis was read-only: no title was launched, nothing was
 measured, and no number in this file is an fps figure. The measurement sheet in
-the task file is empty and stays empty until the owner runs the build.
+the task file is empty and stays empty until a run fills it.
 
 The build makes that cheap, because it instruments itself:
 
 | Output | What it gives |
 |---|---|
 | `logs\frames-<stamp>.csv` | frame times per frame, written by the runtime on request - rendered fps and 1% low without PresentMon |
-| `logs\run-<stamp>.log` | its own subsystem log, with per-subsystem verbosity |
+| the run log | its own subsystem log, with per-subsystem verbosity |
 | `logs\settings-<stamp>.txt` | the complete settings frame for that run, hardware line included |
 | an in-game panel | a live overlay of the same numbers |
 
@@ -458,14 +422,14 @@ and both read as observers.
 | Host process owns the title, no proxy DLL, no import-order hijack | N2 owns the process, V4 has the thunk table | covered; corroborated | N2, V4 |
 | Content-addressed translation cache with a translator fingerprint | V1 compiles, no cache, no fingerprint | **gap** | V1 follow-up |
 | Separate pipeline book and host pipeline library, mapped and releasable | nothing | **gap, second half** | V1 follow-up, M1 |
-| Precompile phase as a CLI verb, run before the game starts, skipping done work | nothing | **gap** | V1 follow-up, M1 |
+| A precompile pass that runs before the game starts, skipping work already done | nothing | **gap** | V1 follow-up, M1 |
 | Bad-pipeline, early-pipeline and slow-pipeline lists | nothing | **gap, cheap** | V1 follow-up |
 | Section-backed memory with write-watch page tracking | V2 proposal A uses the pagefile | covered in shape; **amend the mechanism** | V2, `xmem-memoria-fisica.md` |
 | Simulated VRAM/RAM size for developing a low-end profile | nothing | **gap, cheap** | M1 |
 | Shadow memory plus bind-time descriptor translation, deduplicated, recycled tables | V3 strategy 2 | covered | V3 |
 | Frame interval set explicitly, tearing and vsync separate, anti-lag refused with frame generation | E3, V4 | covered | E3, V4 |
 | Frame generation with no proxy swap chain | E3 lists a second swap chain as an option | covered; **E3 should record the cheaper shape** | E3 |
-| "A queue still stood at a wait at a present: it was not met" as a first-class log event | V4 correlates the frame token | covered; **adopt the check** | V4 |
+| Present-time wait logged as a first-class event | V4 correlates the frame token | covered; add this check to V4's correlation logic | V4 |
 | Per-run settings snapshot plus a frame-time CSV | M1 measures frame time, nothing else | **gap in M1's output contract** | M1 |
 
 No technique listed here requires changing a decision we have already taken.
@@ -475,17 +439,18 @@ decision N3 can now close outright.
 
 ---
 
-## 13. What still needs the owner, and why
+## 13. What still needs doing, and why
 
 Everything below needs the archive on a Windows machine with an AMD RDNA GPU.
-The first two need nothing else; the rest need a run.
+The first two need nothing else; the rest need a run. Who runs them is an open
+question; plan section 7 leaves it unassigned.
 
 | # | Work | How | What to record |
 |---|---|---|---|
 | 1 | Red-line review of this file and the task file | read, no archive needed | approval in the PR |
 | 2 | ~~`dumpbin /exports` and `/imports`~~ | **already done here** (sections 5 and 7) | nothing - this step is retired |
 | 3 | Three runs: cold, warm, ten minutes | the launcher, with its logging on | the task file's measurement sheet, one column per run |
-| 4 | Cache directory after the first run | list `cache\` and `data\` beside the executable | file names, sizes, entry counts, first bytes - not contents |
+| 4 | Cache directory after the first run | list the cache and data directories beside the executable | file names, sizes, entry counts, first bytes - not contents |
 | 5 | Present mode and sync from outside | PresentMon on the host process | present mode, sync interval, tearing, presented frames per rendered frame |
 | 6 | Peak RSS, peak commit, hard faults | Task Manager or VMMap during run 3 | three numbers per run |
 | 7 | Their log, read for the memory and heap strategy | the run log at its highest verbosity | whether commit tracks the footprint from frame one or grows with streaming |
@@ -496,7 +461,7 @@ from level B to level A. Item 8 is the one check that turns section 5's
 "documented shape" into "and it actually ran".
 
 Row 2 is genuinely retired: the largest part of plan rows 3.1 and 3.3 is now
-answered from the archive on any machine, so the owner's remaining work is
+answered from the archive on any machine, so the remaining work is
 measurement, not inventory.
 
 ---
@@ -508,6 +473,6 @@ measurement, not inventory.
   acceptance criteria ask for.
 - A module list from a running process confirming `D3D12Core.dll` 1.620.2.0 was
   the one loaded: section 5 moves from A-observed to A-exercised.
-- A cache directory listing from the owner: section 6 gains entry counts and
+- A cache directory listing: section 6 gains entry counts and
   blob magic bytes, which is the difference between "a cache exists" and "a
   cache of this shape exists".
