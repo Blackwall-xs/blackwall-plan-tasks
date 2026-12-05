@@ -27,6 +27,7 @@ Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators
 - Physical page frame management (PFN, 2 MB clusters)
 - Identity mapping: game VA = host VA
 - Per-adapter-class D3D12 heap selection (integrated vs discrete)
+- The per-range rung that N5 (ADR 0003) assigns, once that decision is accepted: the heap plan becomes a choice per range class, not one per adapter
 - Game memory = GPU memory contract (one pool, one page table on console)
 - Metrics: page-op cost, bytes copied per frame
 
@@ -40,6 +41,7 @@ Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators
 - [ ] Physical page frame management works
 - [ ] Identity mapping (game VA = host VA) verified in runner context
 - [ ] Per-adapter-class D3D12 heap selection works
+- [ ] The per-range policy from N5 is applied: each range class takes the rung ADR 0003 assigns it, and a refused range is visible in the log rather than silently copied
 - [ ] Metrics recorded: page-op cost, bytes copied per frame
 - [ ] No game data accessed or included
 

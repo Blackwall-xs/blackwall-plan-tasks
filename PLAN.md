@@ -85,6 +85,7 @@ scope links only.
 | N2 | PE loader and import routing #31 | core | open | docs/tasks/core/N02-pe-loader-import-routing.md |
 | N3 | D3D12.X to PC D3D12 translation layer #32 | core | open | docs/tasks/core/N03-d3d12x-translation-layer.md |
 | N4 | XMem memory mapping integration #33 | core | open | docs/tasks/core/N04-xmem-memory-mapping.md |
+| N5 | XMem per-range memory policy #51 | core | open | docs/tasks/core/N05-xmem-range-policy.md |
 | M1 | Benchmark harness (frame time, page-op cost, bytes copied per frame) #34 | bench | open | docs/tasks/bench/M01-benchmark-harness.md |
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
