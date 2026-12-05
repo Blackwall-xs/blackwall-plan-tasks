@@ -1,0 +1,3 @@
+# Local build output (the harness is built from source by whoever measures)
+*.exe
+*.obj
