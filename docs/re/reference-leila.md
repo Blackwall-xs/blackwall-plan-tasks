@@ -5,7 +5,7 @@
 | Task | E7 - Reference analysis (parent #40), fed by the Leila material |
 | Status | Study, first read — held pending ADR 0002 (#43) |
 | Evidence level | **C** (overall) - single observation, one repository at one commit; see section 3 |
-| Held for | ADR 0002 (#43) decides whether a source read of a project like this one is allowed; do not merge this PR until then |
+| Held for | ADR 0002 (#43) — decided and accepted. Its rules govern this finding: read and cite, never copy; no org content may claim our method mirrors another project. The hold is lifted; the PR awaits review and a merge by another maintainer. |
 | Scope | Cache design, driver-compiler containment, XMem address mapping, descriptor and heap patching |
 | Out of scope | Copying code, running the title, reproducing game data or offsets |
 | Data | Public GPL-3 repository only; no game data read, none included |
