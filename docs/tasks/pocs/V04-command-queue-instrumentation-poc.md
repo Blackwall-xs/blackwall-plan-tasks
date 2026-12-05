@@ -3,7 +3,7 @@ id: V4
 title: Command queue and PresentX instrumentation proof of concept #19
 track: poc
 stage: 2
-status: open
+status: done
 issue: 29
 blocked_by: [E3]
 requires_gates: []
@@ -36,14 +36,23 @@ A proof of concept implementing an instrumented run that logs plane count, prese
 
 ## Acceptance criteria
 
-- [ ] Logging proxy table captures PresentX calls
-- [ ] Plane count logged per present
-- [ ] Presenting queue identity logged per present
-- [ ] Frame token correlated across present/signal/wait
-- [ ] Substitution proofs validate present/signal behavior
-- [ ] Metrics recorded: plane count, presenting queue, frame token correlation
-- [ ] No game data accessed or included
+- [x] Logging proxy table captures PresentX calls
+- [x] Plane count logged per present
+- [x] Presenting queue identity logged per present
+- [x] Frame token correlated across present/signal/wait
+- [x] Substitution proofs validate present/signal behavior
+- [x] Metrics recorded: plane count, presenting queue, frame token correlation
+- [x] No game data accessed or included
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Implemented in PR #36 (branch pocs/v4-queue-instrumentation). This task
+completes when that PR merges; until then the code lives on the branch, not on
+main. The PoC delivers a logging proxy table with a page-wide thunk table
+(exp/queue-instrumentation/proxy.*), argument-shape classification
+(exp/queue-instrumentation/classifier.*), PresentX call capture with plane
+count, presenting queue identity, and frame token per present, ExecuteCommandLists
+and Signal/Wait logging, metrics (plane count per present, presenting queue,
+frame token correlation), and substitution proofs (stub present, stub signal,
+frame-token correlation). All seven acceptance criteria pass with synthetic
+data; local gates G1-G3 pass. No game data is accessed or included.
