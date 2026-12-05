@@ -8,10 +8,12 @@ where they conflict.
 
 ## 0. What this repo is
 
-The private plan and task repo of the Blackwall project: an experimental
-Xbox Series X|S (GDK) title runner for Windows x64, built clean-room. It
-holds the plan, task files, specs, ADRs and the task tooling. Core code gets
-its own repository when it starts; until then, no code lives here.
+The private plan and task repo of the Blackwall project,
+`Blackwall-6/blackwall-plan-tasks`: an experimental Xbox Series X|S (GDK)
+title runner for Windows x64, built clean-room. It holds the plan, task files,
+specs, ADRs and the task tooling. The runner code lives in
+`Blackwall-6/blackwall-core`, and the public site in
+`Blackwall-6/blackwall-site`; no code lives here.
 
 The language decision is made and recorded:
 [`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md)
@@ -88,10 +90,10 @@ back.
 
 ## 3. Governance
 
-- Three maintainers: **7lokii** (owner), **Shard** (CI and documentation)
-  and **MarcosJava24**.
-- All maintainers merge. Any maintainer may merge their own PR after review
-  by another maintainer.
+- Three maintainers: **7lokii** (owner), **@xydrogen-z** (CI and
+  documentation) and **MarcosJava24**.
+- A maintainer merges their own pull request only after another maintainer has
+  reviewed it; nobody pushes to `main` directly.
 - A decision that binds future work goes into an ADR under `docs/adr/`.
 
 ## 4. Never do
