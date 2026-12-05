@@ -7,6 +7,7 @@ The map of every document in this repository.
 | [`../PLAN.md`](../PLAN.md) | The master plan: goal, stages, gates, task index |
 | [`STATUS.md`](STATUS.md) | The current measured state, updated by PRs that change it |
 | [`language-choice-rust-vs-cpp.md`](language-choice-rust-vs-cpp.md) | The language decision record, with evidence |
+| [`xmem-identity-conditions.md`](xmem-identity-conditions.md) | The three conditions XMem identity depends on, and the system-memory limit of the existing-heap rung (N4) |
 | [`tasks/`](tasks/README.md) | Task files, one per task, closed scope |
 | [`adr/`](adr/README.md) | Architecture decision records |
 | [`re/`](re/) | Reverse-engineering findings, with A/B/C evidence levels |
