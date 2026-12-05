@@ -83,7 +83,7 @@ scope links only.
 | V3 | Descriptor translation proof of concept #28 | poc | open | docs/tasks/pocs/V03-descriptor-translation-poc.md |
 | V4 | Command queue and PresentX instrumentation proof of concept #29 | poc | open | docs/tasks/pocs/V04-command-queue-instrumentation-poc.md |
 | N1 | Core runner setup (C++20/CMake, GPL-3.0-or-later) #30 | core | open | docs/tasks/core/N01-core-runner-setup.md |
-| N2 | PE loader and import routing #31 | core | open | docs/tasks/core/N02-pe-loader-import-routing.md |
+| N2 | PE loader and import routing #31 | core | done | docs/tasks/core/N02-pe-loader-import-routing.md |
 | N3 | D3D12.X to PC D3D12 translation layer #32 | core | done | docs/tasks/core/N03-d3d12x-translation-layer.md |
 | N4 | XMem memory mapping integration #33 | core | open | docs/tasks/core/N04-xmem-memory-mapping.md |
 | N5 | XMem per-range memory policy #51 | core | open | docs/tasks/core/N05-xmem-range-policy.md |

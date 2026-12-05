@@ -3,7 +3,7 @@ id: N2
 title: PE loader and import routing #21
 track: core
 stage: 3
-status: open
+status: done
 issue: 31
 blocked_by: [E1, N1]
 requires_gates: []
@@ -35,12 +35,12 @@ Implement the PE loader and import routing for the runner. The loader maps a tit
 
 ## Acceptance criteria
 
-- [ ] PE loader maps EXE and DLLs into runner process
-- [ ] Relocations, delay-loads, TLS callbacks, exception tables handled
-- [ ] Import routing table classifies each import correctly
-- [ ] Logged stubs record calls to report.json after a run
-- [ ] No import table, size, or library list from game binary included
+- [x] PE loader maps EXE and DLLs into runner process
+- [x] Relocations, delay-loads, TLS callbacks, exception tables handled
+- [x] Import routing table classifies each import correctly
+- [x] Logged stubs record calls to report.json after a run
+- [x] No import table, size, or library list from game binary included
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Landed in `blackwall-core` as four class-B pull requests, all merged on 2026-12-05: #30 the import routing table behind an off-by-default switch (merged 19:55Z); #35 the run report that records each routing decision and each stub hit; #36 the delay-load pass; #37 loading of title-shipped DLLs from the package directory (merged 20:21Z, closing core issue #31). Each PR passed the repository gates (local build and ctest, 30/30) and CI before its merge; `main` was green at 5267eed afterwards. Behaviour with the switch off is unchanged. A pre-existing latent `0xC0000409` crash observed during the work is filed as `blackwall-core#38` and is not caused by this work. Tracks plan issue #31 (N2).
