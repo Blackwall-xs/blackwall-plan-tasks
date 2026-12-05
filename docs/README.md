@@ -12,6 +12,7 @@ The map of every document in this repository.
 | [`adr/`](adr/README.md) | Architecture decision records |
 | [`re/`](re/) | Reverse-engineering findings, with A/B/C evidence levels |
 | [`reference-analysis-jaxe-amd.md`](reference-analysis-jaxe-amd.md) | Plan for reading a third-party reference build, without game data |
+| [`reference-repositories.md`](reference-repositories.md) | The third-party reference repositories: what each is, its licence, what we take from it and where its archive is |
 
 ## Rules that live across these folders
 
