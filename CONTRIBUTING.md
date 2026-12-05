@@ -59,20 +59,9 @@ information is missing. If you need a decision, label the issue
 ## Board states
 
 The board has five states. The issue label decides the state, and the state is
-moved by hand after the label changes.
-
-| Board state | Issue label | Meaning |
-|---|---|---|
-| `Ready` | `ready` | free to claim: no assignee, no open blocker |
-| `In Progress` | `in-progress` | claimed by an assignee |
-| `Blocked` | `blocked` | waits on a dependency or an unanswered question |
-| `Needs maintainer` | `needs-maintainer` | a maintainer decision is required first |
-| `Done` | none, the issue is closed | closed with the merging PR linked |
-
-When an issue closes, the flow labels (`ready`, `in-progress`, `blocked`,
-`needs-maintainer`, `needs-info`) come off: the closed state is the status.
-The project is org-level and carries items from this repo and from
-`Blackwall-6/blackwall-core`; the Repository column says which.
+moved by hand after the label changes. The table is in
+[`docs/tasks/README.md`](docs/tasks/README.md#board-states), which holds the
+only copy.
 
 ## Commits
 

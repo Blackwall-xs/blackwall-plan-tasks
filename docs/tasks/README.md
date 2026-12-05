@@ -61,18 +61,23 @@ letter (`V03a-...` for `V3a`).
 ## Board states
 
 The [board](https://github.com/orgs/Blackwall-6/projects/1) has five states,
-and the issue label decides which one:
+and the issue label decides which one. This table is the only copy of the
+mapping; the other docs link here.
 
-| Board state | Issue label |
-|---|---|
-| `Ready` | `ready` |
-| `In Progress` | `in-progress` |
-| `Blocked` | `blocked` |
-| `Needs maintainer` | `needs-maintainer` |
-| `Done` | none, the issue is closed |
+| Board state | When it holds | Issue label |
+|---|---|---|
+| `Ready` | free to claim: no assignee, no open blocker | `ready` |
+| `In Progress` | someone is assigned and working | `in-progress` |
+| `Blocked` | waits on a dependency or an unanswered question | `blocked` |
+| `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
+| `Done` | closed with the merging PR linked | none, the issue is closed |
 
 The issue is the live state, so the board follows the label by hand. Nothing
-syncs the two automatically yet.
+syncs the two automatically yet. A closed issue is `Done` whatever its labels
+said, so the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
+`needs-info`) come off when it closes. The project is org-level and holds items
+from this repo and from `Blackwall-6/blackwall-core`; the Repository column says
+which.
 
 ## Changing a task's scope
 

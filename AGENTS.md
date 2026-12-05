@@ -49,20 +49,10 @@ maintainer may release it. If you stop, release it:
 
 ### Board states
 
-The board has five states and one of them is the queue:
-
-| Board state | When it holds | Issue label |
-|---|---|---|
-| `Ready` | free to claim: no assignee, no open blocker | `ready` |
-| `In Progress` | someone is assigned and working | `in-progress` |
-| `Blocked` | waits on a dependency or an unanswered question | `blocked` |
-| `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
-| `Done` | closed with the merging PR linked | none, the issue is closed |
-
-The issue label is the source of truth; the board state follows it. A closed
-issue is `Done` whatever its labels said, so the flow labels are removed when
-the issue closes. The project is org-level and holds items from this repo and
-from `Blackwall-6/blackwall-core`; the Repository column says which.
+The board has five states and one of them is the queue. The table is in
+[`docs/tasks/README.md`](docs/tasks/README.md#board-states), which holds the
+only copy; do not repeat it here. The issue label is the source of truth and
+the board state follows it by hand.
 
 ## 2. Branches and pull requests
 

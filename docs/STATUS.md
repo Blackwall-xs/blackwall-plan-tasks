@@ -11,8 +11,8 @@ the same PR that produced it. Dated entries, newest first.
   an issue to the project automatically.
 - Drift: five items disagreed with their issue labels (three tasks labelled
   `in-progress` sat in `Todo`, one in `Todo` while `ready`). The issue label
-  is the source of truth and the mapping is written in `AGENTS.md`,
-  `CONTRIBUTING.md` and `docs/tasks/README.md`.
+  is the source of truth and the mapping is written once, in
+  [`docs/tasks/README.md`](tasks/README.md#board-states).
 - Board scope: the project now carries the tasks of `blackwall-core` as well.
   Those 14 tasks live only in that repo, outside `PLAN.md` section 8 and
   without task files here.
