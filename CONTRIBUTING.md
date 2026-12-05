@@ -10,7 +10,7 @@ without breaking `main`. The task system details live in
    use an AI agent, tell it to read both first.
 2. **Find a free task.** Run `pwsh tools/task.ps1 list`, or look at the
    [task board](https://github.com/orgs/Blackwall-6/projects/1). A free task has the `ready` label, no assignee and no
-   open blocker.
+   open blocker, and sits in the board's `Ready` column.
 3. **Claim it before you write anything.**
 
    ```
@@ -56,6 +56,24 @@ Do not guess. Ask on the task's issue
 information is missing. If you need a decision, label the issue
 `needs-maintainer` and list the options.
 
+## Board states
+
+The board has five states. The issue label decides the state, and the state is
+moved by hand after the label changes.
+
+| Board state | Issue label | Meaning |
+|---|---|---|
+| `Ready` | `ready` | free to claim: no assignee, no open blocker |
+| `In Progress` | `in-progress` | claimed by an assignee |
+| `Blocked` | `blocked` | waits on a dependency or an unanswered question |
+| `Needs maintainer` | `needs-maintainer` | a maintainer decision is required first |
+| `Done` | none, the issue is closed | closed with the merging PR linked |
+
+When an issue closes, the flow labels (`ready`, `in-progress`, `blocked`,
+`needs-maintainer`, `needs-info`) come off: the closed state is the status.
+The project is org-level and carries items from this repo and from
+`Blackwall-6/blackwall-core`; the Repository column says which.
+
 ## Commits
 
 - Use your own GitHub identity (preferably the noreply email). Never commit
@@ -70,5 +88,6 @@ information is missing. If you need a decision, label the issue
    and the next step.
 2. Check the board reflects the new state (`pwsh tools/task.ps1 list`); the
    board's issue fields are updated by hand until a task needs automation.
+   Set the state to `Done` and remove the flow labels from the issue.
 3. If the PR changed a result or a stage's status, update
    [`docs/STATUS.md`](docs/STATUS.md) in the same PR or right after.

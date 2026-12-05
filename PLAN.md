@@ -71,7 +71,7 @@ scope links only.
 
 | ID | Task | Track | Status | Task file |
 |---|---|---|---|---|
-| E1 | Imports of the title executable #1 | study | done | docs/tasks/studies/E01-imports-game-exe.md |
+| E1 | Imports of the title executable #10 | study | done | docs/tasks/studies/E01-imports-game-exe.md |
 | E2 | Device D3D12.X console vtable #11 | study | done | docs/tasks/studies/E02-d3d12-device-vtable.md |
 | E3 | Command queues and PresentX #12 | study | done | docs/tasks/studies/E03-queues-presentx.md |
 | E4 | Descriptors and resource heaps #13 | study | done | docs/tasks/studies/E04-descriptors-heaps.md |

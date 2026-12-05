@@ -47,6 +47,23 @@ at least every 7 days. A claim with no update for 7 days lapses and a
 maintainer may release it. If you stop, release it:
 `pwsh tools/task.ps1 release <ID> -Reason "..."`.
 
+### Board states
+
+The board has five states and one of them is the queue:
+
+| Board state | When it holds | Issue label |
+|---|---|---|
+| `Ready` | free to claim: no assignee, no open blocker | `ready` |
+| `In Progress` | someone is assigned and working | `in-progress` |
+| `Blocked` | waits on a dependency or an unanswered question | `blocked` |
+| `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
+| `Done` | closed with the merging PR linked | none, the issue is closed |
+
+The issue label is the source of truth; the board state follows it. A closed
+issue is `Done` whatever its labels said, so the flow labels are removed when
+the issue closes. The project is org-level and holds items from this repo and
+from `Blackwall-6/blackwall-core`; the Repository column says which.
+
 ## 2. Branches and pull requests
 
 - **Nobody pushes to `main`.** Everything goes in through a PR.
@@ -119,4 +136,6 @@ Run `tools/check-gates.ps1` (`G1`–`G3`, defined in [`PLAN.md`](PLAN.md) sectio
   private repositories. The `main is sacred` rule is enforced by review only
   until the org upgrades or the repo goes public.
 - The board is not auto-synced by `tools/task.ps1`; issue labels are the
-  source of truth and the board follows by hand.
+  source of truth and the board state follows by hand. Nothing adds a new
+  issue to the project automatically either, so a task can sit off the board
+  until someone adds it.

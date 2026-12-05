@@ -9,7 +9,7 @@ fails.
 | | Where | Changes by |
 |---|---|---|
 | **Scope** (this folder) | `docs/tasks/<track>/<ID>-<slug>.md` | a PR (class A) |
-| **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels `ready`/`blocked`/`in-progress`, claimed branch and files, progress | [`tools/task.ps1`](../../tools/task.ps1) and `gh`, never a PR |
+| **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels `ready`/`blocked`/`in-progress`/`needs-maintainer`, claimed branch and files, progress | [`tools/task.ps1`](../../tools/task.ps1) and `gh`, never a PR |
 
 ## Folders and names
 
@@ -55,7 +55,24 @@ letter (`V03a-...` for `V3a`).
 4. **Delivered:** the PR that meets the acceptance criteria sets
    `status: done` and fills the "Outcome" section.
 5. **Closed:** after the merge, the merger closes the issue with the PR
-   link, the numbers and the next step.
+   link, the numbers and the next step, removes the flow labels and moves the
+   board item to `Done`.
+
+## Board states
+
+The [board](https://github.com/orgs/Blackwall-6/projects/1) has five states,
+and the issue label decides which one:
+
+| Board state | Issue label |
+|---|---|
+| `Ready` | `ready` |
+| `In Progress` | `in-progress` |
+| `Blocked` | `blocked` |
+| `Needs maintainer` | `needs-maintainer` |
+| `Done` | none, the issue is closed |
+
+The issue is the live state, so the board follows the label by hand. Nothing
+syncs the two automatically yet.
 
 ## Changing a task's scope
 
