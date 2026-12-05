@@ -72,8 +72,8 @@ A Windows runner with a Rust engine and a small desktop launcher.
   `leila-pe` (image and import tables), `leila-loader` (title patching and
   call hooks), `leila-gpu` (host D3D12 device, descriptors, draw state),
   `leila-shader` (RDNA2 decode and DXIL emission), `leila-hle` (kernel and
-  system services, including XMem), `leila-pipeline` (a cache with a
-  converter trait), `leila-formats` (textures and packed formats).
+  system services, including XMem), `leila-pipeline` (a cache),
+  `leila-formats` (textures and packed formats).
 - `leila-pipeline` is deliberately small: one cache module behind a trait that
   everything else depends on. The crate knows nothing about shaders. That
   separation is the part worth copying.
