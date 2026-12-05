@@ -18,7 +18,7 @@ adrs: []
 
 ## What to build
 
-Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators, game memory = GPU memory problem, three address mapping proposals) and V2 (identity mapping PoC). Implements the recommended design: identity game VA = host VA with pagefile-section page store and per-adapter-class D3D12 heaps.
+Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators, game memory = GPU memory problem, three address mapping proposals) and V2 (identity mapping PoC). Implements the recommended design: identity game VA = host VA with pagefile-section page store and per-adapter-class D3D12 heaps. The three conditions that identity depends on, and the system-memory limit of the existing-heap rung, are recorded in [`xmem-identity-conditions.md`](../../xmem-identity-conditions.md).
 
 ## Scope
 
