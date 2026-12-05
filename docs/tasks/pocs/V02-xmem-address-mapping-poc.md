@@ -36,13 +36,13 @@ A proof of concept of the recommended XMem address mapping from E5: identity gam
 
 ## Acceptance criteria
 
-- [ ] XMem virtual allocator reserves and commits 64 KB and 2 MB pages
-- [ ] Physical page frame allocator maps/unmaps PFNs in 64 KB units
-- [ ] Map/scatter/unmap operations work correctly
-- [ ] Identity mapping (game VA = host VA) verified
+- [x] XMem virtual allocator reserves and commits 64 KB and 2 MB pages
+- [x] Physical page frame allocator maps/unmaps PFNs in 64 KB units
+- [x] Map/scatter/unmap operations work correctly
+- [x] Identity mapping (game VA = host VA) verified in the model, not against VirtualAlloc or MapViewOfFile3
 - [ ] Per-adapter-class D3D12 heap selection works for integrated and discrete
-- [ ] Metrics recorded: page-op cost, bytes copied per frame
-- [ ] No game data accessed or included
+- [x] Metrics recorded: page-op cost, bytes copied per frame
+- [x] No game data accessed or included
 
 ## Outcome
 
