@@ -50,18 +50,20 @@ Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File 
 
 | Repo | What lives there | Visibility |
 |---|---|---|
-| `Blackwall-6/Blackwall-private` (this repo) | plan, tasks, specs, ADRs, tooling | private |
-| `Blackwall-6/Blackwall` (core repo) | the runner code, C++ by default (adapted from ScarlettX) | private |
+| `Blackwall-6/blackwall-plan-tasks` (this repo) | plan, tasks, specs, ADRs, tooling | private |
+| `Blackwall-6/blackwall-core` (core repo) | the runner code, C++ by default (adapted from ScarlettX) | private |
+| `Blackwall-6/blackwall-site` (site repo) | the public site and its status snapshot | public |
 
 ## 7. Team
 
 | Who | Role |
 |---|---|
 | 7lokii | maintainer, owner |
-| Shard | maintainer, CI and documentation |
+| @xydrogen-z | maintainer, CI and documentation |
 | MarcosJava24 | maintainer |
 
-All maintainers merge; any maintainer may merge their own PR after review by another maintainer.
+A maintainer merges their own pull request only after another maintainer has
+reviewed it; nobody pushes to `main` directly.
 
 ## 8. Task index
 
