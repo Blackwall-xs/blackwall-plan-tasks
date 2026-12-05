@@ -104,7 +104,7 @@ itself as:
 | CPU page property | `WRITE_BACK` (3) |
 | Memory pool | `L0` (1) |
 | Flags | `0x421`, which is `SHARED` + `SHARED_CROSS_ADAPTER` + `ALLOW_SHADER_ATOMICS` |
-| Open cost, 64 MiB | 10.4 ms on the GPU, 4.1 ms on WARP |
+| Open cost, 64 MiB | 10.2 to 10.9 ms on the GPU, 4.1 to 5.7 ms on WARP |
 | Open cost, 4 MiB subrange | 1.1 ms |
 
 What that limit rules out:
@@ -153,7 +153,16 @@ memory" would be a false claim, and the runner must not log it as one.
 blackwall xmem-selftest --existing-heaps --gpu
 ```
 
-in the core repository, `src/kernel/xmem_existing_heaps.cpp`, plus
-`tests/test_xmem_mapping.cpp` for C1 and the heap plan. The Microsoft pages are
-`ID3D12Device3::OpenExistingHeapFromAddress`,
+The run is published as PR #42, branch `n/xmem-existing-heaps-probe`, in the
+core repository, with `src/kernel/xmem_existing_heaps.cpp` behind it and
+`tests/test_xmem_mapping.cpp` for C1 and the heap plan. The adapters are an
+RX 6750 XT and WARP on Windows 11 24H2.
+
+The open cost of a 64 MiB region moved between runs on the same host, so the
+note gives the range it was observed over, 10.2 to 10.9 ms on the GPU and 4.1
+to 5.7 ms on WARP, not one run each. The teardown, section and subrange numbers
+are single observations from the same probe, so treat them as one run, not a
+range.
+
+The Microsoft pages are `ID3D12Device3::OpenExistingHeapFromAddress`,
 `D3D12_FEATURE_DATA_EXISTING_HEAPS` and the Direct3D 12 shared-heaps page.
