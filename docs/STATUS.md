@@ -3,6 +3,21 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-05 - board states and task index
+
+- Board: the project field has five states (Ready, In Progress, Blocked,
+  Needs maintainer, Done) and every issue of this org is an item on it. 20
+  issues were off the board before today, five of them because nothing adds
+  an issue to the project automatically.
+- Drift: five items disagreed with their issue labels (three tasks labelled
+  `in-progress` sat in `Todo`, one in `Todo` while `ready`). The issue label
+  is the source of truth and the mapping is written once, in
+  [`docs/tasks/README.md`](tasks/README.md#board-states).
+- Board scope: the project now carries the tasks of `blackwall-core` as well.
+  Those 14 tasks live only in that repo, outside `PLAN.md` section 8 and
+  without task files here.
+- Task index: the E1 row of `PLAN.md` pointed at issue #1 instead of #10.
+
 ## 2026-12-04 - CI, gates, and tasks live
 
 - CI: Stage 0 CI workflow and G1-G3 gate checks merged via PR #3

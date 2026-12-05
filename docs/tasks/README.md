@@ -9,7 +9,7 @@ fails.
 | | Where | Changes by |
 |---|---|---|
 | **Scope** (this folder) | `docs/tasks/<track>/<ID>-<slug>.md` | a PR (class A) |
-| **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels `ready`/`blocked`/`in-progress`, claimed branch and files, progress | [`tools/task.ps1`](../../tools/task.ps1) and `gh`, never a PR |
+| **Live state** | the GitHub issue `<ID> - <name>`: assignee, labels `ready`/`blocked`/`in-progress`/`needs-maintainer`, claimed branch and files, progress | [`tools/task.ps1`](../../tools/task.ps1) and `gh`, never a PR |
 
 ## Folders and names
 
@@ -55,7 +55,29 @@ letter (`V03a-...` for `V3a`).
 4. **Delivered:** the PR that meets the acceptance criteria sets
    `status: done` and fills the "Outcome" section.
 5. **Closed:** after the merge, the merger closes the issue with the PR
-   link, the numbers and the next step.
+   link, the numbers and the next step, removes the flow labels and moves the
+   board item to `Done`.
+
+## Board states
+
+The [board](https://github.com/orgs/Blackwall-6/projects/1) has five states,
+and the issue label decides which one. This table is the only copy of the
+mapping; the other docs link here.
+
+| Board state | When it holds | Issue label |
+|---|---|---|
+| `Ready` | free to claim: no assignee, no open blocker | `ready` |
+| `In Progress` | someone is assigned and working | `in-progress` |
+| `Blocked` | waits on a dependency or an unanswered question | `blocked` |
+| `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
+| `Done` | closed with the merging PR linked | none, the issue is closed |
+
+The issue is the live state, so the board follows the label by hand. Nothing
+syncs the two automatically yet. A closed issue is `Done` whatever its labels
+said, so the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
+`needs-info`) come off when it closes. The project is org-level and holds items
+from this repo and from `Blackwall-6/blackwall-core`; the Repository column says
+which.
 
 ## Changing a task's scope
 

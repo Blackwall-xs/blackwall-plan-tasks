@@ -47,6 +47,13 @@ at least every 7 days. A claim with no update for 7 days lapses and a
 maintainer may release it. If you stop, release it:
 `pwsh tools/task.ps1 release <ID> -Reason "..."`.
 
+### Board states
+
+The board has five states and one of them is the queue. The table is in
+[`docs/tasks/README.md`](docs/tasks/README.md#board-states), which holds the
+only copy; do not repeat it here. The issue label is the source of truth and
+the board state follows it by hand.
+
 ## 2. Branches and pull requests
 
 - **Nobody pushes to `main`.** Everything goes in through a PR.
@@ -119,4 +126,6 @@ Run `tools/check-gates.ps1` (`G1`–`G3`, defined in [`PLAN.md`](PLAN.md) sectio
   private repositories. The `main is sacred` rule is enforced by review only
   until the org upgrades or the repo goes public.
 - The board is not auto-synced by `tools/task.ps1`; issue labels are the
-  source of truth and the board follows by hand.
+  source of truth and the board state follows by hand. Nothing adds a new
+  issue to the project automatically either, so a task can sit off the board
+  until someone adds it.
