@@ -38,7 +38,11 @@ cannot detect.
   descriptor that was already written with the old address.
 - Checked by: `tests/test_xmem_mapping.cpp` reserves at a fixed hint and asserts
   the same address comes back, and that a second reservation does not overlap.
-- Evidence: **A**.
+- Evidence: **A** for the honoured half, **B** for the refusal half. No test yet
+  asserts that a hint inside an already-reserved range is refused, and that is
+  the half a title depends on, because it is what stops a silent relocation.
+  Until one exists, "or the call fails" is a reading of the allocator, not a
+  measurement.
 
 ### C2, the bytes the title writes are the bytes the GPU reads
 
@@ -57,7 +61,9 @@ so the cost is visible instead of implied.
 - What breaks without it: anything where CPU and GPU touch the same range in the
   same frame, and any read-back the title does without a fence.
 - Checked by: the heap plan reports `gpu_can_read_identity_pages` per adapter
-  class, and the byte counters roll per frame.
+  class, and the byte counters roll per frame. Those counters belong to the
+  mapping engine; the existing-heaps rung is not wired to them yet, so a copy
+  on that rung would not appear in the count.
 - Evidence: **A** for the plan and the counters, **B** for a title tolerating
   the staged mode.
 
