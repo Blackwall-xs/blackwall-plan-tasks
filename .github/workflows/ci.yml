@@ -15,3 +15,55 @@ jobs:
 
       - name: Run repository gates (G1-G3)
         run: pwsh -NoProfile -File tools/check-gates.ps1
+
+  exp-build:
+    # Builds and runs every proof of concept under exp/ that has a main.cpp.
+    # Each demo exits 0 only when its own acceptance criteria pass on
+    # synthetic data, so a green job shows that these demos build and pass
+    # their own checks. It does not show that the claims in a task file are
+    # real.
+    # Scope: only C++ demos with a main.cpp are covered. V1 (C#) and V2
+    # (PowerShell) have no main.cpp, so this job neither builds nor runs
+    # them.
+    name: build and run exp/ demos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show compiler version
+        run: c++ --version
+
+      - name: Build and run every exp/ demo
+        run: |
+          set -euo pipefail
+          echo "Scope: C++ demos with a main.cpp only. V1 (C#) and V2" \
+               "(PowerShell) are not built or run by this job."
+          out_dir="${RUNNER_TEMP}/exp-out"
+          mkdir -p "$out_dir"
+          found=0
+          for dir in exp/*/; do
+            [ -f "${dir}main.cpp" ] || continue
+            name=$(basename "$dir")
+            found=$((found + 1))
+            echo "::group::build ${name}"
+            c++ -std=c++20 -Wall -Wextra -O2 "${dir}"*.cpp -o "${out_dir}/${name}"
+            echo "::endgroup::"
+            echo "::group::run ${name}"
+            "${out_dir}/${name}" 2>&1 | tee "${out_dir}/${name}.log"
+            echo "::endgroup::"
+          done
+
+          if [ "$found" -eq 0 ]; then
+            echo "No exp/ demo with a main.cpp was found." >&2
+            exit 1
+          fi
+          echo "Built and ran ${found} exp/ demo(s)."
+
+      - name: Upload demo output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp-demo-output
+          path: ${{ runner.temp }}/exp-out/*.log
+          if-no-files-found: warn
