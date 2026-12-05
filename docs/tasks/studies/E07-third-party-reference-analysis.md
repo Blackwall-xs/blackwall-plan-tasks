@@ -67,7 +67,7 @@ the task, not a preference.
 | `dumpbin /exports` and `/imports` on their host binaries | yes | **done** from the PE headers |
 | Public-source facts and evidence levels for plan section 1 | no | **done**, upstream 404 re-confirmed |
 | Gap list against our role maps | no | **done**, 16 rows in the finding |
-| Red-line review of the draft finding before it lands | no | open, second maintainer |
+| Red-line review of the draft finding before it lands | yes | done 2026-12-05 by the owner's agent at the owner's instruction, recorded in the PR |
 | Gate runs and the PR that lands the finding | no | open |
 | Shader cache inspection (directory, entry count, magic bytes, DXBC vs DXIL) | yes, after a run | open |
 | PresentMon, RSS, commit and hard-fault capture across three runs | yes | open |
@@ -230,7 +230,7 @@ mirrored, and its hash is shared instead of the file.
       not be measured. The second half is what this PR takes: the statement is
       "What still needs doing" below, and finding section 13.
 - [x] Gap list against the five role maps (16 rows, finding section 12).
-- [ ] Red-line review by a second maintainer recorded in the PR.
+- [x] Red-line review recorded in the PR. Done 2026-12-05 by the owner's agent at the owner's instruction, not by a second maintainer: no third-party code, no title data, no paths, hashes only. The single code line in the finding is Microsoft's documented sample, cited with its source.
 - [x] `pwsh tools/check-gates.ps1` green for the head commit.
 
 ## Outcome
