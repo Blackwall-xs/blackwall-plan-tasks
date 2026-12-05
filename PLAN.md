@@ -77,6 +77,7 @@ scope links only.
 | E4 | Descriptors and resource heaps #13 | study | done | docs/tasks/studies/E04-descriptors-heaps.md |
 | E5 | XMem and console physical memory #14 | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
 | E6 | RDNA2 to DXIL shader translator #15 | study | done | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
+| E7 | Third-party reference analysis of a working compatibility build #41 | study | in progress | docs/tasks/studies/E07-third-party-reference-analysis.md |
 | V1 | RDNA2 to DXIL shader translator proof of concept #26 | poc | open | docs/tasks/pocs/V01-shader-translator-poc.md |
 | V2 | XMem game-to-host address mapping proof of concept #27 | poc | open | docs/tasks/pocs/V02-xmem-address-mapping-poc.md |
 | V3 | Descriptor translation proof of concept #28 | poc | open | docs/tasks/pocs/V03-descriptor-translation-poc.md |

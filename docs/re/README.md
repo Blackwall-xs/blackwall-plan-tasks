@@ -23,3 +23,4 @@ captures.
 | XMem and console physical memory | C | [xmem-memoria-fisica.md](xmem-memoria-fisica.md) |
 | RDNA2 shader containers and a path to DXIL | C | [shaders-rdna2-dxil.md](shaders-rdna2-dxil.md) |
 | Reference reading of Leila: shader cache contract, driver-compile admission, XMem placeholder mapping, verified static descriptor patching | C | [reference-leila.md](reference-leila.md) |
+| E7: reading a working compatibility build, `jaxe-amd v2026.12.03.1` | B | [reference-build-jaxe-amd.md](reference-build-jaxe-amd.md) |
