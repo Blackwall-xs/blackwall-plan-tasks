@@ -22,3 +22,4 @@ captures.
 | Descriptors and resource heaps: console address model vs PC handle model, and the CBV failure | B | [descriptors-heaps.md](descriptors-heaps.md) |
 | XMem and console physical memory | C | [xmem-memoria-fisica.md](xmem-memoria-fisica.md) |
 | RDNA2 shader containers and a path to DXIL | C | [shaders-rdna2-dxil.md](shaders-rdna2-dxil.md) |
+| Reference reading of Leila: shader cache contract, driver-compile admission, XMem placeholder mapping, verified static descriptor patching | B | [reference-leila.md](reference-leila.md) |
