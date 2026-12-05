@@ -27,3 +27,4 @@ What this makes easier, harder or impossible.
 | ADR | Title | Status |
 |---|---|---|
 | 0001 | C++ as core language (ScarlettX base) | accepted |
+| 0002 | Reading third-party material as reference | accepted |
