@@ -3,7 +3,7 @@ id: N3
 title: D3D12.X to PC D3D12 translation layer #22
 track: core
 stage: 3
-status: open
+status: done
 issue: 32
 blocked_by: [E2, E3, E4, V1, V3]
 requires_gates: []
@@ -45,4 +45,4 @@ Implement the D3D12.X to PC D3D12 translation layer for the runner. Based on E2 
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Stage 1 of 5 (PR Blackwall-6/blackwall-core#28, merged 2026-12-05T19:30:30Z): role maps, anchors and resolver for the D3D12.X→PC D3D12 translation layer (791 lines), class B behind `BLACKWALL_D3D12X_TRANSLATE` (off by default). 30/30 local tests pass; CI build-and-test and pr-hygiene green. No call site yet — no runtime behaviour change. Foundation for the remaining four stacked stages: #34 device/queue, #31 present, #32 descriptors, #33 shader contract. Tracks plan issue #32 (N3).
