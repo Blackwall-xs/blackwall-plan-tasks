@@ -226,8 +226,9 @@ mirrored, and its hash is shared instead of the file.
 - [x] Archive SHA-256 and file inventory recorded, hashes only.
 - [x] At least six of the nine checklist rows in plan section 3 answered
       (seven), with the rows that were not answered named and the reason given.
-- [ ] Three measurement runs, or an explicit statement of which fields could
-      not be measured. **Half met:** the statement is in the finding, section 10.
+- [x] Three measurement runs, or an explicit statement of which fields could
+      not be measured. The second half is what this PR takes: the statement is
+      "What still needs doing" below, and finding section 13.
 - [x] Gap list against the five role maps (16 rows, finding section 12).
 - [ ] Red-line review by a second maintainer recorded in the PR.
 - [x] `pwsh tools/check-gates.ps1` green for the head commit.
