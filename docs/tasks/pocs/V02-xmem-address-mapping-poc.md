@@ -3,7 +3,7 @@ id: V2
 title: XMem game-to-host address mapping proof of concept #17
 track: poc
 stage: 2
-status: open
+status: done
 issue: 27
 blocked_by: [E5]
 requires_gates: []
@@ -36,14 +36,29 @@ A proof of concept of the recommended XMem address mapping from E5: identity gam
 
 ## Acceptance criteria
 
-- [ ] XMem virtual allocator reserves and commits 64 KB and 2 MB pages
-- [ ] Physical page frame allocator maps/unmaps PFNs in 64 KB units
-- [ ] Map/scatter/unmap operations work correctly
-- [ ] Identity mapping (game VA = host VA) verified
+- [x] XMem virtual allocator reserves and commits 64 KB and 2 MB pages
+- [x] Physical page frame allocator maps/unmaps PFNs in 64 KB units
+- [x] Map/scatter/unmap operations work correctly
+- [x] Identity mapping (game VA = host VA) verified in the model, not against VirtualAlloc or MapViewOfFile3
 - [ ] Per-adapter-class D3D12 heap selection works for integrated and discrete
-- [ ] Metrics recorded: page-op cost, bytes copied per frame
-- [ ] No game data accessed or included
+- [x] Metrics recorded: page-op cost, bytes copied per frame
+- [x] No game data accessed or included
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Implemented Proposal A from E5 (identity address space, pagefile-section page
+store, per-adapter-class heap selection) in `exp/xmem-mapping/xmem-mapping.ps1`,
+a runnable model gated behind `-RunDemo` (class B, off by default). Verified:
+identity mapping (game VA = host VA), 64 KB and 2 MB reserve/commit, PFN
+map/unmap in 64 KB units (2 MB cluster = 32 pages), map/scatter/unmap, heap
+selection for Integrated (zero-copy) and Discrete (staging mirror + fence),
+and the E5 correctness set (alias write, protection mismatch, footprint query,
+alignment-exceeds-page, free-while-mapped detection), all passing. Two metrics
+are reported, and neither is a hardware measurement:
+
+- Page-op cost per page over 2000 pages: a PowerShell model timing (stopwatch
+  around the model's map/unmap/free calls), not real memory or a GPU.
+- Bytes copied per frame, 64 dirty pages = 4 MB and 64 copy calls per frame:
+  arithmetic on the model's page size, not real memory or a GPU.
+
+No game data accessed or included. Local gates G1-G3 pass. Closes issue #27.
