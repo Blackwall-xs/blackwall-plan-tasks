@@ -3,8 +3,9 @@
 | | |
 |---|---|
 | Task | E7 - Reference analysis (parent #40), fed by the Leila material |
-| Status | Study, first read |
-| Evidence level | **B** (overall) - see section 3 |
+| Status | Study, first read — held pending ADR 0002 (#43) |
+| Evidence level | **C** (overall) - single observation, one repository at one commit; see section 3 |
+| Held for | ADR 0002 (#43) decides whether a source read of a project like this one is allowed; do not merge this PR until then |
 | Scope | Cache design, driver-compiler containment, XMem address mapping, descriptor and heap patching |
 | Out of scope | Copying code, running the title, reproducing game data or offsets |
 | Data | Public GPL-3 repository only; no game data read, none included |
@@ -24,9 +25,9 @@ answers "what shape does the code take":
 `tshadofr/Leila` is a public, GPL-3 project that runs an Xbox title on Windows
 with its own RDNA2 to DXIL translator. Its source is readable, so it can be
 cited at the level of structure and approach. This finding records what was
-read, at what evidence level, and what each of the four questions should adopt
-now. It does not reproduce code, and it does not claim that Blackwall follows
-the same method.
+read, at what evidence level, and what each of the four questions should take
+from it. It does not reproduce code, and it does not claim that Blackwall
+follows the same method.
 
 ## 2. Method and limits
 
@@ -35,10 +36,8 @@ the same method.
 - **How it was read:** as source, under the owner's instruction, on the local
   checkout only. Nothing was downloaded into a repository of this org and no
   archive was committed.
-- **What was measured:** crate and file counts, module responsibilities, and
-  the shape of the public APIs (`Cache`, `Plan`, the compile admission path).
-  Six crates (`leila-pe`, `leila-core`, `leila-pipeline`, `leila-shader`,
-  `leila-formats`, `leila-loader`) were checked to compile in that checkout.
+- **What was measured:** the crate split, module responsibilities, and the
+  shape of the public APIs. No third-party code was built.
 - **What was not done:** the title was never run, no driver compile was
   observed, no capture was taken, and no claim about measured frame rate is
   repeated here. The project's own performance claims are its author's, and are
@@ -51,189 +50,145 @@ the same method.
 
 ## 3. Evidence levels
 
-The scale is the one in [README.md](README.md). This report is **B overall**:
-salvaged from a source read, several independent observations agreeing, with
-no title run behind it.
+The scale is the one in [README.md](README.md). This report is **C overall**:
+one read of one repository at one commit is a single source, not several
+independent observations agreeing, and no title run stands behind it.
 
 | Part | Level | Why |
 |---|---|---|
-| Project shape and crate split (4) | B | Read directly from the tree at a pinned commit |
-| Shader path shape (5) | B | Module boundaries and public types agree across three crates |
-| Cache contract (6) | B | API, storage layout, single-flight gate and prune all read in one crate and used by another |
-| Driver-compiler containment (7) | B | Admission logic, its floors and its env kill switch are explicit in one module |
-| XMem mapping (8) | B | The API family it uses is unambiguous in the module; no run confirms behaviour |
-| Descriptor and heap patching (9) | B | Plan type and installer show verification before write, and fail closed |
+| Project shape and crate split (4) | C | Single observation at one pinned commit; not confirmed by a second source |
+| Shader path shape (5) | C | Single observation; structure only, not confirmed by a run |
+| Cache contract (6) | C | Single observation; structure only, no values or internal names recorded |
+| Driver-compiler containment (7) | C | Single observation; the numbers are that project's, not ours |
+| XMem mapping (8) | C | Single observation; the API family is named, no run confirms behaviour |
+| Descriptor and heap patching (9) | C | Single observation; shape only, no internal names or site values |
 | Any claim about the title's behaviour | C | Not observed here |
 
 ## 4. What the project is
 
 A Windows runner with a Rust engine and a small desktop launcher.
 
-- Ten crates under `engine/crates`, 396 source files, about 404,000 lines of
-  Rust, plus a Tauri launcher (`launcher/src-tauri`) with a Vite front end.
 - The split that matters to us is by console concern, not by layer:
   `leila-pe` (image and import tables), `leila-loader` (title patching and
   call hooks), `leila-gpu` (host D3D12 device, descriptors, draw state),
   `leila-shader` (RDNA2 decode and DXIL emission), `leila-hle` (kernel and
-  system services, including XMem), `leila-pipeline` (a small cache with a
+  system services, including XMem), `leila-pipeline` (a cache with a
   converter trait), `leila-formats` (textures and packed formats).
-- `leila-pipeline` is deliberately tiny: nine lines of `lib.rs` and one cache
-  module. Everything that wants a cache depends on the trait, not on the shader
-  crate. That separation is the part worth copying.
+- `leila-pipeline` is deliberately small: one cache module behind a trait that
+  everything else depends on. The crate knows nothing about shaders. That
+  separation is the part worth copying.
 
 ## 5. The shader path, in outline
 
-The translation is a pipeline of small typed stages inside `leila-shader`:
+The translation is a pipeline of small typed stages: the console ISA encoding,
+a register-level program, control-flow recovery, and emission into bitcode and
+then a container format. The container is assembled and parsed back with the
+same types, so the writer and the reader of the contract share one
+implementation.
 
-- `gfx10` holds the instruction encoding of the console ISA, `ir.rs` a
-  register-level program, `structure.rs` recovers control flow, and `emit/`
-  walks that structure into LLVM bitcode and then a DXIL container
-  (`emit/bitcode*`, `emit/container.rs`).
-- Two checks sit beside the translation rather than inside it: `emit/host.rs`
-  creates a real device and reflects the produced container, and
-  `emit/validator.rs` loads `dxil.dll` and asks `DxcCreateInstance` for the
-  validator. A translated shader can therefore be rejected before it reaches a
-  driver.
-- The container is assembled with `dxbc::{Container, Part, FourCC}` in the same
-  crate, and parsed back out with the same types, so the writer and the reader
-  of the contract share one implementation.
+Two checks sit beside the translation rather than inside it: one creates a
+real host device and reflects the produced container, and one asks the host
+validator to accept or reject it. A translated shader can therefore be refused
+before it reaches a driver.
 
-What this tells V1: the container check Blackwall's `IntegrateTranslatedShader`
-already performs is the right seam, and validation through `dxil.dll` is a
-second, independent check that exists on the host and needs no console data.
-What it does not tell us: whether the translation is correct for any title.
-That is a runtime claim, and this reference read produces none.
+What this tells V1: the container check Blackwall's pipeline creation already
+performs is the right seam, and validation through the host validator is a
+second, independent check that needs no console data. What it does not tell
+us: whether the translation is correct for any title. That is a runtime claim,
+and this reference read produces none.
 
-## 6. Cache design, and what V1 should adopt
+## 6. Cache design, and the problem it raises for V1
 
-`leila-pipeline` and `leila-gpu/src/shader_cache.rs` answer question 1.
+The reference read answers question 1 with a content-addressed shader cache:
+the entry is keyed on producer identity plus input, never on the blob alone,
+and the cache stores bytes without knowing what a shader is. Storage is
+sharded, written to a temporary file and published by rename, so a reader
+never sees a half-written entry; one conversion per key, even across threads,
+with a per-path gate; eviction by age from a background thread; and a hard
+refusal to place the cache root inside the repository.
 
-**The key is content plus producer identity, never the blob alone.** `CacheKey`
-is a BLAKE3 hash over the converter id, the converter version and the input
-bytes, in that order. Two builds of the same translator that produce different
-output cannot share an entry, and neither can two switches of the same build if
-the id covers them.
+Problem for V1: a cache keyed only on the blob serves a stale container when
+the translator or its settings change. The key must change with the producer
+identity and the input, and a version or settings change must force a miss.
 
-**The producer is a trait, not a function.** `Converter` requires `id`,
-`version` and `convert`. The cache stores bytes with no knowledge of shaders.
+Test entry for V1: the same input translated twice with the same translator
+hits the cache and does not translate again; change the translator version or
+its settings, and the same input must miss. Failure is a hit after a version
+bump, serving a container the current translator would not produce.
 
-**The shader cache folds its own switch surface into the id.** The id is
-`"<translator> <FORMAT>"`, and the same module carries an explicit list of 57
-environment switches that the translator's behaviour depends on. A change to
-any of them is a different producer, by construction.
+## 7. Driver-compiler containment, and the problem it raises for N3
 
-**Storage is a sharded, content-addressed tree.** Files live under a two
-character shard directory, written to a temporary file and published with a
-rename, so a reader never sees a half-written entry.
+A driver compile is treated as a memory reservation that has to be admitted,
+not as a call that either works or fails. The gate reads free memory and free
+commit and returns one of three verdicts: allow, throttle, or refuse. Each
+compile is charged an expected cost; under the soft floor compilations run one
+at a time, and above it the number running is bounded by what the remaining
+commit can pay for. A named worker takes the wait with a timeout, the whole
+mechanism has an environment kill switch, and it logs the rule it enforces.
 
-**One conversion per key, even across threads.** A per-path gate with a
-single-flight lock makes a second caller wait and then find the file, instead
-of translating the same shader again.
+Problem for N3: a driver compile's cost is set by another process, so the
+frame path needs a governor in front of it — with a refusal verdict that is
+visible in the log. The numbers in the reference are that project's, measured
+on its own host; ours must be our own, measured on our own host.
 
-**Eviction is by age, with a marker.** A `touched-since` file records when the
-cache was last swept; `prune(max_age)` runs from a named background thread and
-deletes entries older than the age, plus abandoned temporary files.
+Test entry for N3: below the commit limit the compile path refuses with a
+named reason and never calls the driver; above it the compile runs and the
+admitted cost is charged. Failure is a driver compile that starts with no
+verdict recorded in the log.
 
-**The root is refused if it is inside the repository.** `Cache::open` calls
-`ensure_outside_repo`. A cache that can land in a working tree is a cache that
-ends up in a commit.
+## 8. XMem evidence, and the problem it raises for V2
 
-Adopt for V1: the contract, not just the key. Content-addressed on disk, keyed
-on producer id, producer version and input, with the translator's switches in
-the id, single-flight on write, atomic publish, age-based prune, and a hard
-refusal to place the root inside the repository. What V1 does not need yet:
-the 57 switch names, which are this project's, and the pruning thread, until
-there is something to prune.
+The reference read answers question 3 at the level V2 needs: not "identity
+mapping is possible" but "these are the calls that make it possible". Address
+identity is built on the placeholder API family, not on plain allocation:
+reserve placeholders, then map views into them, with the preserve and replace
+flags, and unmap by view. Backing memory can be a sparse file, opened with
+delete-on-close and marked sparse, so a large console range does not cost
+commit it never touches. Console protection bits are translated to host
+protections by an explicit table; console values are not host values and
+cannot be passed through. Page granularity is modelled where the title can see
+it, over smaller host pages. A separate title address region is handled as its
+own case with its own alignment, and spare placeholders are reserved for the
+title's growth so a later map can find contiguous space. The module carries its
+own refusal paths: when the host cannot give the requested placement, it says
+so rather than silently mapping elsewhere.
 
-## 7. Driver-compiler containment, and what N3 should adopt
+Problem for V2: an identity claim backed only by a plain allocation cannot
+reserve the title's range first. V2's claim must be backed by this call
+family, not by a plain-allocation experiment.
 
-`leila-gpu/src/compilemem.rs` and `memguard.rs` answer question 2. A driver
-compile is treated as a memory reservation that has to be admitted, not as a
-call that either works or fails.
+Test entry for V2: a placeholder is reserved, mapped at the title's address,
+and the map is recorded with the protection translation that was applied.
+Failure is an identity claim backed only by a plain allocation.
 
-- The gate reads free physical memory and free commit, compares them against
-  hard floors (1 GiB physical, 4 GiB commit, both overridable by environment),
-  and returns one of three verdicts: allow, throttle, or commit and refuse.
-- Each compile is charged an expected cost. The first guess is 1 GiB, and after
-  four samples the figure becomes the learned value for that compile, bounded
-  between 256 MiB and 6 GiB.
-- Under the soft floor, compiles run one at a time; above it, the number
-  running is bounded by what the remaining commit can pay for.
-- A named worker takes the wait, and a timeout exists for the case where the
-  admission never clears.
-- The whole mechanism has an environment kill switch, and it logs one line at
-  start that states the rule it enforces.
+## 9. Descriptors and heaps, and the problem it raises for E4/V3
 
-Adopt for N3: put the admission check in front of the driver compile, charge a
-first guess, learn afterwards, and make the refuse path explicit and logged.
-The lesson is not the numbers. It is that a driver compile is the one call in
-the frame path whose cost is set by another process, so it needs a governor with
-a refusal verdict, and the refusal has to be visible in the log.
+The reference read answers question 4 with a static patch plan, applied once
+at load: the plan is data, not code — a pool of byte swaps, an optional view
+block swap, a list of heap shifts, and a list of heap detours, each carrying
+the expected original bytes beside the replacement. Installation verifies
+before it writes: every expected byte string is read back and compared, and
+nothing is written at a site whose bytes were not confirmed; a mismatched site
+is skipped and reported, never patched blind. Writes go through a protection
+change, then copy, then restore, then an instruction cache flush, all in a
+single function that cannot write without the flush. Detours are trampolines
+built from the console instruction encoding, with a length check before the
+entry is overwritten and a jump back to the original flow. The heap side is a
+small interpreter over fixed-size cells of title instructions, used to relocate
+pointer stores the console build emits in forms the host cannot replay
+directly. Each site is identified by a digest as well as an offset, so the
+plan invalidates itself when the title build changes.
 
-## 8. XMem evidence, and what V2 should adopt
+Problem for E4/V3: patching blind at an unverified address. The console
+address the title bakes into a descriptor is a constant in its code, so the
+fix is a verified static patch with a fallback, not a runtime guess.
 
-`leila-hle/src/modules/xmem.rs` (about 5,400 lines) answers question 3, and it
-answers it at the level V2 needs: not "identity mapping is possible" but "these
-are the Win32 calls that make it possible".
+Test entry for E4/V3: an install with one site whose expected bytes do not
+match applies the rest, reports the skipped part, and writes nothing at the
+mismatched site. Failure is a patch applied at an unverified address.
 
-- Address identity is built on the placeholder API family, not on plain
-  allocation: reserve placeholders, then map views into them, with the
-  preserve and replace flags, and unmap by view.
-- Backing memory can be a sparse file, opened with delete-on-close and marked
-  sparse, so a large console range does not cost commit it never touches.
-- Console graphics protection bits are translated to host protections by an
-  explicit table; the console values are not host values and cannot be passed
-  through.
-- The console page granularity (64 KiB, clustered at 2 MiB) is modelled where
-  the title can see it, over 4 KiB host pages.
-- A 32-bit title address region is handled as a separate case with its own
-  alignment, and spare placeholders are reserved for the title's own growth so
-  that a later map can find contiguous space.
-- The module carries its own refusal paths: when the host cannot give the
-  requested placement, it says so rather than silently mapping elsewhere.
-
-Adopt for V2: V2's claim must be backed by this call family, not by a
-`VirtualAlloc` experiment. The evidence V2 needs is a recorded map at the
-title's address, a placeholder preserved across the map, and a protection
-translation table that is exercised in both directions. The sparse-backing
-detail is the part most likely to be missed and the one that decides whether a
-large title range stays inside the commit budget.
-
-## 9. Descriptors and heaps, and what E4/V3 should adopt
-
-`leila-loader/src/cbv_align.rs`, `heap_sites.rs` and `descriptor_sites.rs`
-answer question 4. The shape is a static patch plan with verification, applied
-once at load.
-
-- The plan is data, not code: a `Plan` carries a pool of byte swaps, an optional
-  view block swap, a list of heap shifts, and a list of heap round detours. Each
-  swap and detour carries the expected original bytes next to the replacement.
-- Installation verifies before it writes. Every expected byte string is read
-  back and compared; if any site does not match, that part of the plan is not
-  installed and the installer reports which parts it did and did not apply.
-  Nothing is written at a site whose bytes were not confirmed.
-- Writes go through a protection change, then copy, then restore, then an
-  instruction cache flush. The patch is applied by a single function that
-  cannot write without the flush.
-- Detours are trampolines built from the console instruction encoding
-  (`console_insn`), with a length check before the entry is overwritten and a
-  jump back to the original flow.
-- The heap side is a small interpreter over fixed-size cells of title
-  instructions (`Insn::Plain`, `Insn::Relative`, `Insn::Store`), used to
-  relocate pointer stores that the console build emits in forms the host cannot
-  replay directly.
-- Each site is identified by a digest as well as an offset, which makes the
-  plan self-invalidating when the title build changes.
-
-Adopt for E4/V3: the plan-as-data shape (expected bytes beside replacement
-bytes, per-part install report, digest per site), verification before any write,
-and the rule that a mismatched site is skipped, never patched blind. The CBV
-problem in E4 is exactly this shape: the console address that the title bakes
-into a descriptor is a constant in its code, so the fix is a verified static
-patch with a fallback, not a runtime guess.
-
-What E4/V3 should not adopt: the site table itself. Those offsets belong to one
-title build. Our equivalent has to be discovered per build and recorded as
+What E4/V3 should not adopt: the site table itself. Those offsets belong to
+one title build. Our equivalent has to be discovered per build and recorded as
 data with its digest, never hard-coded from a reference project.
 
 ## 10. What this read does not prove
@@ -243,8 +198,8 @@ data with its digest, never hard-coded from a reference project.
   this way", not "the approach works".
 - The compile gates in section 7 are that project's numbers. Ours need our own
   floors, measured on our own host, and a control run before any claim.
-- The cache contract in section 6 is adopted as a design. It has no test here
-  yet; the test is that a second run of the same input does not translate
+- The cache contract in section 6 is taken as a design input. It has no test
+  here yet; the test is that a second run of the same input does not translate
   twice, and that a producer change forces a miss.
 - Section 8 lists the calls V2 must use. It does not show a working map, and V2
   has to produce one.
