@@ -54,6 +54,14 @@ Security-Labs venvs are located in a local `mcp/.venv/` directory (and `-vmware`
 - Prerequisite: Ghidra CodeBrowser open with the imported program loaded.
 - Use for: static binary analysis, import RE, identifying target functions for hooks.
 
+## GhydraMCP (ghydra CLI)
+
+- GhydraMCP: an MCP server that exposes Ghidra's reverse-engineering capabilities - program import, function listing, decompilation, cross-references - over the Model Context Protocol, so agents can query an imported program without opening the GUI.
+- ghydra: the CLI companion to GhydraMCP. Script repeatable RE tasks against Blackwall core binaries: list exported functions, find call sites, and dump decompiled C for functions of interest.
+- Install: download GhydraMCP from its releases page and unpack it anywhere on your machine. The `ghydra` executable lands in the unpacked directory; add that directory to `PATH` or reference the absolute path in `mcp.json`. No installer and no license key.
+- Prerequisite: Ghidra CodeBrowser open with the target program loaded, and GhydraMCP listening on its configured port.
+- Use with Blackwall core RE work: load a core build (runner binary or a PE under study) in Ghidra CodeBrowser, connect GhydraMCP, then use `ghydra` or the `ghidra` MCP server to identify target functions for hooks, map import routing (stage N2), and inspect translation-layer candidates (stage N3). No game data, offsets from a private build, or captures may be committed - see [Repository rules](#repository-rules).
+
 ## Available skills
 
 Skills that can be loaded by agents for specific tasks. They are not published yet, so there is no link to give: each contributor uses their own local skills directory until they are shared.
