@@ -20,10 +20,9 @@ adrs: []
 > [`docs/re/reference-build-jaxe-amd.md`](../../re/reference-build-jaxe-amd.md),
 > at level B. Seven of the nine checklist rows in the plan are answered; rows
 > 3.8 (measurement) and the numbers inside 3.7 are not, because they need a run
-> on hardware. What the owner still has to do is listed in section
-> ["What the owner still has to do"](#what-the-owner-still-has-to-do); it is
-> measurement only, and the inventory work that used to be on that list is
-> retired.
+> on hardware. What still needs doing is listed in section
+> ["What still needs doing"](#what-still-needs-doing); it is measurement only,
+> and the inventory work that used to be on that list is retired.
 
 ## What to build
 
@@ -83,10 +82,10 @@ this is the index, so nobody repeats the work.
 
 | Plan row | Answer | Level |
 |---|---|---|
-| 3.1 shape, build, language | Rust workspace (`jaxe-core`, `jaxe-gpu`, `jaxe-shader`), rustc commit recorded, `jaxe.pdb`, unpacked, GPL-3.0, upstream 404 | A |
+| 3.1 shape, build, language | Rust workspace, rustc commit recorded, unpacked, GPL-3.0, upstream 404 | A |
 | 3.2 loader and launcher | PowerShell settings front-end; the host starts the title as a child process, suspends it, patches it, and owns the D3D12 device. No proxy DLL in the archive | A imports, B mechanism |
 | 3.3 D3D12.X to PC D3D12 | three direct `d3d12.dll` imports, everything else by vtable; **Agility SDK 1.620.2 shipped beside the host, `D3D12SDKVersion` = 620 and `D3D12SDKPath` = `.\D3D12\` exported** | A |
-| 3.4 RDNA2 to DXIL | own RDNA2 decoder in the host, DXIL output, three on-disk caches with a translator fingerprint, a precompile verb, a bad-pipeline list | A caches, B translation shape |
+| 3.4 RDNA2 to DXIL | own RDNA2 decoder in the host, DXIL output, three on-disk caches with a translator fingerprint, a precompile pass, a bad-pipeline list | A caches, B translation shape |
 | 3.5 XMem and identity | `VirtualAlloc2` / `MapViewOfFile3` / `UnmapViewOfFile2` plus `GetWriteWatch`: placeholder reservations over **file-backed sections**, not the pagefile | A API set, B policy |
 | 3.6 descriptors and heaps | shadow memory plus bind-time translation, mirror dedupe, recycled tables (V3 strategy 2) | B |
 | 3.7 queues and presentation | threaded list translation, explicit frame interval, tearing and vsync separate, anti-lag refused with frame generation, **frame generation with no proxy swap chain** | B, no numbers |
@@ -101,7 +100,7 @@ technique we copy:
    start-time check that logs which `D3D12Core.dll` was loaded.
 2. **V1's missing cache is confirmed from a working build, not from theory.**
    Content-addressed translation cache, translator fingerprint, separate
-   pipeline book, precompile verb, and a bad-pipeline list. This is the largest
+   pipeline descriptions, precompile pass, and a bad-pipeline list. This is the largest
    and the most expensive gap on our list.
 3. **V2's backing store should be a file-backed section, not the pagefile.**
    That is what a working build of this size does, and it is strictly better for
@@ -157,10 +156,10 @@ minute:
 
 | # | Work | What it produces |
 |---|---|---|
-| 1 | One run with the build's own logging on, then read `logs\frames-<stamp>.csv`, `logs\run-<stamp>.log` and `logs\settings-<stamp>.txt` | rendered fps, 1% low and the complete settings frame for that run — no PresentMon needed |
+| 1 | One run with the build's own logging on, then read the per-frame CSV, the run log and the settings snapshot | rendered fps, 1% low and the complete settings frame for that run — no PresentMon needed |
 | 2 | Two more runs: a warm one on the same scene, and ten minutes of play | the cold/warm/10-minute columns |
 | 3 | PresentMon during run 2 | present mode, sync interval, tearing, presented versus rendered frames |
-| 4 | A cache directory listing after run 1 | entry counts and the first bytes of each `*.bin`, which separates "a cache exists" from "a cache of this shape exists" |
+| 4 | A cache directory listing after run 1 | entry counts and the first bytes of each cache file, which separates "a cache exists" from "a cache of this shape exists" |
 | 5 | Task Manager or VMMap during run 3 | peak RSS, peak commit, hard faults |
 | 6 | The module list during a run | confirms that `D3D12Core.dll` 1.620.2.0 is the one loaded, which turns the Agility SDK finding from observed to exercised |
 | 7 | The run log at its highest verbosity | whether commit tracks the footprint from frame one or grows with streaming |

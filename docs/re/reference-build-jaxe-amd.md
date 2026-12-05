@@ -7,7 +7,7 @@ scope in [`docs/tasks/studies/E07-third-party-reference-analysis.md`](../tasks/s
 **Evidence level: B overall.** Level A for the archive, its inventory and
 everything read out of the PE headers, the export tables and the launcher
 script. Level B for the mechanism of each subsystem, which is inferred from
-imports, symbols and diagnostic strings rather than from a run or from source.
+imports, exported symbols and observed behaviour rather than from a run or from source.
 Nothing in this file was measured on a running build, so plan rows 3.8 and the
 whole measurement sheet are still open.
 
@@ -89,10 +89,8 @@ lists exactly what a run would add.
 
 ## 3. Plan row 3.1 - project shape, build system, language
 
-- **Language: Rust.** Rust toolchain markers from commit
-  `48a229ceaefd4985c50990b14116b6d856af0985` (panic paths, backtrace
-  machinery), one `RUST_MIN_STACK` read, and a command-line
-  surface.
+- **Language: Rust.** PE debug records and unwind metadata, against commit
+  `48a229ceaefd4985c50990b14116b6d856af0985`.
 - **Workspace layout:** a front-end crate, a core crate and a GPU crate; the
   GPU crate is split by subsystem (descriptors, draw, upload, feedback,
   pipelines, host allocation).
@@ -209,9 +207,8 @@ Two consequences for us:
 2. **The foot-gun is worth a startup check.** In Rust the natural spelling of
    these exports produces a pointer, which is correct here, but a mistake in
    either direction fails silently: the loader quietly falls back to the system
-   runtime and the only symptom is a missing feature much later. Their binary
-   even carries a diagnostic string for exactly that case, naming the system
-   runtime instead of the folder beside the executable. Our N3 should log which
+   runtime and the only symptom is a missing feature much later. The build also
+   appears to detect that fallback at startup, so our N3 should log which
    `D3D12Core.dll` was loaded and its version, on every start.
 
 The same three lines answer plan row 3.3's other request. Their export list
@@ -232,37 +229,34 @@ and it is not in the translator: it is in what surrounds it.
 **What the binary shows about the translation itself.**
 
 - A native RDNA2 instruction decoder is inside `jaxe.exe`, not in a separate
-  library: the binary carries the console instruction-family names as one
-  contiguous string table - scalar and vector ALU families, memory and buffer
-  families, interpolation, export and data-share families.
-  FSSM is the native-program metadata block our
-  `docs/re/shaders-rdna2-dxil.md` already describes, so their decoder reads the
-  same container we mapped.
+  library. It covers the scalar and vector ALU, memory and buffer,
+  interpolation, export and data-share instruction families.
+  FSSM is the native-program metadata block described in
+  `docs/re/shaders-rdna2-dxil.md`; the decoder's input is consistent with that
+  container.
 - Output is **DXIL**: the binary distinguishes DXIL from DXBC explicitly,
 and root signatures
   are built on the host with `D3D12SerializeVersionedRootSignature`.
-- The root-signature model is built from parsed resource metadata, and the
-  internal vocabulary is visible: staged resource classes for CBVs, SRVs, UAVs,
-  samplers, static samplers and an indexed-view class. That is the same
-  decomposition our descriptors study derives from public documentation.
+- The root-signature model is built from parsed resource metadata covering
+  CBVs, SRVs, UAVs, samplers, static samplers and indexed views. Our
+  descriptors study derives these categories independently from public
+  documentation.
 - Only vertex, mesh/amplification, pixel and compute stages are translated.
-  Geometry, hull and domain appear in their stage enumeration but the pipeline
-  code says plainly that only those four kinds are translated, and a stage that
-  cannot be translated drops the pipelines that use it rather than failing the
-  frame.
+  Geometry, hull and domain are not translated; a stage that cannot be
+  translated drops the pipelines that use it rather than failing the frame.
 
 **What surrounds it - a data point for our own design.**
 
-1. **Two separate on-disk caches with different lifetimes.**
-   `known-shaders.bin` holds translation results keyed by shader hash;
-   `known-pipelines.bin` holds the pipeline descriptions earlier sessions drew
-   with; `host-pipelines.bin` is the host's own pipeline library, memory-mapped
-   when in use and with its pages explicitly released afterwards. Three
-   artefacts, three lifetimes: translation, pipeline shape, driver object.
+1. **Three separate on-disk caches with different lifetimes.** One holds
+   translation results keyed by shader hash; one holds the pipeline
+   descriptions earlier sessions drew with; one is the host's own pipeline
+   library, memory-mapped when in use and with its pages explicitly released
+   afterwards. Three artefacts, three lifetimes: translation, pipeline shape,
+   driver object.
 2. **A translator fingerprint.** Entries are stamped with a translator version
    and re-translated when it moves. That version stamp is the difference between a cache and a liability.
 3. **A precompile phase that runs before the game starts**, as a separate
-   invocation with a job count, skipping whatever is already done: translate all
+   batch with configurable parallelism, skipping whatever is already done: translate all
    shaders out of the title's shader archive first, then compile every recorded
    pipeline. Later launches skip what is finished in about a second. The
    launcher runs it by default, and can be told not to.
@@ -312,20 +306,19 @@ last resort when no section can be created.
 
 ## 8. Plan row 3.6 - descriptors and heaps
 
-The layout exposes descriptor records, a
-dedicated thread is named for heap synchronisation, and the diagnostics describe
-the strategy in sentences:
+The layout exposes descriptor records,
+heap synchronisation runs on its own thread, and the observed behaviour is:
 
 - descriptor records belonging to the title are **patched**, and a journal
   records what was ported;
 - views are made **in place** when there is no heap to make them in;
 - **tables are given back** and rebuilt from a pool, and a list that runs again
-  after its tables were given back is a named event;
+  after its tables were given back is treated as a distinct event;
 - a **mirror dedupe** knob exists, and so do a view cache, a view limit and a
   sampler order;
-- a shader reading a root argument the title never set is a named condition, and
-  a table outside the bound heaps is another;
-- one whole-shader rewrite category is named for descriptor record stores.
+- a shader reading a root argument the title never set is detected as a
+  distinct condition, and a table outside the bound heaps is another;
+- one whole-shader rewrite category covers descriptor record stores.
 
 **Verdict.** Of the three strategies in `docs/re/descriptors-heaps.md` section
 4.3, this is the second one: shadow memory plus bind-time translation, with a
@@ -338,8 +331,8 @@ our decision, and it is worth one line in V3: strategy 2 is not a fallback, it i
 ## 9. Plan row 3.7 - command queues and presentation
 
 **Lists.** Translation is threaded separately from submission, with distinct
-worker pools for two phases the binary names itself, and a knob for how many
-frames may be in flight. Allocators are pooled and capped. Lists that go unused
+worker pools for translation and submission, and a knob for how many frames may
+be in flight. Allocators are pooled and capped. Lists that go unused
 are trimmed after an idle period. A very small pool made the tool recreate half a thousand list objects per frame at a visible cost, a cost our V4 instrumentation should confirm by measurement rather than assume.
 
 **Presentation.** The frame interval is set explicitly in milliseconds with a
@@ -348,9 +341,9 @@ tearing are separate switches; frame generation, the upscaler and the anti-lag
 interface are separate switches, and anti-lag is refused while frame generation
 is on, for the reason the driver needs to be told which frames it generated.
 
-Two sentences in the binary are directly useful to E3 and V4:
+Two observed behaviours are directly useful to E3 and V4:
 
-- A present-time wait that is not met - the exact failure our V4 frame-token
+- A present-time wait that is not met - the failure mode our V4 frame-token
   correlation has to detect and log. It confirms that the present-time wait is
   where a mistranslated signal surfaces first.
 - Frame generation runs without a proxy swap chain: a working build **does not** inject a second swap chain to run frame
@@ -374,9 +367,9 @@ The build makes that cheap, because it instruments itself:
 
 | Output | What it gives |
 |---|---|
-| `logs\frames-<stamp>.csv` | frame times per frame, written by the runtime on request - rendered fps and 1% low without PresentMon |
+| the per-frame CSV | frame times per frame, written by the runtime on request - rendered fps and 1% low without PresentMon |
 | the run log | its own subsystem log, with per-subsystem verbosity |
-| `logs\settings-<stamp>.txt` | the complete settings frame for that run, hardware line included |
+| the settings snapshot | the complete settings frame for that run, hardware line included |
 | an in-game panel | a live overlay of the same numbers |
 
 PresentMon is still needed for what the tool cannot see about itself: present
@@ -421,7 +414,7 @@ and both read as observers.
 | No D3D12-shaped exports at all: interposition by patching | V4 proxy publishes an export table | covered, but the plan should stop expecting a gap list from their exports | V4, plan row 3.3 |
 | Host process owns the title, no proxy DLL, no import-order hijack | N2 owns the process, V4 has the thunk table | covered; corroborated | N2, V4 |
 | Content-addressed translation cache with a translator fingerprint | V1 compiles, no cache, no fingerprint | **gap** | V1 follow-up |
-| Separate pipeline book and host pipeline library, mapped and releasable | nothing | **gap, second half** | V1 follow-up, M1 |
+| Separate pipeline descriptions and host pipeline library, mapped and releasable | nothing | **gap, second half** | V1 follow-up, M1 |
 | A precompile pass that runs before the game starts, skipping work already done | nothing | **gap** | V1 follow-up, M1 |
 | Bad-pipeline, early-pipeline and slow-pipeline lists | nothing | **gap, cheap** | V1 follow-up |
 | Section-backed memory with write-watch page tracking | V2 proposal A uses the pagefile | covered in shape; **amend the mechanism** | V2, `xmem-memoria-fisica.md` |
