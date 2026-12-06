@@ -1,3 +1,9 @@
+// Windows only, for the reason written in d3d12_host.h. It also needs
+// <d3dcompiler.h> and <intrin.h>. On any other platform this is an empty
+// translation unit: the Linux CI job still compiles it, and main.cpp does not
+// call into it.
+#if defined(_WIN32)
+
 #include "d3d12_probe.h"
 
 #include <d3dcompiler.h>
@@ -780,3 +786,5 @@ std::vector<CbvProbeResult> probeCbvPathsOnHost() {
 }
 
 }  // namespace descriptor_poc
+
+#endif  // defined(_WIN32)

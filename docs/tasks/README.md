@@ -92,9 +92,13 @@ mapping; the other docs link here.
 | `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
 | `Done` | closed with the merging PR linked | none, the issue is closed |
 
-The issue is the live state, so the board follows the label by hand. Nothing
-syncs the two automatically yet. A closed issue is `Done` whatever its labels
-said, so the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
+The issue is the live state, so the board follows the label. `tools/task.ps1`
+writes both: `claim` and `release` move the item, and `sync-board` reconciles
+the whole project, adding any issue that is off it and setting each item's
+`Status` from the issue state and labels. When an open issue holds more than one
+flow label, the strongest wins in the order `needs-maintainer`, `blocked`,
+`in-progress`, `ready`. A closed issue is `Done` whatever its labels said, so
+the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
 `needs-info`) come off when it closes. The project is org-level and holds items
 from this repo and from `Blackwall-6/blackwall-core`; the Repository column says
 which.

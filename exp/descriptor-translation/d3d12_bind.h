@@ -1,5 +1,9 @@
 #pragma once
 
+// Windows only, for the reason written in d3d12_host.h: it includes that
+// header, so it is empty on every platform without the Windows SDK.
+#if defined(_WIN32)
+
 // Per-bind cost of the three descriptor translation strategies, measured on a
 // real host device. The cost of a bind is the CPU work the runner does between
 // "the title asks for descriptor N" and "the descriptor is in a shader-visible
@@ -35,3 +39,5 @@ HostBindCost measureHostBindCost(HostDevice& host, uint32_t slots,
                                  uint32_t passes);
 
 }  // namespace descriptor_poc
+
+#endif  // defined(_WIN32)
