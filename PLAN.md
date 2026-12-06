@@ -60,7 +60,7 @@ Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File 
 | ID | Name | What it checks |
 |---|---|---|
 | `G1` | `hygiene` | No personal paths or forbidden binary/game-asset extensions in tracked files |
-| `G2` | `docs-and-tasks` | Valid task front matter under `docs/tasks/` and resolving relative markdown links |
+| `G2` | `docs-and-tasks` | Valid task front matter under `docs/tasks/` (keys, values, `id` and `track`, and any issue number a title carries against the `issue:` field) and resolving relative markdown links |
 | `G3` | `scripts` | PowerShell AST syntax check on `tools/*.ps1` |
 
 ## 6. Repos
