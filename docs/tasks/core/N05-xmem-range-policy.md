@@ -3,9 +3,9 @@ id: N5
 title: XMem per-range memory policy
 track: core
 stage: 3
-status: open
+status: done
 issue: 51
-blocked_by: [V2]
+blocked_by: []
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
@@ -103,19 +103,48 @@ host, and the per-frame cost of a protection change that N4 must forward.
 
 ## Acceptance criteria
 
-- [ ] ADR 0004 accepted, with a table that maps each range class to one rung,
+- [x] ADR 0004 accepted, with a table that maps each range class to one rung,
       the evidence level (A/B/C, per `docs/re/README.md`) and the measurement
       that would change the mapping.
-- [ ] The predicate for rung 3 is written in terms the code checks, not in
+- [x] The predicate for rung 3 is written in terms the code checks, not in
       prose a reviewer has to interpret.
-- [ ] Every cost and failure mode that is still level C is named as such, with
+- [x] Every cost and failure mode that is still level C is named as such, with
       the run that would promote it; nothing is promoted without a measurement.
-- [ ] N4's task file carries the policy and the criteria that become per-range.
-- [ ] No code, comment text, flag or table from a reference project appears in
+- [x] N4's task file carries the policy and the criteria that become per-range.
+- [x] No code, comment text, flag or table from a reference project appears in
       the ADR; ADR 0002 is respected.
-- [ ] No game data, offset, capture or log is read or included.
+- [x] No game data, offset, capture or log is read or included.
 
 ## Outcome
 
-(filled by the PR that closes the task: the table as accepted, with numbers, and
-the next step)
+ADR 0004 (`docs/adr/0004-xmem-range-policy.md`) is the accepted decision, and
+it is the deliverable: the rung is chosen per range, not per adapter. Delivered
+by this pull request, class A, reviewed by a second maintainer because the ADR
+is the decision and nobody merges their own unreviewed decision into force.
+
+The table as accepted, six classes and four rungs:
+
+| Class | Rung | Evidence |
+|---|---|---|
+| R1, GPU read once (command and constant data) | 3 when the eight clauses hold, else 2 | C |
+| R2, CPU and GPU both touch (frame data, world stream) | 3 when the clauses hold; 4 when they do not, never 2 | C |
+| R3, texture | 2; 3 only for a `ROW_MAJOR` sampled texture after its M1 arm | B for the refusal, C for the choice |
+| R4, render target and depth | 2 | B |
+| R5, protection or commit changes | 2 per frame, 3 under one change per range per second | A for the cost, C for the budget |
+| R6, everything else | 4, zeros with a loud log | A |
+
+The numbers the decision rests on, all from our own probe on an RX 6750 XT and
+WARP on Windows 11 24H2: a 64 MiB opened heap costs 10.2 to 10.9 ms to open on
+the GPU and 4.1 to 5.7 ms on WARP, 8.2 ms through a `SEC_COMMIT` section and
+1.1 ms for a 4 MiB subrange; the region takes 1.06 ms on the GPU and 42 us on
+WARP to become ordinary memory again after the heap is released.
+
+The predicate is P1 to P8 in the ADR, each clause reading one field of the
+range or the adapter and reporting its own name when it fails. N4's scope and
+acceptance criteria now carry the policy, and the three criteria that were per
+adapter are marked as per range instead.
+
+Next step: M1 runs the `r1-rung2-vs-rung3` arm, 60 s on each rung on the same
+discrete host, and one protection-change run; those two sets of numbers are
+what promote R1, R2, R3 and R5 from level C. Until then the table is a
+hypothesis with a test attached to every row, which is what the task asked for.
