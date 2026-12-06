@@ -235,5 +235,44 @@ mirrored, and its hash is shared instead of the file.
 
 ## Outcome
 
-(filled by the PR that closes the task: what was proven, with numbers, and the
-next step.)
+Two findings, both in `docs/re/`, both level B overall:
+
+- [`docs/re/reference-build-jaxe-amd.md`](../../re/reference-build-jaxe-amd.md),
+  471 lines, merged as PR #44 (squash commit `4e8efea`, 2026-12-05T17:26:42Z).
+  It answers plan issue #41, closed on 2026-12-05T17:27:03Z.
+- [`docs/re/reference-leila.md`](../../re/reference-leila.md), 220 lines,
+  merged as PR #49 and read from public pages and source only, under the
+  authorisation recorded on #43.
+
+What the jaxe-amd finding records: the archive's SHA-256 and a file inventory
+with hashes only (12 files, 61,295,057 bytes), an evidence level per row,
+seven of the plan's nine checklist rows answered, and the gap list against the
+five role maps - 16 rows. Level A covers the archive, the inventory and
+everything read out of the PE headers, the export tables and the launcher;
+level B covers the mechanism of each subsystem, inferred from imports,
+exported symbols and observed behaviour.
+
+What it changed in our own plan: the bundled-runtime question closed at level
+A for N3 (they ship the Agility SDK 1.620.2 runtime and export `D3D12SDKVersion`
+620 and `D3D12SDKPath` `\\.\\D3D12\\`), the shader cache and precompile step
+confirmed as V1's largest gap from a working build rather than from theory, the
+file-backed section named as V2's backing store, and ADR 0002's FidelityFX
+licence carve-out recorded. Nothing was copied: no third-party code, no title
+import table, offset, string or capture appears in either finding, and no
+title was opened.
+
+Not done, and stated rather than implied: plan row 3.8 and the numbers inside
+row 3.7 need a run on an AMD RDNA machine, so the measurement sheet in this
+file is empty and both findings say so. The task file's "What still needs
+doing" table lists the seven remaining steps in order of value per minute.
+
+Verification: `pwsh tools/check-gates.ps1` green for the head of each PR,
+red-line review of the jaxe-amd draft recorded in the PR and in the task file
+(by the owner's agent at the owner's instruction, not by a second maintainer,
+which the task file says in its own words), and the `status: done` plus the
+`PLAN.md` row of this PR close the remaining gap between the file and the
+issue.
+
+Next step: the first of the seven measurement steps - one run with the
+build's own logging on - which turns row 3.7's shape into numbers without
+needing PresentMon.
