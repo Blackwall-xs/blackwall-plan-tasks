@@ -8,7 +8,7 @@ issue: 14
 blocked_by: [E1]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/re/xmem-memoria-fisica.md]
 profile: [RE]
 adrs: []

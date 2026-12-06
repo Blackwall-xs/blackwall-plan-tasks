@@ -7,6 +7,30 @@ the same PR that produced it. Dated entries, newest first.
 
 - N4 - XMem memory mapping integration (#33) is done: Blackwall-6/blackwall-core#29 merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06. CI green (4 jobs), ctest 33/33 on `6f543f5`, 30 consecutive `test_xmem_mapping` runs with 0 failures, gates G1-G3 PASS. Task file `docs/tasks/core/N04-xmem-memory-mapping.md` status open -> done; PLAN.md row N4 open -> done. Next in the N4 stack: #40 -> #48 -> #42, each retargeted to `main` after the previous merge.
 
+## 2026-12-05 - documentation and ADR audit
+
+- Position: ADR 0003 records that Blackwall is a native x64 title runner and
+  not an emulator, that no build is published (no release, installer or
+  download), and that both code repositories are entered by invitation
+  arranged through the project Discord. `README.md`, `PLAN.md`,
+  `CONTRIBUTING.md`, `AGENTS.md`, `GLOSSARY.md` and the core repo's package
+  now say the same three things.
+- Base authorisation: the ADR 0001 addendum states what the ScarlettX grant
+  covers (the import at `0be0dcd` and its derivative work) and what it does
+  not: `mandy-main` and every other third-party project are read under ADR
+  0002 only. ADR 0002 carries the same limit as an addendum.
+- Names: the plan repo is `blackwall-plan-tasks` (not `Blackwall-private`) and
+  the core repo is `blackwall-core` (not `Blackwall`). Task front matter now
+  carries `blackwall-plan-tasks` / `blackwall-core` instead of the old names.
+- Task folders: the task index pointed at `docs/tasks/poc/`, an empty folder;
+  the task files live in `docs/tasks/pocs/`. The empty folder was removed and
+  the index points at the real one.
+- Drift left open, not fixed here: the core issue titles #13, #14 and #16
+  still carry internal file names of the `mandy-main` reference
+  (`structure.rs`, `wave.rs`, `opt.rs`), which ADR 0002 says org content
+  must not record. Renaming issues is live state, not a PR, so it needs an
+  maintainer.
+
 ## 2026-12-05 - board states and task index
 
 - Board: the project field has five states (Ready, In Progress, Blocked,
@@ -31,7 +55,7 @@ the same PR that produced it. Dated entries, newest first.
 - Tasks: E1-E6 study tasks defined with GitHub issues #10-#15, all task
   files linked via PR #16. E1 in-progress; E2-E6 ready.
 - Team: MarcosJava24 added as third maintainer (PR #8).
-- Core repo: `Blackwall-6/Blackwall` created (C++20/CMake, GPL-3.0-or-later).
+- Core repo: `Blackwall-6/blackwall-core` created (C++20/CMake, GPL-3.0-or-later).
 
 ## 2026-12-03 - governance and language
 

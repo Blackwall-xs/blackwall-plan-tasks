@@ -8,7 +8,7 @@ issue: 26
 blocked_by: [E6]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/tasks/pocs/V01-shader-translator-poc.md, exp/shader-translator/]
 profile: [GPU, RE]
 adrs: []

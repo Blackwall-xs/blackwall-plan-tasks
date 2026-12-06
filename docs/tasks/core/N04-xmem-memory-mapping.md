@@ -8,7 +8,7 @@ issue: 33
 blocked_by: []
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/core/N04-xmem-memory-mapping.md]
 profile: [Core, Memory, GPU]
 adrs: []

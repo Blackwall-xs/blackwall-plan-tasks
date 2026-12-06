@@ -8,7 +8,7 @@ issue: 13
 blocked_by: [E2]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/re/descriptors-heaps.md]
 profile: [RE, GPU]
 adrs: []

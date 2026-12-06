@@ -1,13 +1,25 @@
 <#
-check-gates.ps1 - Local and CI gate checks for Blackwall-private (Stage 0).
+check-gates.ps1 - Local and CI gate checks for blackwall-plan-tasks.
 
 Gates:
-  G1 (hygiene)        : No personal paths or binary/game-asset files in git.
-  G2 (docs-and-tasks) : Valid task front matter and resolving relative markdown links.
-  G3 (scripts)        : PowerShell AST syntax check for tools/*.ps1.
+  G1 (hygiene)        : No personal or external-machine paths, and no
+                        binary/game-asset files, in git.
+  G2 (docs-and-tasks) : Valid task front matter (keys, values, file name
+                        against the ID, track against the folder) and
+                        resolving relative markdown links.
+  G3 (scripts)        : PowerShell AST syntax check for every tracked *.ps1.
+
+Exit code 0 only when every gate passes. The gate IDs, the PASS/FAIL lines
+and the "  <error>" lines are the contract with CI and with the "Local gates"
+section of the PR template; do not change their shape.
 #>
 [CmdletBinding()]
-param()
+param(
+    # Files exempt from G1's path scan: they either quote a personal path on
+    # purpose (AGENTS.md shows what must never be committed) or hold the
+    # patterns themselves (this file).
+    [string[]]$PathExclusions = @('AGENTS.md', 'tools/check-gates.ps1')
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -22,15 +34,39 @@ try {
     $trackedFiles = @(git ls-files)
     $failures = [System.Collections.Generic.List[string]]::new()
 
-    # --- G1: Hygiene (personal paths & binary/game extensions) ---
+    # --- G1: Hygiene (personal/external paths & binary/game extensions) ---
     $g1Errors = [System.Collections.Generic.List[string]]::new()
-    # Personal-path pattern. Kept in single quotes on purpose: PowerShell must not
-    # consume the backslashes, so what the regex engine sees is exactly this text.
-    # Each '\\' below is one regex escape for one literal backslash, and '[\\/]'
-    # accepts either separator so 'E:\Workspace\...' and 'E:/Workspace/...' both match.
-    $pathPattern = '(?i)(?:[A-Z]:[\\/]Users[\\/]|E:[\\/]Workspace(?:[\\/]|$)|/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/)'
-    $pathExclusions = @('AGENTS.md', 'tools/check-gates.ps1')
-    $forbiddenExts = @('.exe', '.dll', '.pdb', '.xex', '.xvd', '.wic', '.xvc', '.msi', '.bin', '.pak', '.iso')
+    # Personal-path rules. Each file is matched against every rule, and the
+    # rule name goes into the message so a failure says what kind of path it
+    # was. Kept in single quotes on purpose: PowerShell must not consume the
+    # backslashes, so what the regex engine sees is exactly this text. Every
+    # '\\' below is one regex escape for one literal backslash, and '[\\/]'
+    # accepts either separator so 'E:\Workspace\...' and 'E:/Workspace/...'
+    # both match.
+    #
+    # The first three are the paths the owner and the other maintainers
+    # actually use; the rest catch the same information written any other
+    # way (a project root on another drive, a UNC share, a WSL mount, a
+    # %USERPROFILE% variable). A path is personal because it is absolute and
+    # tied to one machine, not because of one particular drive letter.
+    $pathRules = @(
+        @{ Name = 'windows-user-profile'; Pattern = '(?i)[A-Z]:[\\/]Users[\\/]' }
+        @{ Name = 'posix-home';           Pattern = '(?i)/(?:Users|home)/[A-Za-z0-9._-]+/' }
+        @{ Name = 'windows-workspace';    Pattern = '(?i)[A-Z]:[\\/]Workspace(?:[\\/]|$)' }
+        @{ Name = 'windows-project-root'; Pattern = '(?i)[A-Z]:[\\/](?:dev|src|code|projects|repos|git|work|scratch|games)[\\/][A-Za-z0-9._-]+' }
+        @{ Name = 'unc-share';            Pattern = '(?i)\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9$._-]+' }
+        @{ Name = 'profile-variable';     Pattern = '(?i)%(?:USERPROFILE|HOMEPATH)%|\$env:(?:USERPROFILE|HOME)\b' }
+        @{ Name = 'wsl-mount';            Pattern = '(?i)/mnt/[a-z]/' }
+    )
+    $forbiddenExts = @(
+        '.exe', '.dll', '.pdb', '.xex', '.xvd', '.wic', '.xvc', '.msi',
+        '.bin', '.pak', '.iso', '.zip', '.7z', '.rar', '.tar', '.gz',
+        '.mp4', '.mkv', '.webm', '.wav'
+    )
+
+    # How much of the matched text to quote back. Enough to fix it, short
+    # enough not to paste a whole line of someone's directory into CI logs.
+    $matchExcerptLength = 64
 
     foreach ($relPath in $trackedFiles) {
         if (-not (Test-Path -LiteralPath $relPath -PathType Leaf)) { continue }
@@ -41,12 +77,23 @@ try {
             continue
         }
 
-        if ($pathExclusions -contains $relPath) { continue }
-        $lines = Get-Content -LiteralPath $relPath -ErrorAction SilentlyContinue
-        if ($null -eq $lines) { continue }
+        if ($PathExclusions -contains $relPath) { continue }
+        # @() is load-bearing: Get-Content returns a bare string for a
+        # one-line file, and indexing a bare string yields a character, so
+        # without it only the first character of every one-line file was ever
+        # scanned.
+        $lines = @(Get-Content -LiteralPath $relPath -ErrorAction SilentlyContinue)
+        if ($lines.Count -eq 0 -or $null -eq $lines[0]) { continue }
         for ($i = 0; $i -lt $lines.Count; $i++) {
-            if ($lines[$i] -match $pathPattern) {
-                $g1Errors.Add("G1: personal path match in '${relPath}:$($i + 1)'")
+            foreach ($rule in $pathRules) {
+                $hit = [regex]::Match($lines[$i], $rule.Pattern)
+                if (-not $hit.Success) { continue }
+                $excerpt = $hit.Value
+                if ($excerpt.Length -gt $matchExcerptLength) {
+                    $excerpt = $excerpt.Substring(0, $matchExcerptLength) + '...'
+                }
+                $g1Errors.Add("G1: personal path match in '${relPath}:$($i + 1)' (rule: $($rule.Name)): $excerpt")
+                break
             }
         }
     }
@@ -63,6 +110,24 @@ try {
     $mdFiles = @($trackedFiles | Where-Object { $_ -match '\.md$' -and (Test-Path -LiteralPath $_ -PathType Leaf) })
     $taskFiles = @($mdFiles | Where-Object { $_ -match '^docs/tasks/[^/]+/[^/]+\.md$' -and $_ -notmatch '/(README|template)\.md$' })
     $requiredKeys = @('id', 'title', 'track', 'stage', 'status', 'issue', 'blocked_by', 'repo', 'files', 'profile')
+    # The only values docs/tasks/README.md allows. 'in progress' or 'Ready'
+    # here is live state written into scope, which the two-half split forbids.
+    $statusValues = @('open', 'done', 'dropped')
+    # Track name -> folder under docs/tasks/. Two of them are not the same
+    # word, so this cannot be a string comparison of track and folder.
+    $trackFolders = @{ 'bench' = 'bench'; 'study' = 'studies'; 'poc' = 'pocs'; 'core' = 'core' }
+
+    # Zero padding is a file-name convention only (E01-... vs E1), so both
+    # sides of the file-name/ID comparison are normalised first.
+    function Normalize-TaskId([string]$TaskId) {
+        return ($TaskId.Trim().ToUpperInvariant() -replace '^([A-Z])0+([0-9])', '$1$2')
+    }
+
+    function Get-FrontMatterValue([string]$FrontMatter, [string]$Key) {
+        $m = [regex]::Match($FrontMatter, "(?m)^$([regex]::Escape($Key))\s*:\s*(.*)$")
+        if (-not $m.Success) { return $null }
+        return ($m.Groups[1].Value -replace '\s+#.*$', '').Trim()
+    }
 
     foreach ($taskFile in $taskFiles) {
         $raw = Get-Content -LiteralPath $taskFile -Raw
@@ -76,12 +141,43 @@ try {
                 $g2Errors.Add("G2: missing front-matter key '$key' in '$taskFile'")
             }
         }
+
+        $status = Get-FrontMatterValue $fm 'status'
+        if ($status -and ($statusValues -notcontains $status)) {
+            $g2Errors.Add("G2: front-matter status '$status' in '$taskFile' is not one of $($statusValues -join '|')")
+        }
+
+        $declaredId = Get-FrontMatterValue $fm 'id'
+        $fileNameId = ([System.IO.Path]::GetFileNameWithoutExtension($taskFile) -split '-', 2)[0]
+        if ($declaredId -and $fileNameId -and ((Normalize-TaskId $declaredId) -ne (Normalize-TaskId $fileNameId))) {
+            $g2Errors.Add("G2: front-matter id '$declaredId' does not match the file name '$([System.IO.Path]::GetFileName($taskFile))' in '$taskFile'")
+        }
+
+        $track = Get-FrontMatterValue $fm 'track'
+        $folder = Split-Path -Leaf (Split-Path -Parent $taskFile)
+        if ($track) {
+            if (-not $trackFolders.ContainsKey($track)) {
+                $g2Errors.Add("G2: front-matter track '$track' in '$taskFile' is not one of $($trackFolders.Keys -join '|')")
+            } elseif ($trackFolders[$track] -ne $folder) {
+                $g2Errors.Add("G2: front-matter track '$track' belongs in 'docs/tasks/$($trackFolders[$track])/', but the file is in 'docs/tasks/$folder/'")
+            }
+        }
     }
 
-    $linkRegex = [regex]'\[[^\]]+\]\(([^)\s]+)\)'
+    # A link may carry a title after the target ("[x](a.md \"the a file\")"),
+    # and a target may be wrapped in angle brackets. Both used to make the
+    # whole link invisible to this gate, so the link was never checked.
+    $linkRegex = [regex]'!?\[[^\]]*\]\(\s*<?([^)>\s]+)>?(?:\s+(?:"[^"]*"|''[^'']*''))?\s*\)'
+    # Inline code is not markdown, so a link-looking thing inside backticks is
+    # not checked (and must not be).
+    $inlineCodeRegex = [regex]'`[^`]*`'
+
     foreach ($mdFile in $mdFiles) {
         $dir = [System.IO.Path]::GetDirectoryName($mdFile)
-        $lines = Get-Content -LiteralPath $mdFile
+        # @() for the same reason as in G1: a one-line file must still be read
+        # as one line, not as its first character.
+        $lines = @(Get-Content -LiteralPath $mdFile)
+        if ($lines.Count -eq 0 -or $null -eq $lines[0]) { continue }
         $inCodeBlock = $false
         for ($i = 0; $i -lt $lines.Count; $i++) {
             $line = $lines[$i]
@@ -91,14 +187,26 @@ try {
             }
             if ($inCodeBlock) { continue }
 
-            foreach ($m in $linkRegex.Matches($line)) {
+            $scanLine = $inlineCodeRegex.Replace($line, '')
+            foreach ($m in $linkRegex.Matches($scanLine)) {
                 $target = $m.Groups[1].Value
-                if ($target -match '^(https?://|mailto:|#)') { continue }
+                if ($target -match '^(https?://|mailto:|tel:|#)') { continue }
+                # Template placeholders and other substitutions are not paths.
+                if ($target -match '[{}<>]') { continue }
 
                 $cleanTarget = ($target -split '#', 2)[0]
                 if ([string]::IsNullOrWhiteSpace($cleanTarget)) { continue }
+                try { $cleanTarget = [System.Uri]::UnescapeDataString($cleanTarget) } catch { }
 
-                $resolved = if ($dir) { Join-Path $dir $cleanTarget } else { $cleanTarget }
+                # A leading slash means repo root, not "next to this file".
+                $resolved = if ($cleanTarget -match '^[/\\]') {
+                    Join-Path $RepoRoot ($cleanTarget -replace '^[/\\]+', '')
+                } elseif ($dir) {
+                    Join-Path $dir $cleanTarget
+                } else {
+                    $cleanTarget
+                }
+
                 if (-not (Test-Path -LiteralPath $resolved)) {
                     $g2Errors.Add("G2: broken link '$target' in '${mdFile}:$($i + 1)'")
                 }
@@ -114,8 +222,10 @@ try {
     }
 
     # --- G3: PowerShell script syntax ---
+    # Every tracked script, not only tools/*.ps1: a demo or a helper under
+    # exp/ breaks CI just as hard when it does not parse.
     $g3Errors = [System.Collections.Generic.List[string]]::new()
-    $psFiles = @($trackedFiles | Where-Object { $_ -match '^tools/.*\.ps1$' -and (Test-Path -LiteralPath $_ -PathType Leaf) })
+    $psFiles = @($trackedFiles | Where-Object { $_ -match '\.ps1$' -and (Test-Path -LiteralPath $_ -PathType Leaf) })
 
     foreach ($psFile in $psFiles) {
         $tokens = $null

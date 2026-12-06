@@ -8,7 +8,7 @@ issue: 30
 blocked_by: [V1, V2, V3, V4]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/core/N01-core-runner-setup.md]
 profile: [Core, C++]
 adrs: [0001-cplusplus-core-language]
@@ -18,12 +18,12 @@ adrs: [0001-cplusplus-core-language]
 
 ## What to build
 
-Initialize the Blackwall core repository (`Blackwall-6/Blackwall`) as the runner codebase: C++20/CMake build, GPL-3.0-or-later license, project structure, build configuration, CI workflow, and basic scaffolding. The core is adapted from ScarlettX per ADR 0001. This is the foundation for all stage 3 runner work.
+Initialize the Blackwall core repository (`Blackwall-6/blackwall-core`) as the runner codebase: C++20/CMake build, GPL-3.0-or-later license, project structure, build configuration, CI workflow, and basic scaffolding. The core is adapted from ScarlettX per ADR 0001. This is the foundation for all stage 3 runner work.
 
 ## Scope
 
 **In scope:**
-- Blackwall-6/Blackwall repository initialization (C++20/CMake)
+- `Blackwall-6/blackwall-core` repository initialization (C++20/CMake)
 - GPL-3.0-or-later license
 - Project directory structure (src, include, tests, exp, docs, tools)
 - CMake build configuration
@@ -38,11 +38,24 @@ Initialize the Blackwall core repository (`Blackwall-6/Blackwall`) as the runner
 
 ## Acceptance criteria
 
-- [ ] Blackwall-6/Blackwall repository created (C++20/CMake, GPL-3.0-or-later)
+- [ ] `Blackwall-6/blackwall-core` repository created (C++20/CMake, GPL-3.0-or-later)
 - [ ] CMake builds cleanly with no warnings
 - [ ] CI workflow runs gates G1-G3 on push/PR
 - [ ] Basic scaffolding compiles and runs (hello-world level)
 - [ ] ADR 0001 (C++ core language) referenced
+
+## Note (2026-12-05)
+
+Two details of the scope above do not match the repository that now exists, and
+are kept as written rather than rewritten:
+
+- The repository is named `Blackwall-6/blackwall-core` (the short name
+  `Blackwall-6/Blackwall` redirects to it).
+- The core repository has **no** `tools/check-gates.ps1` and no G1-G3 gates.
+  Its CI runs `pr-hygiene` (template sections, `## Task`, no personal absolute
+  paths in added lines) and `build-and-test` (Release configure, build, full
+  `ctest`). Its local gates are the same build and test run plus the
+  `.githooks/pre-push` hook, as its `README.md` and `CONTRIBUTING.md` state.
 
 ## Outcome
 

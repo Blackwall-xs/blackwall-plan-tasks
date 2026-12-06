@@ -17,8 +17,8 @@ fails.
 |---|---|---|
 | [`bench/`](bench/) | bench and measurement | `M` |
 | [`studies/`](studies/) | studies and reverse engineering | `E` |
-| [`poc/`](poc/) | proofs of concept behind a switch | `V` |
-| [`core/`](core/) | core runner work, once the core repo exists | `N` |
+| [`pocs/`](pocs/) | proofs of concept behind a switch | `V` |
+| [`core/`](core/) | core runner work, in `blackwall-core` | `N` |
 
 File names pad the number to two digits so they sort (`E01-...`, `E17-...`);
 everywhere else the ID is written without padding (`E1`). A sub-task adds a
@@ -36,7 +36,7 @@ letter (`V03a-...` for `V3a`).
 | `blocked_by` | task IDs that must be `done` first |
 | `requires_gates` | gates that must be green first (none defined yet) |
 | `feeds_gates` | gates this task produces evidence for |
-| `repo` | where the work happens: `blackwall-private` or the core repo |
+| `repo` | where the work happens: `blackwall-plan-tasks` (this repo), `blackwall-core` or `blackwall-site`. Older task files may say `blackwall-private` or `blackwall`; those are the pre-rename names of the plan repo and the core repo |
 | `files` | the files the task writes |
 | `profile` | who can do it: RE, Rust, GPU, measurement, infra, CI |
 | `adrs` | the ADRs that bind the task |

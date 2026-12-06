@@ -8,7 +8,7 @@ issue: 34
 blocked_by: [N1, N2, N3, N4]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/bench/M01-benchmark-harness.md]
 profile: [Bench, GPU]
 adrs: []
