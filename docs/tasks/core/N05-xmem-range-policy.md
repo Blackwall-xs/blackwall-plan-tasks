@@ -8,7 +8,7 @@ issue: 51
 blocked_by: [V2]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/adr/0003-xmem-range-policy.md, docs/tasks/core/N04-xmem-memory-mapping.md]
 profile: [Core, Memory, GPU, measurement]
 adrs: [0002]

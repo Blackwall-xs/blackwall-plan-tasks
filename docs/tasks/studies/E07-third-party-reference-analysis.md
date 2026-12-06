@@ -8,7 +8,7 @@ issue: 41
 blocked_by: [E2, E3, E4, E5, E6]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/re/reference-build-jaxe-amd.md]
 profile: [RE, GPU, measurement]
 adrs: [0002-third-party-reference-material]

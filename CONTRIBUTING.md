@@ -4,6 +4,20 @@ The rules for the maintainers and any contributor to work on the same plan
 without breaking `main`. The task system details live in
 [`AGENTS.md`](AGENTS.md); the plan itself is [`PLAN.md`](PLAN.md).
 
+## Before step 0: access, and what this project is
+
+- **Access is by invitation.** Both code repositories are private. The way in
+  is the Blackwall Discord (<https://discord.gg/eeuYhcP3av>): join it, say what
+  you want to work on, and a maintainer sends the invitation. There is no
+  anonymous contribution path (ADR 0003).
+- **There is no build to download.** No release, no installer and no
+  download; nothing runs end to end yet. What you run is what you build from
+  your own checkout (ADR 0003).
+- **Blackwall is not an emulator.** It is a native x64 title runner: it maps a
+  title's own x64 code and replaces console libraries, and it emulates no
+  console CPU and no console hardware (ADR 0003). Write about it that way in
+  the PR, in the issue and in the documents.
+
 ## 0. First time here? A step-by-step checklist
 
 1. **Read the rules.** Read [`AGENTS.md`](AGENTS.md) and this file. If you
@@ -48,6 +62,11 @@ without breaking `main`. The task system details live in
 - Put personal paths in a commit, PR or issue.
 - Force-push to `main`, or rewrite its history.
 - Start work on a task before the claim script assigned you.
+- Describe Blackwall as an emulator, or offer, link to or promise a build, in
+  a document, issue, PR or commit message (ADR 0003).
+- Treat a permission held for one third-party project as a permission for
+  another; the ScarlettX base authorisation covers ScarlettX only, not
+  `mandy-main` or anything else (ADR 0001 addendum, ADR 0002).
 
 ## If you're stuck
 

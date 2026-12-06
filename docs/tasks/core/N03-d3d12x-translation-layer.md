@@ -8,7 +8,7 @@ issue: 32
 blocked_by: [E2, E3, E4, V1, V3]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/core/N03-d3d12x-translation-layer.md]
 profile: [Core, GPU]
 adrs: []

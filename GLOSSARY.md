@@ -10,7 +10,10 @@ A new or sharpened term goes here, in the same PR that starts using it.
 | **D3D12.X** | The console's Direct3D 12 variant; its device slots, descriptor heaps, command lists and `PresentX` map onto PC D3D12. |
 | **RDNA2** | The AMD GPU instruction set the console's shaders are compiled to; the runner recompiles it to HLSL and then DXIL. |
 | **DXIL** | DirectX Intermediate Language, what PC D3D12 drivers consume. |
-| **HLE** | High-level emulation: reimplementing a console library's API on top of host services instead of emulating hardware. |
+| **HLE** | High-level emulation: reimplementing a console library's API on top of host services instead of emulating hardware. The name is historical: an HLE shim is a replacement library, not hardware emulation, and using the term does not make Blackwall an emulator (ADR 0003). |
+| **Emulator** | A program that emulates console CPU or console hardware. Blackwall is not one: it is a **title runner** (ADR 0003). |
+| **Published build** | A release, installer or download offered to someone outside the working checkout. There is none today, and publishing one needs a new ADR (ADR 0003). |
+| **Invitation** | The only route into the private repositories: ask on the Blackwall Discord, and a maintainer sends it (ADR 0003). |
 | **PE loader** | The piece that maps a title's EXE and DLLs into the runner's process: relocations, imports, delay-loads, TLS callbacks, exception tables. |
 | **Import routing** | Where each import of a title goes: our replacement, the title's own DLL, the Windows DLL of the same name, or a logged stub. |
 | **Stub** | A not-implemented function that logs the call; `report.json` lists them after a run. |

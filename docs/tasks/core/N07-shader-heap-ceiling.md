@@ -8,7 +8,7 @@ issue: 55
 blocked_by: [N1]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/core/N07-shader-heap-ceiling.md]
 profile: [Core, GPU, measurement]
 adrs: [0002]

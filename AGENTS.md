@@ -19,8 +19,25 @@ The language decision is made and recorded:
 [`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md)
 (superseded by ADR 0001) and
 [`docs/adr/0001-cplusplus-core-language.md`](docs/adr/0001-cplusplus-core-language.md).
-**C++ is the default core language**, adapted from the existing C++ codebase
-ScarlettX. Any per-component language exception requires a measurement.
+**C++ is the default core language**, built on the ScarlettX base imported on
+2026-12-03. Any per-component language exception requires a measurement.
+
+The base is used under an authorisation held by the maintainers. That
+authorisation covers ScarlettX and nothing else: material from any other
+project, including the Rust translator earlier notes call `mandy-main`, may
+only be read under ADR 0002 and never copied. See the ADR 0001 addendum.
+
+Three statements bind every document here, and ADR 0003 records them:
+
+- **Blackwall is not an emulator.** It is a native x64 title runner: it maps a
+  title's own x64 code and replaces console libraries, and it emulates no
+  console CPU and no console hardware.
+- **No build is published.** No release, no installer, no download; nothing
+  runs end to end yet.
+- **Access is by invitation**, arranged through the Blackwall Discord
+  (<https://discord.gg/eeuYhcP3av>). Both code repositories are private, so an
+  agent starts only in a checkout a maintainer has already given it access to.
+
 
 ## 1. The task system
 
@@ -105,7 +122,10 @@ back.
 - Force-push to `main` or rewrite its history.
 - Start work on a task before the claim script assigned you.
 - Commit without the licence question settled for derived code: XSEmu, XCL
-  and the VIctory forks are GPL-3. This org is GPL-3 for that reason.
+  and the VIctory forks are GPL-3. This org is GPL-3 for that reason. A grant
+  for one project is never a grant for another (ADR 0001 addendum, ADR 0002).
+- Describe Blackwall as an emulator, or offer, link to or promise a build, in
+  a document, issue, PR or commit message (ADR 0003).
 
 ## 5. Records
 

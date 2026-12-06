@@ -8,7 +8,7 @@ issue: 31
 blocked_by: [E1, N1]
 requires_gates: []
 feeds_gates: []
-repo: blackwall
+repo: blackwall-core
 files: [docs/tasks/core/N02-pe-loader-import-routing.md]
 profile: [Core, RE]
 adrs: []
