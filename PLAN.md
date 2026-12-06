@@ -96,12 +96,12 @@ scope links only.
 | E4 | Descriptors and resource heaps #13 | study | done | docs/tasks/studies/E04-descriptors-heaps.md |
 | E5 | XMem and console physical memory #14 | study | done | docs/tasks/studies/E05-xmem-memoria-fisica.md |
 | E6 | RDNA2 to DXIL shader translator #15 | study | done | docs/tasks/studies/E06-shaders-rdna2-dxil.md |
-| E7 | Third-party reference analysis of a working compatibility build #41 | study | in progress | docs/tasks/studies/E07-third-party-reference-analysis.md |
+| E7 | Third-party reference analysis of a working compatibility build #41 | study | done | docs/tasks/studies/E07-third-party-reference-analysis.md |
 | V1 | RDNA2 to DXIL shader translator proof of concept #26 | poc | done | docs/tasks/pocs/V01-shader-translator-poc.md |
 | V2 | XMem game-to-host address mapping proof of concept #27 | poc | done | docs/tasks/pocs/V02-xmem-address-mapping-poc.md |
 | V3 | Descriptor translation proof of concept #28 | poc | done | docs/tasks/pocs/V03-descriptor-translation-poc.md |
 | V4 | Command queue and PresentX instrumentation proof of concept #29 | poc | done | docs/tasks/pocs/V04-command-queue-instrumentation-poc.md |
-| N1 | Core runner setup (C++20/CMake, GPL-3.0-or-later) #30 | core | open | docs/tasks/core/N01-core-runner-setup.md |
+| N1 | Core runner setup (C++20/CMake, GPL-3.0-or-later) #30 | core | done | docs/tasks/core/N01-core-runner-setup.md |
 | N2 | PE loader and import routing #31 | core | done | docs/tasks/core/N02-pe-loader-import-routing.md |
 | N3 | D3D12.X to PC D3D12 translation layer #32 | core | done | docs/tasks/core/N03-d3d12x-translation-layer.md |
 | N4 | XMem memory mapping integration #33 | core | done | docs/tasks/core/N04-xmem-memory-mapping.md |
@@ -113,3 +113,59 @@ scope links only.
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
 Numbers pad to two digits in file names (`E01-...`), not in prose (`E1`).
+
+### 8.1 Core phase index (`blackwall-core`)
+
+`Blackwall-6/blackwall-core` owns its Phase B to E task list: the phase
+checklist in its
+[`docs/AAA_READINESS.md`](https://github.com/Blackwall-6/blackwall-core/blob/main/docs/AAA_READINESS.md)
+defines the stages and their completion percentages, and the
+[`#13`](https://github.com/Blackwall-6/blackwall-core/issues/13) to
+[`#26`](https://github.com/Blackwall-6/blackwall-core/issues/26) issues hold
+those tasks. This repo does not own that list and does not restate it. It
+indexes it, so that the plan of record names every active task and a reader
+of this repo can find it.
+
+The cross-repo rule:
+
+- **Scope** of a core phase task is `docs/AAA_READINESS.md` plus its issue in
+  the core repo, and its work lands by PR in the core repo under that repo's
+  own gates. No task file is added under `docs/tasks/` here while the task
+  list stays there.
+- **Live state** (assignee, `ready` and `in-progress` labels, claimed branch,
+  progress notes) stays on the core issue, never in this file. The table
+  below indexes scope only and carries no status for that reason.
+- **A core phase task that reaches a gate is imported the normal way:** a task
+  file under `docs/tasks/<track>/`, a row in section 8 and its own issue in
+  this repo, from which point the prefixes above apply to it and the core
+  issue points at the new one. Until that happens this table is an index, not
+  a scope.
+- **A decision** that binds a core phase task goes into `docs/adr/` here, as
+  any other decision does.
+
+The IDs below are this repo's, and the core stage names are kept where they
+cannot be misread. `B3` to `B6`, `C1` to `C3` and `D1` to `D4` have no
+counterpart in section 8. The three Phase E stages are written `CORE-E1` to
+`CORE-E3`, because the plan's own `E1`, `E2` and `E3` already mean imports,
+the device vtable, and queues and PresentX. The core issue titles carry the
+same three prefixed IDs, so the two vocabularies cannot be confused.
+
+| ID | Task | Phase | Core stage | Core issue |
+|---|---|---|---|---|
+| B3 | Full RDNA2 CFG structuring: nested loops, early breaks and continues, divergent exec-mask branches | B - shader lifter parity | `B3` | [#13](https://github.com/Blackwall-6/blackwall-core/issues/13) |
+| B4 | Wave64-on-Wave32 emulation, `v_permlane16_b32` and `v_permlanex16_b32`, DPP lane modifiers | B - shader lifter parity | `B4` | [#14](https://github.com/Blackwall-6/blackwall-core/issues/14) |
+| B5 | 64-bit integer vector arithmetic and predicates, and the remaining RDNA2 opcode tail | B - shader lifter parity | `B5` | [#15](https://github.com/Blackwall-6/blackwall-core/issues/15) |
+| B6 | Full DXIL optimizer and mesh PSV0 parity | B - shader lifter parity | `B6` | [#16](https://github.com/Blackwall-6/blackwall-core/issues/16) |
+| C1 | Wire the console descriptor and sampler decoders into the D3D12.X shim's descriptor heaps and views | C - descriptor heaps and bindless | `C1` | [#17](https://github.com/Blackwall-6/blackwall-core/issues/17) |
+| C2 | Live bindless descriptor tables and root signature remapping before draws and dispatches | C - descriptor heaps and bindless | `C2` | [#18](https://github.com/Blackwall-6/blackwall-core/issues/18) |
+| C3 | PSO and shader disk cache with warm-up | C - descriptor heaps and bindless | `C3` | [#19](https://github.com/Blackwall-6/blackwall-core/issues/19) |
+| D1 | Per-draw ShadowBuffers and WriteWatch sync, dirty-range upload, post-signal GPU readback | D - coherence and GPU safety | `D1` | [#20](https://github.com/Blackwall-6/blackwall-core/issues/20) |
+| D2 | Placed and tiled texture coherence with console-to-PC detiling and readback | D - coherence and GPU safety | `D2` | [#21](https://github.com/Blackwall-6/blackwall-core/issues/21) |
+| D3 | GPU compute-shader indirect argument clamping | D - coherence and GPU safety | `D3` | [#22](https://github.com/Blackwall-6/blackwall-core/issues/22) |
+| D4 | GPU-side DXR geometry sanitisation with a live BLAS and TLAS test | D - coherence and GPU safety | `D4` | [#23](https://github.com/Blackwall-6/blackwall-core/issues/23) |
+| CORE-E1 | Live Vulkan SPIR-V PSO and Win32 swapchain test | E - Vulkan and title bring-up | `E1` | [#24](https://github.com/Blackwall-6/blackwall-core/issues/24) |
+| CORE-E2 | Bink 2.2 bitstream decoding and XAudio2 effect chains | E - Vulkan and title bring-up | `E2` | [#25](https://github.com/Blackwall-6/blackwall-core/issues/25) |
+| CORE-E3 | Gen9 title bring-up and TDR hardening | E - Vulkan and title bring-up | `E3` | [#26](https://github.com/Blackwall-6/blackwall-core/issues/26) |
+
+The current completion percentage of each phase is a measurement and lives in
+`docs/AAA_READINESS.md` in the core repo, which changes without a PR here.

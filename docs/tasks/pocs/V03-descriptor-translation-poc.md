@@ -1,6 +1,6 @@
 ---
 id: V3
-title: Descriptor translation proof of concept #18
+title: Descriptor translation proof of concept
 track: poc
 stage: 2
 status: done

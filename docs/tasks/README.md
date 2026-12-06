@@ -1,8 +1,10 @@
 # Tasks
 
-Every task of the plan has one file here, with a closed scope: what to
-build, what is out of scope, the acceptance criteria and what happens if it
-fails.
+Every task whose scope this repo owns has one file here, with a closed
+scope: what to build, what is out of scope, the acceptance criteria and what
+happens if it fails. The core repo's own Phase B to E tasks are the exception
+and are only indexed here; see [Tasks owned by the core
+repo](#tasks-owned-by-the-core-repo) below.
 
 ## Two halves
 
@@ -23,6 +25,24 @@ fails.
 File names pad the number to two digits so they sort (`E01-...`, `E17-...`);
 everywhere else the ID is written without padding (`E1`). A sub-task adds a
 letter (`V03a-...` for `V3a`).
+
+## Tasks owned by the core repo
+
+`Blackwall-6/blackwall-core` owns its own Phase B to E task list: the phase
+checklist in its `docs/AAA_READINESS.md` and the issues `#13` to `#26` there.
+Those tasks have no file here, are not claimed through
+[`tools/task.ps1`](../../tools/task.ps1), and take their scope, live state and
+pull requests in the core repo under that repo's gates.
+
+[`PLAN.md`](../../PLAN.md) section 8.1 is the only index of them in this repo.
+Their IDs avoid the prefixes above: `B3` to `B6`, `C1` to `C3` and `D1` to
+`D4` keep their core stage names, and the three Phase E stages are written
+`CORE-E1` to `CORE-E3` so they cannot be read as the plan's own `E1`, `E2`
+and `E3`.
+
+A core phase task that reaches a gate is imported the normal way: a task file
+here, its row in `PLAN.md` section 8 and its own issue in this repo. From then
+on the prefixes above apply to it and the core issue points at the new one.
 
 ## Front matter
 
@@ -72,9 +92,13 @@ mapping; the other docs link here.
 | `Needs maintainer` | a maintainer decision is required first | `needs-maintainer` |
 | `Done` | closed with the merging PR linked | none, the issue is closed |
 
-The issue is the live state, so the board follows the label by hand. Nothing
-syncs the two automatically yet. A closed issue is `Done` whatever its labels
-said, so the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
+The issue is the live state, so the board follows the label. `tools/task.ps1`
+writes both: `claim` and `release` move the item, and `sync-board` reconciles
+the whole project, adding any issue that is off it and setting each item's
+`Status` from the issue state and labels. When an open issue holds more than one
+flow label, the strongest wins in the order `needs-maintainer`, `blocked`,
+`in-progress`, `ready`. A closed issue is `Done` whatever its labels said, so
+the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
 `needs-info`) come off when it closes. The project is org-level and holds items
 from this repo and from `Blackwall-6/blackwall-core`; the Repository column says
 which.

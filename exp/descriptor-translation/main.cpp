@@ -4,6 +4,11 @@
 #include "cbv.h"
 #include "metrics.h"
 
+// The D3D12 device path (host device, per-bind cost, the three CBV probes) is
+// Windows only: it needs the Windows SDK headers and a hardware D3D12 adapter,
+// and there is no WARP fallback by design. Everything else in this demo is
+// device free and builds everywhere, so the Linux CI job still builds and runs
+// this demo; see the verdict it prints there for what that run covers.
 #if defined(_WIN32)
 #include "d3d12_host.h"
 #include "d3d12_bind.h"
@@ -448,6 +453,10 @@ int main(int argc, char** argv) {
               << (model.allThreePaths ? "gain" : "no gain") << "\n";
     std::cout << "  host device: not built on this platform\n";
     std::cout << "  measured_on_host: false\n";
+    std::cout << "  not covered on this platform: the D3D12 device path (host\n"
+                 "  device, per-bind cost, the three CBV probes). It needs\n"
+                 "  Windows and a hardware D3D12 adapter; there is no WARP\n"
+                 "  fallback. Only the device-free model above ran here.\n";
     return 0;
 #endif
 }
