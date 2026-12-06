@@ -9,7 +9,7 @@ blocked_by: [N1]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/tasks/core/N06-pipeline-readiness-gate.md]
+files: [docs/tasks/core/N06-pipeline-readiness-gate.md, include/blackwall/runtime/, src/runtime/, include/blackwall/core/config.h]
 profile: [Core, GPU, measurement]
 adrs: [0002]
 ---

@@ -9,7 +9,7 @@ blocked_by: [N1]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/tasks/core/N07-shader-heap-ceiling.md]
+files: [docs/tasks/core/N07-shader-heap-ceiling.md, include/blackwall/gpu/, src/gpu/, include/blackwall/core/config.h]
 profile: [Core, GPU, measurement]
 adrs: [0002]
 ---
