@@ -5,8 +5,9 @@ Gates:
   G1 (hygiene)        : No personal or external-machine paths, and no
                         binary/game-asset files, in git.
   G2 (docs-and-tasks) : Valid task front matter (keys, values, file name
-                        against the ID, track against the folder) and
-                        resolving relative markdown links.
+                        against the ID, track against the folder, and the
+                        issue number a title carries against the issue
+                        field) and resolving relative markdown links.
   G3 (scripts)        : PowerShell AST syntax check for every tracked *.ps1.
 
 Exit code 0 only when every gate passes. The gate IDs, the PASS/FAIL lines
@@ -160,6 +161,41 @@ try {
                 $g2Errors.Add("G2: front-matter track '$track' in '$taskFile' is not one of $($trackFolders.Keys -join '|')")
             } elseif ($trackFolders[$track] -ne $folder) {
                 $g2Errors.Add("G2: front-matter track '$track' belongs in 'docs/tasks/$($trackFolders[$track])/', but the file is in 'docs/tasks/$folder/'")
+            }
+        }
+
+        # A title may carry its issue number as a trailing '#<number>'
+        # ("... console vtable #11"), and it may carry none at all: when six
+        # titles held stale numbers they were removed rather than rewritten,
+        # so both shapes are in use and a title with no number passes. When a
+        # number is there it must equal the issue: field, because that number
+        # is what a reader follows. A stale one pointed at issues that did not
+        # exist, and E01's '#1' pointed at a real but unrelated issue, which is
+        # worse; nothing caught it.
+        #
+        # Only the trailing number counts. That is the convention the task
+        # files actually use, and a '#' anywhere else in a title is prose
+        # ("C#", "D3D12 #1 heap"), not a claim about which issue this is.
+        #
+        # The title is read raw instead of through Get-FrontMatterValue on
+        # purpose: that helper strips a trailing ' #<number>' as if it were a
+        # YAML comment, which is exactly the text this check has to see.
+        $titleLine = [regex]::Match($fm, '(?m)^title\s*:\s*(.*)$')
+        # '(?<![\w#])' keeps a '#' glued to a word ("C#12") from reading as a
+        # number, and requiring a trailing position keeps a bare number
+        # ("XMem memory mapping integration") from doing so.
+        $titleIssue = if ($titleLine.Success) {
+            [regex]::Match($titleLine.Groups[1].Value.Trim(), '(?<![\w#])#(\d+)\s*$')
+        }
+        # issue: 0 is the template's placeholder and means "no issue declared
+        # yet", so it skips the comparison instead of failing on it. A value
+        # that is not a bare integer cannot be compared either.
+        $issueValue = Get-FrontMatterValue $fm 'issue'
+        $issueNumber = 0
+        if ($titleIssue.Success -and $issueValue -and [int]::TryParse($issueValue, [ref]$issueNumber) -and $issueNumber -gt 0) {
+            $titleNumber = [int]$titleIssue.Groups[1].Value
+            if ($titleNumber -ne $issueNumber) {
+                $g2Errors.Add("G2: title issue number '#$titleNumber' in '$taskFile' does not match the front-matter issue '$issueNumber'")
             }
         }
     }

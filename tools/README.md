@@ -38,7 +38,15 @@ of the match. `AGENTS.md` and the gate script itself are exempt, because they
 contain such paths on purpose.
 - G2 fails on a task file with a missing front-matter key, a `status` outside
   `open|done|dropped`, an `id` that does not match its file name, a `track` that
-  does not match its folder (`study` lives in `studies/`, `poc` in `pocs/`), and
-  on a markdown link that does not resolve. Links inside inline code and inside
+  does not match its folder (`study` lives in `studies/`, `poc` in `pocs/`), an
+  issue number in the title that does not match the `issue:` field, and on a
+  markdown link that does not resolve. Links inside inline code and inside
   fenced code blocks are not checked.
+- A task title may carry its issue number as a trailing `#<number>`
+  (`title: Device D3D12.X console vtable #11`), and it may carry none at all
+  (`title: PE loader and import routing`); both shapes pass. When a number is
+  there, G2 requires it to equal `issue:`, because a stale number points a
+  reader at an issue that does not exist or, worse, at an unrelated one. Only
+  the trailing number counts: a `#` anywhere else in a title is prose (`C#`).
+  `issue: 0` is the template's placeholder and skips the comparison.
 - G3 parses every tracked `*.ps1`, not only those in `tools/`.
