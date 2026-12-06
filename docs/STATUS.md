@@ -3,6 +3,77 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-06 - M1 baseline re-measured, C1/B3 landed, plan and board synced
+
+- **Core baseline.** `blackwall-core` `origin/main` at `35eaaf5` (the merge of
+  PR #59, `[B3]` `#13`), built from a detached worktree of that commit: Release
+  MSVC 19.44 x64 with Ninja and `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`,
+  188/188 targets built, 0 warnings, CTest 42/42 in 10.79 s.
+- **Benchmark, re-measured clean on `35eaaf5`.** `blackwall_bench --frames 600`
+  (`warmup=4`, `pages=32`, Release MSVC x64) run three times back to back on an
+  idle Windows 11 host: 16 logical CPUs, 32 GiB RAM, no concurrent builds and
+  no compiler or test process running, with the AMD Radeon RX 6750 XT as the
+  discrete adapter and the Microsoft Basic Render Driver (WARP) as the software
+  one. This is the synthetic allocator/page-store workload only: no title ran
+  and no GPU frame was submitted, so nothing below is a frame time of a game.
+  RX 6750 XT, runs 1 to 3: mean 1.289 / 1.097 / 1.616 ms, p95 1.687 / 1.452 /
+  2.130 ms, p99 1.950 / 1.655 / 2.380 ms, 775.7 / 911.2 / 619.0 fps. WARP, runs
+  1 to 3: mean 1.263 / 1.113 / 1.342 ms, p95 1.653 / 1.473 / 1.796 ms, p99
+  1.811 / 1.656 / 2.140 ms, 791.9 / 898.6 / 745.0 fps. The clean range on this
+  host is therefore 1.10-1.62 ms mean and 1.66-2.38 ms p99 on the discrete
+  adapter, and 1.11-1.34 ms mean and 1.66-2.14 ms p99 on WARP. Each run
+  recorded 2400 page_ops per adapter (600 frames x 4 ops: 219.6-423.4 ms total
+  on the discrete adapter, 224.9-337.0 ms on WARP) and 0 bytes copied, because
+  R2 resolves to `rung3-opened-heap`. The numbers this entry carried before
+  (mean 4.131 ms, p95 4.586 ms, p99 16.655 ms and 242.1 fps on the discrete
+  adapter, mean 5.660 ms, p99 58.537 ms and 176.7 fps on WARP, plus a second
+  discrete run at mean 2.615 ms and p99 6.695 ms) were sampled on a loaded host
+  while other builds ran alongside the bench, and they do not reproduce: three
+  runs of the same binary at `35eaaf5` on an idle host stayed far below them.
+  The three ADR 0004 arms `r1-rung2-vs-rung3`, `r2-rung3-faults` and
+  `r3-rowmajor-sample` are still unimplemented placeholders in
+  `src/bench/main.cpp`: the harness runs `Arm::FrameLoop` and nothing else, and
+  the core's benchmark table records all three as not run.
+- **Core work merged.** `blackwall-core#57` (`5011b06`) aligned the core's
+  readiness, roadmap, tier 3 and handoff documents with ADR 0003.
+  `blackwall-core#58` (`[C1]` `#17`, merged `e6f7c47`) wired the console
+  descriptor and sampler decoders into the live heaps: 41/41 CTest, including
+  `test_d3d12_console_descriptor` on WARP. `blackwall-core#59` (`[B3]` `#13`,
+  merged `35eaaf5`) structures the RDNA2 control flow before lowering and fixes
+  the `saveexec` pre-instruction `EXEC` mask: 42/42 CTest, with 7 modules in
+  `test_rdna2_cfg` validated by `dxil.dll`.
+- **Plan.** PR #77 guards the `exp/` D3D12 host sources with `_WIN32` and put
+  the Linux CI job back to green. PR #78 (`#48`) added
+  `tools/task.ps1 sync-board` and the board writes in `claim` and `release`.
+  PR #76 (`#47`) indexed the 14 `blackwall-core` phase tasks in `PLAN.md`
+  section 8.1, renamed the three Phase E stages to `CORE-E1` to `CORE-E3` so
+  they cannot be read as this repo's `E1` to `E3`, and removed the internal
+  `mandy-main` file names from the core issue titles `#13` to `#26`. PR #75
+  unblocked `M2` (`#42`) as a standalone bench task. PRs #79, #80 and #81
+  closed the four gaps ADR 0004's review found, reconciled six task files with
+  the issues they track, and added the G2 check that fails when a task title's
+  issue number disagrees with its `issue:` field.
+- **The 2026-12-05 title drift is resolved.** That entry left open the claim
+  that core issue titles `#13`, `#14` and `#16` still carried internal
+  `mandy-main` file names. They do not: `#13` is `[B3] Full RDNA2 CFG
+  Structuring`, `#14` is `[B4] Wave64 Emulation & v_permlane / DPP` and `#16`
+  is `[B6] Full DXIL Optimizer & Mesh PSV0 Parity`. The 2026-12-05 entry stays
+  as written; this line is the resolution.
+- **Board synced.** `tools/task.ps1 sync-board` reads 44 issues from the two
+  repositories and found 44 items whose `Status` already matched the labels:
+  0 added, 0 moved, 0 disagreements, and a second `-WhatIf` run reported the
+  same. `blackwall-core` `#13` (B3) and `#17` (C1) sit in `Done`, `#47` and
+  `#48` sit in `Done` after their stale `needs-maintainer` labels came off,
+  and `#42` (M2) sits in `Ready`. The board still follows the label by hand
+  with `sync-board` rather than by itself; section 7 of `AGENTS.md` says what
+  each command writes.
+- **`#38` stays open, and stays unverified.** 20/20 `test_inproc_loader` runs
+  passed at `c69bbf6` and the `0xC0000409` fast fail inside `ucrtbase` that
+  `#38` reports did not reproduce. The host has neither `gflags` nor a debugger
+  installed, so the failure could not be caught where it fires and the heap
+  problem it points at is not ruled out; the issue stays open as an unverified
+  warning rather than being closed as fixed.
+
 ## 2026-12-06 - task files reconciled with the issues they track
 
 - N1 (`#30`) and E2 (`#11`) were closed on 2026-12-06 but their task files still
