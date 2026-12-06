@@ -9,11 +9,17 @@
 
 namespace descriptor_poc {
 
-// Host GPU class the symptom is recorded against. The actual per-driver
-// symptom depends on the host and must be measured on a real device (E4
-// section 6.3, evidence C); the PoC records the expected symptom matrix and
-// the measurement harness.
-enum class GpuClass { Unknown, Integrated, DiscreteAmd, DiscreteNvidia };
+// Host GPU class the symptom is recorded against. The classification is a
+// capability query (UMA / cache-coherent UMA), never a vendor check; the
+// vendor-named members exist only so the device-free expected-symptom matrix
+// can still be labelled the way E4 section 6.3 wrote it.
+enum class GpuClass {
+    Unknown,
+    Integrated,
+    Discrete,
+    DiscreteAmd,
+    DiscreteNvidia
+};
 
 struct CbvSymptomRecord {
     GpuClass gpuClass;
