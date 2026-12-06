@@ -3,9 +3,9 @@ id: N4
 title: XMem memory mapping integration
 track: core
 stage: 3
-status: open
+status: done
 issue: 33
-blocked_by: [E5, V2]
+blocked_by: []
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
@@ -47,4 +47,11 @@ Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators
 
 ## Outcome
 
-(filled by the PR that closes the task)
+Closed by Blackwall-6/blackwall-core#29 ("feat(xmem): add the identity mapping engine for XMem"), merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06.
+
+- CI green on the head: 4 jobs pass (Gates G1-G3, build-and-test, pr-hygiene, xmem-mapping-linux).
+- ctest 33/33 on `6f543f5`; 30 consecutive `test_xmem_mapping` runs with 0 failures.
+- Gates G1-G3 PASS. Full ancestry chain verified (`merge-base --is-ancestor` exit 0 on every link of the N4 stack).
+- Frame-ownership rollback fixed via `FramesToFree` (`src/kernel/xmem_mapping.cpp:502-523`); flaky `TestConcurrentCopyAndClusterRelease` made deterministic with a `reader_ready`/`consumed` handshake; new `TestFramesToFree` covers all 64 combinations.
+
+#29 is the base of the N4 stack; `#40` (n/xmem-d3d12-heap-plan), `#48` (n/xmem-selftest) and `#42` (n/xmem-existing-heaps-probe) remain open and must be retargeted to `main` in that order after `#29`'s merge.
