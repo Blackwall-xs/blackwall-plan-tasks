@@ -3,6 +3,10 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-06 - N4 merged
+
+- N4 - XMem memory mapping integration (#33) is done: Blackwall-6/blackwall-core#29 merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06. CI green (4 jobs), ctest 33/33 on `6f543f5`, 30 consecutive `test_xmem_mapping` runs with 0 failures, gates G1-G3 PASS. Task file `docs/tasks/core/N04-xmem-memory-mapping.md` status open -> done; PLAN.md row N4 open -> done. Next in the N4 stack: #40 -> #48 -> #42, each retargeted to `main` after the previous merge.
+
 ## 2026-12-05 - board states and task index
 
 - Board: the project field has five states (Ready, In Progress, Blocked,

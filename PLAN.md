@@ -85,7 +85,7 @@ scope links only.
 | N1 | Core runner setup (C++20/CMake, GPL-3.0-or-later) #30 | core | open | docs/tasks/core/N01-core-runner-setup.md |
 | N2 | PE loader and import routing #31 | core | done | docs/tasks/core/N02-pe-loader-import-routing.md |
 | N3 | D3D12.X to PC D3D12 translation layer #32 | core | done | docs/tasks/core/N03-d3d12x-translation-layer.md |
-| N4 | XMem memory mapping integration #33 | core | open | docs/tasks/core/N04-xmem-memory-mapping.md |
+| N4 | XMem memory mapping integration #33 | core | done | docs/tasks/core/N04-xmem-memory-mapping.md |
 | N5 | XMem per-range memory policy #51 | core | open | docs/tasks/core/N05-xmem-range-policy.md |
 | N6 | Pipeline readiness gate before input #54 | core | open | docs/tasks/core/N06-pipeline-readiness-gate.md |
 | N7 | Shader-heap ceiling as a named failure #55 | core | open | docs/tasks/core/N07-shader-heap-ceiling.md |
