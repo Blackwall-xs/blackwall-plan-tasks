@@ -84,7 +84,7 @@ range carries an RTV, a DSV or a UAV, so it fails P7, and an R5 range that
 changes protection per frame fails P4. Both are claimed before R6 is tried, so
 both take rung 2, and neither is refused at rung 4 for failing a clause of a
 rung its own row never asked it to reach. That is why the R6 row reads "not R1
-to R5" and never "fails the predicate": read the other way, three rows would
+to R5" and never "fails the predicate": read the other way, two rows would
 describe the same render target and disagree about its rung.
 
 Two consequences an implementer needs:
@@ -95,7 +95,8 @@ Two consequences an implementer needs:
   above is a defect in this text and not in the shipped code, and the code is
   safe only because a classifier that decides the class from the predicates
   does not exist yet; one written from the R6 row as it read before this
-  correction would send every R4 range to rung 4 and lose its rung 2 copy.
+  correction would send every R4 range to rung 4 instead of to its rung 2
+  copy.
 - **A refused range is not a misclassified one.** A range takes rung 4 either
   because no class claims it, in which case no clause failed and `out_reason`
   says so, or because its own class could not reach rung 3, in which case the
