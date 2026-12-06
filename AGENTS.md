@@ -71,7 +71,12 @@ maintainer may release it. If you stop, release it:
 The board has five states and one of them is the queue. The table is in
 [`docs/tasks/README.md`](docs/tasks/README.md#board-states), which holds the
 only copy; do not repeat it here. The issue label is the source of truth and
-the board state follows it by hand.
+`tools/task.ps1` keeps the board on it: `claim` and `release` set the item's
+`Status` as they move the label, and `sync-board` reconciles Project #1 against
+the labels of both `blackwall-plan-tasks` and `blackwall-core`, adding every
+issue that is off the board. Neither command is run for you: run
+`pwsh tools/task.ps1 sync-board` after a batch of label changes and expect it to
+report `0` disagreements.
 
 ## 2. Branches and pull requests
 
@@ -147,7 +152,14 @@ Run `tools/check-gates.ps1` (`G1`–`G3`, defined in [`PLAN.md`](PLAN.md) sectio
   the org's free plan, and GitHub requires GitHub Pro for branch rules on
   private repositories. The `main is sacred` rule is enforced by review only
   until the org upgrades or the repo goes public.
-- The board is not auto-synced by `tools/task.ps1`; issue labels are the
-  source of truth and the board state follows by hand. Nothing adds a new
-  issue to the project automatically either, so a task can sit off the board
-  until someone adds it.
+- **The board is synced on demand, not continuously.** `tools/task.ps1 claim`
+  and `release` set the item's `Status` directly as they move the label, and
+  `tools/task.ps1 sync-board` reconciles both repositories against issue labels
+  and adds any issue that is off Project #1. Nothing runs either one on a
+  schedule or from CI, so a label changed by hand with `gh` leaves the board
+  stale until someone runs `sync-board`. The two writers also differ in what
+  they can decide: `claim` and `release` know one issue, while `sync-board`
+  resolves the precedence between several labels on one issue
+  (`needs-maintainer`, then `blocked`, `in-progress`, `ready`, and `Done`
+  whatever the labels say once the issue is closed). A new issue is still off
+  the board until `sync-board` runs.

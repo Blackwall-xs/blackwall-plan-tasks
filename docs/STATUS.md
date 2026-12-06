@@ -3,6 +3,64 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-06 - M1 baseline, C1/B3 landed, plan and board synced
+
+- **Core baseline.** `blackwall-core` `main` at `c69bbf6` (the merge of PR #56,
+  the M1 benchmark harness), Release MSVC 19.44 x64 with Ninja and
+  `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`: 183/183 targets built, 0 warnings, CTest
+  40/40 in 8.76 s.
+- **Benchmark, the first numbers from M1.** `blackwall_bench --frames 600` on
+  the desktop host, RX 6750 XT and WARP. This is a synthetic
+  allocator/page-store workload and no title ran, so nothing below is a frame
+  time of a game. Run 1, RX 6750 XT: mean 4.131 ms, p95 4.586 ms, p99
+  16.655 ms, 242.1 fps. Run 1, WARP: mean 5.660 ms, p95 8.440 ms, p99
+  58.537 ms, 176.7 fps. Both adapters recorded 2400 page_ops and 0 bytes
+  copied, because R2 resolves to `rung3-opened-heap`. Run 2 on the discrete
+  RX 6750 XT: mean 2.615 ms, p99 6.695 ms. The three ADR 0004 arms
+  `r1-rung2-vs-rung3`, `r2-rung3-faults` and `r3-rowmajor-sample` are still
+  unimplemented placeholders in `src/bench/main.cpp`: the harness runs
+  `Arm::FrameLoop` and nothing else, and the core's benchmark table records
+  all three as not run.
+- **Core work merged.** `blackwall-core#57` (`5011b06`) aligned the core's
+  readiness, roadmap, tier 3 and handoff documents with ADR 0003.
+  `blackwall-core#58` (`[C1]` `#17`, merged `e6f7c47`) wired the console
+  descriptor and sampler decoders into the live heaps: 41/41 CTest, including
+  `test_d3d12_console_descriptor` on WARP. `blackwall-core#59` (`[B3]` `#13`,
+  merged `35eaaf5`) structures the RDNA2 control flow before lowering and fixes
+  the `saveexec` pre-instruction `EXEC` mask: 42/42 CTest, with 7 modules in
+  `test_rdna2_cfg` validated by `dxil.dll`.
+- **Plan.** PR #77 guards the `exp/` D3D12 host sources with `_WIN32` and put
+  the Linux CI job back to green. PR #78 (`#48`) added
+  `tools/task.ps1 sync-board` and the board writes in `claim` and `release`.
+  PR #76 (`#47`) indexed the 14 `blackwall-core` phase tasks in `PLAN.md`
+  section 8.1, renamed the three Phase E stages to `CORE-E1` to `CORE-E3` so
+  they cannot be read as this repo's `E1` to `E3`, and removed the internal
+  `mandy-main` file names from the core issue titles `#13` to `#26`. PR #75
+  unblocked `M2` (`#42`) as a standalone bench task. PRs #79, #80 and #81
+  closed the four gaps ADR 0004's review found, reconciled six task files with
+  the issues they track, and added the G2 check that fails when a task title's
+  issue number disagrees with its `issue:` field.
+- **The 2026-12-05 title drift is resolved.** That entry left open the claim
+  that core issue titles `#13`, `#14` and `#16` still carried internal
+  `mandy-main` file names. They do not: `#13` is `[B3] Full RDNA2 CFG
+  Structuring`, `#14` is `[B4] Wave64 Emulation & v_permlane / DPP` and `#16`
+  is `[B6] Full DXIL Optimizer & Mesh PSV0 Parity`. The 2026-12-05 entry stays
+  as written; this line is the resolution.
+- **Board synced.** `tools/task.ps1 sync-board` reads 44 issues from the two
+  repositories and found 44 items whose `Status` already matched the labels:
+  0 added, 0 moved, 0 disagreements, and a second `-WhatIf` run reported the
+  same. `blackwall-core` `#13` (B3) and `#17` (C1) sit in `Done`, `#47` and
+  `#48` sit in `Done` after their stale `needs-maintainer` labels came off,
+  and `#42` (M2) sits in `Ready`. The board still follows the label by hand
+  with `sync-board` rather than by itself; section 7 of `AGENTS.md` says what
+  each command writes.
+- **`#38` stays open, and stays unverified.** 20/20 `test_inproc_loader` runs
+  passed at `c69bbf6` and the `0xC0000409` fast fail inside `ucrtbase` that
+  `#38` reports did not reproduce. The host has neither `gflags` nor a debugger
+  installed, so the failure could not be caught where it fires and the heap
+  problem it points at is not ruled out; the issue stays open as an unverified
+  warning rather than being closed as fixed.
+
 ## 2026-12-06 - task files reconciled with the issues they track
 
 - N1 (`#30`) and E2 (`#11`) were closed on 2026-12-06 but their task files still
