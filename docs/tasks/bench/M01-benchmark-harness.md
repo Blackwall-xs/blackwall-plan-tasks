@@ -1,6 +1,6 @@
 ---
 id: M1
-title: Benchmark harness (frame time, page-op cost, bytes copied per frame) #24
+title: Benchmark harness (frame time, page-op cost, bytes copied per frame)
 track: bench
 stage: 4
 status: done

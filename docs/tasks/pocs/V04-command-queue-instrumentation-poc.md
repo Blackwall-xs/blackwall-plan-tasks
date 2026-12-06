@@ -1,6 +1,6 @@
 ---
 id: V4
-title: Command queue and PresentX instrumentation proof of concept #19
+title: Command queue and PresentX instrumentation proof of concept
 track: poc
 stage: 2
 status: done

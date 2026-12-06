@@ -1,6 +1,6 @@
 ---
 id: V2
-title: XMem game-to-host address mapping proof of concept #17
+title: XMem game-to-host address mapping proof of concept
 track: poc
 stage: 2
 status: done

@@ -1,6 +1,6 @@
 ---
 id: V1
-title: RDNA2 to DXIL shader translator proof of concept #16
+title: RDNA2 to DXIL shader translator proof of concept
 track: poc
 stage: 2
 status: done
