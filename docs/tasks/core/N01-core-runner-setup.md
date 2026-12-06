@@ -1,6 +1,6 @@
 ---
 id: N1
-title: Core runner setup (C++20/CMake, GPL-3.0-or-later) #20
+title: Core runner setup (C++20/CMake, GPL-3.0-or-later)
 track: core
 stage: 3
 status: open
@@ -9,7 +9,7 @@ blocked_by: [V1, V2, V3, V4]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/tasks/core/N01-core-runner-setup.md]
+files: [docs/tasks/core/N01-core-runner-setup.md, CMakeLists.txt, LICENSE, .github/workflows/ci.yml, tools/check_gates.py, include/blackwall/version.hpp, src/main.cpp, tests/test_version.cpp]
 profile: [Core, C++]
 adrs: [0001-cplusplus-core-language]
 ---

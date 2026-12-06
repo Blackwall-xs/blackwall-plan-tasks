@@ -1,6 +1,6 @@
 ---
 id: N3
-title: D3D12.X to PC D3D12 translation layer #22
+title: D3D12.X to PC D3D12 translation layer
 track: core
 stage: 3
 status: done
@@ -9,7 +9,7 @@ blocked_by: [E2, E3, E4, V1, V3]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/tasks/core/N03-d3d12x-translation-layer.md]
+files: [docs/tasks/core/N03-d3d12x-translation-layer.md, include/blackwall/gpu/d3d12x_translate.h, src/gpu/d3d12x_translate.cpp, src/shims/d3d12_xs_shim.cpp, tests/test_d3d12x_translate.cpp, docs/D3D12X_TRANSLATION.md]
 profile: [Core, GPU]
 adrs: []
 ---
@@ -36,7 +36,7 @@ Implement the D3D12.X to PC D3D12 translation layer for the runner. Based on E2 
 
 ## Acceptance criteria
 
-- [ ] Device creation translated from console D3D12.X to PC D3D12
+- [x] Device creation translated from console D3D12.X to PC D3D12
 - [x] Command queue calls translated (ExecuteCommandListsX, Signal/Wait)
 - [x] PresentX translated (plane 0 into flip-model DXGI swap chain)
 - [x] Descriptor heap translation uses V3 strategies

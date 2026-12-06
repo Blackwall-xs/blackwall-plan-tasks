@@ -9,7 +9,7 @@ blocked_by: [V2]
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/adr/0003-xmem-range-policy.md, docs/tasks/core/N04-xmem-memory-mapping.md]
+files: [docs/adr/0004-xmem-range-policy.md, docs/tasks/core/N04-xmem-memory-mapping.md]
 profile: [Core, Memory, GPU, measurement]
 adrs: [0002]
 ---
@@ -18,7 +18,7 @@ adrs: [0002]
 
 ## What to build
 
-A recorded decision, ADR 0003, that assigns every class of title memory range to
+A recorded decision, ADR 0004, that assigns every class of title memory range to
 exactly one rung of the memory ladder, with the evidence level behind the choice
 and the measurement that would change it. N4 ships the mechanics of three rungs
 and a copy path; without this decision the runner has one heap plan per adapter
@@ -39,7 +39,7 @@ The four rungs the decision chooses between:
    as an offset into a buffer, so the runner refuses it visibly instead of
    silently copying or silently zeroing.
 
-Done means ADR 0003 is merged, not written. The owner of this task writes the
+Done means ADR 0004 is merged, not written. The owner of this task writes the
 ADR; another maintainer accepts it, because nobody merges their own pull
 request. A written ADR that no one else has accepted is not a decision the
 runner can be built on.
@@ -103,7 +103,7 @@ host, and the per-frame cost of a protection change that N4 must forward.
 
 ## Acceptance criteria
 
-- [ ] ADR 0003 accepted, with a table that maps each range class to one rung,
+- [ ] ADR 0004 accepted, with a table that maps each range class to one rung,
       the evidence level (A/B/C, per `docs/re/README.md`) and the measurement
       that would change the mapping.
 - [ ] The predicate for rung 3 is written in terms the code checks, not in
