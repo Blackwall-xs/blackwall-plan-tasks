@@ -125,11 +125,17 @@ limit 32 MiB, six programs of 2/3/5/8/6/9 MiB, then one of 1 MiB):
 ```
 
 The limit is 32 MiB + 1.125 MiB, the headroom over the 9 MiB program that was
-the largest built; **built = 34,603,008 bytes**, **free = 131,072 bytes**,
-**peak = 34,603,008 bytes**, and **headroom left at the refusal = 131,072 bytes
-(128 KiB)**. `driver calls = 7` is the assertion that nothing started after the
-refusal: the same seven calls that built the seven admitted programs, and no
-eighth. No title data, asset, offset or capture was read or included.
+the largest built. At the refusal itself: **built = 34,603,008 bytes**,
+**free = 131,072 bytes**, **peak before it = 34,603,008 bytes**, and
+**headroom left = 131,072 bytes (128 KiB)**. `driver calls = 7` at that moment is
+the assertion that the refused compile started nothing: the same seven calls that
+built the seven admitted programs, and no eighth. The run then admits one more
+program of 128 KiB to show the refusal is not sticky, which the counters line
+above records - `shaders=7`, `refusals=2`, and after that last compile
+`built = peak = 34,734,080 bytes` - and the next 1 MiB request is refused again
+with the driver still not reached.
+
+No title data, asset, offset or capture was read or included.
 
 Local gates: `ctest --test-dir build --output-on-failure` -> 36/36 passed at the
 merged head `c53eff1`, built with `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`, and the
