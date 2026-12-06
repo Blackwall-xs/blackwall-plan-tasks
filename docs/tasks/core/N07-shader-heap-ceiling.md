@@ -3,7 +3,7 @@ id: N7
 title: Shader-heap ceiling as a named failure
 track: core
 stage: 3
-status: open
+status: done
 issue: 55
 blocked_by: [N1]
 requires_gates: []
@@ -56,19 +56,106 @@ and the refusal name are our own design.
 
 ## Acceptance criteria
 
-- [ ] One place defines the ceiling, with a default and a headroom fraction,
+- [x] One place defines the ceiling, with a default and a headroom fraction,
       and a test asserts the default.
-- [ ] The check runs before the driver call and refuses with
+- [x] The check runs before the driver call and refuses with
       `shader-heap-exhausted` and the four numbers.
-- [ ] A refused compile starts nothing: the test asserts that the driver entry
+- [x] A refused compile starts nothing: the test asserts that the driver entry
       point was not reached.
-- [ ] Counters for built, freed and peak bytes are reported, and a log line
+- [x] Counters for built, freed and peak bytes are reported, and a log line
       records each refusal.
-- [ ] A run on the synthetic allocator is recorded in the Outcome, with the
+- [x] A run on the synthetic allocator is recorded in the Outcome, with the
       sampled numbers and the headroom it leaves.
-- [ ] No title data, asset, offset or capture is read or included.
+- [x] No title data, asset, offset or capture is read or included.
 
 ## Outcome
 
-(filled by the PR that closes the task: the ceiling as built, the sampled
-numbers, and the next step)
+Implemented and merged in `blackwall-core` (`n/n7-shader-heap-ceiling` -> `main`,
+PR #53, merge commit `be2e887`; class B: code behind a switch that is off),
+tracked by plan issue #55.
+
+The ceiling: `include/blackwall/gpu/shader_heap.h` defines the numbers once -
+`kDefaultShaderHeapLimitBytes` (64 MiB), `kDefaultShaderHeapFloorBytes`
+(8 MiB) and `kDefaultShaderHeapHeadroomFraction` (0.125 over the largest shader
+built so far) - and `ShaderHeapCeiling::EffectiveLimit` is the only place they
+turn into a number. `EmulatorConfig::shader_heap` carries that struct, so a
+caller changes the setting instead of writing a second copy of it. The ceiling
+is ours, not the driver's: nothing in this stage measures the driver's real
+shader heap and the two are not conflated.
+
+The check and the refusal: `ShaderHeap::Admit` runs before the driver is asked
+for anything. On a refusal it reserves nothing and moves only the refusal
+counter; the refusal line starts with `shader-heap-exhausted` and carries
+`limit_bytes`, `built_bytes`, `free_bytes`, `peak_bytes` and `requested_bytes`.
+`CompileShader` does not call the driver at all for a refused compile, and a
+driver call that fails hands its reservation back, so the budget counts shaders
+that exist rather than compiles that were attempted. Counters are all-time and
+per frame, and `ShaderHeap::EndFrame` rolls the window.
+
+Wiring: both graphics pipeline paths in `src/shims/d3d12_xs_shim.cpp` go through
+`CompileShader`. `CreateGraphicsPipelineState` on the device proxy admits the
+stage bytes (`VS/PS/DS/HS/GS`, summed of the stages the description names),
+reports a refusal to the title as `E_OUTOFMEMORY` with the ceiling's line, and
+gives the bytes back when the pipeline's last reference does.
+`D3D12XboxCreateGraphicsPipelineState` admits the translated VS+PS bytes on a
+PSO-cache miss, and the pipeline it builds lives in the device's cache, so those
+bytes are held for the device's life rather than handed back.
+
+Switch: `EmulatorConfig::enable_shader_heap_ceiling`, whose default is
+`kShaderHeapCeilingEnabledByDefault` (`false`), and `--shader-heap-ceiling`
+turns it on. The shim is a DLL with its own copy of the core library, so the
+switch and the configured limit cross the module boundary in the process
+environment - `BLACKWALL_SHADER_HEAP_CEILING` (`"1"`) and
+`BLACKWALL_SHADER_HEAP_LIMIT_BYTES` - published by the runner before the package
+is opened. The floor and the headroom fraction do not cross; the shim applies
+the header's values for both. A value that is absent, empty, zero or not plain
+digits leaves the default in place. `tests/test_shader_heap.cpp` asserts the
+default in the header and in the configuration, and checks the published pair
+against the read pair at a limit that is not the default (48 MiB), so an ignored
+limit fails instead of passing by coincidence.
+
+Sampled on the synthetic allocator (`tests/test_shader_heap.cpp`, configured
+limit 32 MiB, six programs of 2/3/5/8/6/9 MiB, then one of 1 MiB):
+
+```
+[test_shader_heap] refused: shader-heap-exhausted limit_bytes=34734080 built_bytes=34603008 free_bytes=131072 peak_bytes=34603008 requested_bytes=1048576
+[test_shader_heap] counters: shaders=7 built=34734080 freed=0 peak=34734080 refusals=2
+[test_shader_heap] driver: calls=7 used=34734080 peak=34734080
+[test_shader_heap] headroom left at refusal=131072 bytes
+```
+
+The limit is 32 MiB + 1.125 MiB, the headroom over the 9 MiB program that was
+the largest built; **built = 34,603,008 bytes**, **free = 131,072 bytes**,
+**peak = 34,603,008 bytes**, and **headroom left at the refusal = 131,072 bytes
+(128 KiB)**. `driver calls = 7` is the assertion that nothing started after the
+refusal: the same seven calls that built the seven admitted programs, and no
+eighth. No title data, asset, offset or capture was read or included.
+
+Local gates: `ctest --test-dir build --output-on-failure` -> 36/36 passed at the
+merged head `c53eff1`, built with `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`, and the
+four CI checks (`build-and-test`, `Gates G1-G3`, `pr-hygiene`,
+`xmem-mapping-linux`) were green on that exact head before the squash merge.
+`python tools/check_gates.py` passed G1, G2 and G3.
+
+Review: three clean-context review rounds. Round 1 blocked on three false claims
+rather than on behaviour - the header said every shader compile went through
+`CompileShader` while the exported `D3D12XboxCreateGraphicsPipelineState`
+bypassed it, and the configuration said its ceiling values were the ones the run
+applied and that the runner read the floor and the headroom, while only the
+switch crossed to the shim. All three were closed by wiring that path and
+publishing the configured limit, not by softening the wording. CI also failed
+once, on the `getenv` deprecation under `/WX` in the new test, fixed by reading
+the variable with `_dupenv_s` on Windows. The `main` merge (`c1211e7`, the N6
+readiness gate) conflicted in the boot option parsing and was resolved by
+keeping both switches. The final round found no blocking issue and merged.
+
+Known gaps, stated rather than implied: compute pipeline creation is not armed;
+the XSFunctions graphics path holds its bytes for the device's life; a
+configured limit of zero is mapped to the default by the published-value parser
+while the shim's floor would have applied 8 MiB; and no title was run, so the
+shim path is compiled and its arithmetic tested but not driven by a live device.
+
+Next step: arm `ProxyCreateComputePipelineState` and
+`D3D12XboxCreateComputePipelineState` through the same `CompileShader`, then let
+V1's translation cache report the bytes of a translated pipeline so the limit can
+be sized from a real pipeline set instead of from a default.
