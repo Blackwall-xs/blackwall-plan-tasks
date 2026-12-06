@@ -9,9 +9,9 @@ blocked_by: []
 requires_gates: []
 feeds_gates: []
 repo: blackwall-core
-files: [docs/tasks/core/N04-xmem-memory-mapping.md, include/blackwall/kernel/xmem_mapping.h, src/kernel/xmem_mapping.cpp, include/blackwall/gpu/d3d12_backend.h, src/gpu/d3d12_backend.cpp, tests/test_xmem_mapping.cpp, docs/XMEM_MAPPING.md]
+files: [docs/tasks/core/N04-xmem-memory-mapping.md, include/blackwall/kernel/xmem_mapping.h, src/kernel/xmem_mapping.cpp, include/blackwall/gpu/d3d12_backend.h, src/gpu/d3d12_backend.cpp, src/main.cpp, src/runtime/emulator.cpp, tests/test_xmem_mapping.cpp, docs/XMEM_MAPPING.md]
 profile: [Core, Memory, GPU]
-adrs: []
+adrs: [0004]
 ---
 
 # N4 - XMem memory mapping integration
@@ -58,12 +58,41 @@ discrete host is no longer sentenced to a copy for every range:
 The identity conditions C1, C2 and C3 do not move: they are per range in
 [`xmem-identity-conditions.md`](../../xmem-identity-conditions.md) already, and
 ADR 0004 treats a range that fails one as a refusal rather than a copy.
+
+## Where the policy lives
+
+| ADR 0004 piece | Code |
+|---|---|
+| the four rungs and the per-range classes | `XMemRung`, `XMemRangeClass`, `XMemRangeDescriptor` in `include/blackwall/kernel/xmem_mapping.h` |
+| the decision | `SelectXMemRung`, with the adapter class as its first filter only: on an integrated adapter rung 3 is served by rung 1, which keeps the same conditions |
+| the predicate P1 to P8 | `CanOpenExistingHeap`, returning the failed clause by name (`"P6-cross-adapter-flag"`), never a bare verdict |
+| the table, the counters and the refusal log | `XMemRangePolicy::Apply`, `XMemMetrics::RecordRungServed`, `RecordCopiedBytesForClass`, `RecordDistinctRefusedRange`; `XMemMetricsSnapshot` carries `ranges_by_rung[rung][class]`, `bytes_copied_by_class[class]`, `refused_ranges` and `refused_distinct_ranges` |
+| the promotion the ADR leaves open | `XMemRungPolicyOptions::promote_row_major_texture_to_opened_heap`, off until M1's `r3-rowmajor-sample` arm runs; `kXMemExistingHeapCeilingBytes` (P8) and `kXMemProtectionChangeBudgetPerSecond` (R5) are the accepted numbers |
+| rung 3's mechanism | `XMemOpenedHeap` over `ID3D12Device3::OpenExistingHeapFromAddress`, exercised by `blackwall xmem-selftest` on the engine's own identity range |
+| P1's interface | `D3D12AdapterInfo::supports_device13` from an `ID3D12Device13` query, carried into `XMemAdapterMemoryInfo::has_device13` |
+
+| Range class | Table rung today | What would change it |
+|---|---|---|
+| R1, GPU read once | 3 when the predicate holds, else 2 | M1 arm `r1-rung2-vs-rung3` |
+| R2, CPU and GPU both touch | 3 when the predicate holds, otherwise 4, never 2 | the ADR's R2 row and P7 disagree (P7 refuses a range the GPU writes), so a real R2 range is refused until the ADR is amended; M1 arm `r2-rung3-faults` is the measurement |
+| R3, texture | 2, including `ROW_MAJOR` | M1 arm `r3-rowmajor-sample` |
+| R4, render target and depth | 2 | none planned: the opened heap cannot hold VRAM |
+| R5, protection or commit changes | 2 per frame or over budget, otherwise 3 | the per-frame cost of a forwarded protection change |
+| R6, everything else | 4 | a probe row that opens the failing case |
+
+A refused range is written to the log once per distinct `(base, size, class)` and
+once per class, the log is capped at `XMemRangePolicy::kMaxRefusalLogLines` with
+one summary line past it, and the counters keep counting. Nothing is copied
+behind a class that needs C2 and nothing is zeroed without a line.
+
 ## Acceptance criteria
 
 The first three and the last were met by Blackwall-6/blackwall-core#29 and are
-recorded in the Outcome below. The rest are carried by the open N4 stack
-(#40, #48, #42), which now delivers them under the ADR 0004 policy rather than
-under a per-adapter plan.
+recorded in the Outcome below. The per-range criteria are implemented in the branch
+dispatched for this fix and covered by `tests/test_xmem_mapping.cpp`
+(`rung-table-discrete`, `rung-table-integrated`, `predicate-clauses`,
+`refusal-is-visible`, `copy-bytes-by-class`, `runtime-range-policy`); their
+boxes stay unticked until that branch merges.
 
 - [ ] XMem virtual allocator integrated into runner
 - [ ] Physical page frame management works
@@ -91,3 +120,17 @@ Closed by Blackwall-6/blackwall-core#29 ("feat(xmem): add the identity mapping e
 - Frame-ownership rollback fixed via `FramesToFree` (`src/kernel/xmem_mapping.cpp:502-523`); flaky `TestConcurrentCopyAndClusterRelease` made deterministic with a `reader_ready`/`consumed` handshake; new `TestFramesToFree` covers all 64 combinations.
 
 #29 is the base of the N4 stack; `#40` (n/xmem-d3d12-heap-plan), `#48` (n/xmem-selftest) and `#42` (n/xmem-existing-heaps-probe) remain open and must be retargeted to `main` in that order after `#29`'s merge.
+
+### Per-range policy pass, 2026-12-06
+
+The three stack PRs named above are merged on `main` (`89ff1fb`). On top of
+them, ADR 0004's per-range policy is implemented: the rung is chosen per range,
+the adapter class is only the filter that makes rung 1 reachable, a refused
+range is logged with the clause it failed instead of copied, and the metrics
+carry the rungs served per class and the bytes copied per class. `ctest` is
+36/36 on the change and `blackwall xmem-selftest` walks one range per class on
+the host adapter: on WARP and on an RX 6750 XT it takes R1 to rung 3, refuses
+R2 and R6 with the clause in the line, sends R3, R4 and R5 to rung 2, and opens
+rung 3's heap over the engine's own identity range. The R2 row is refused under
+the accepted ADR because P7 and R2 disagree; that needs an ADR amendment and
+M1's `r2-rung3-faults` arm, not a code change.
