@@ -26,23 +26,59 @@ Integrate XMem memory mapping into the runner core. Based on E5 (XMem allocators
 - XMem virtual allocator integration (64 KB and 2 MB pages)
 - Physical page frame management (PFN, 2 MB clusters)
 - Identity mapping: game VA = host VA
-- Per-adapter-class D3D12 heap selection (integrated vs discrete)
-- The per-range rung that N5 (ADR 0004) assigns, once that decision is accepted: the heap plan becomes a choice per range class, not one per adapter
+- Adapter classification as the first filter of the rung choice: whether
+  rung 1 (custom UMA heap, no copy) is available at all
+- The per-range rung that ADR 0004 assigns
+  ([`0004-xmem-range-policy.md`](../../adr/0004-xmem-range-policy.md)): the heap
+  plan is a choice per range class, not one per adapter, and `SelectXMemRung`
+  is the decision
+- Rung 4, the refusal path: a range no rung can hold is left unserved, reads
+  back as zeros, and is logged once per distinct range with the clause it
+  failed
 - Game memory = GPU memory contract (one pool, one page table on console)
-- Metrics: page-op cost, bytes copied per frame
+- Metrics: page-op cost, bytes copied per frame, rungs served per class, and
+  refused ranges with their failed clause
 
 **Out of scope:**
 - Multi-title fidelity tuning (stage 4)
 - Performance optimization beyond PoC metrics
 
+## What turned per-range (ADR 0004)
+
+The policy that N5 recorded reverses the dimension of three of this task's
+criteria. They were written per adapter class and are now per range, so a
+discrete host is no longer sentenced to a copy for every range:
+
+| Was, per adapter | Is now, per range |
+|---|---|
+| Per-adapter-class D3D12 heap selection (integrated vs discrete) | the adapter class only decides whether rung 1 is available; `SelectXMemRung` picks the rung per range class, and a discrete host can still use rung 3 |
+| `XMemHeapPlan::gpu_can_read_identity_pages`, one value per adapter | one value per range: true on rungs 1 and 3, false on rungs 2 and 4 |
+| "Bytes copied per frame", one figure for the run | the same counter broken down per range class, plus the rungs served and the refused ranges |
+
+The identity conditions C1, C2 and C3 do not move: they are per range in
+[`xmem-identity-conditions.md`](../../xmem-identity-conditions.md) already, and
+ADR 0004 treats a range that fails one as a refusal rather than a copy.
 ## Acceptance criteria
+
+The first three and the last were met by Blackwall-6/blackwall-core#29 and are
+recorded in the Outcome below. The rest are carried by the open N4 stack
+(#40, #48, #42), which now delivers them under the ADR 0004 policy rather than
+under a per-adapter plan.
 
 - [ ] XMem virtual allocator integrated into runner
 - [ ] Physical page frame management works
 - [ ] Identity mapping (game VA = host VA) verified in runner context
-- [ ] Per-adapter-class D3D12 heap selection works
-- [ ] The per-range policy from N5 is applied: each range class takes the rung ADR 0004 assigns it, and a refused range is visible in the log rather than silently copied
-- [ ] Metrics recorded: page-op cost, bytes copied per frame
+- [ ] Adapter classification filters the rung choice: rung 1 on an integrated
+      adapter, no rung 1 on a discrete one, and the filter is the only thing
+      the adapter class decides
+- [ ] `SelectXMemRung` applies the ADR 0004 table: each range class takes the
+      rung the ADR assigns it, and a class that needs C2 never falls to rung 2
+- [ ] `CanOpenExistingHeap` implements the eight clauses P1 to P8 and returns
+      the failed clause by name, so the rung 4 log line says which one it was
+- [ ] A refused range is visible: one log line per distinct range and a
+      counter, never a silent copy and never a silent zero
+- [ ] Metrics recorded: page-op cost, bytes copied per frame, rungs served per
+      class, and refused ranges with their failed clause
 - [ ] No game data accessed or included
 
 ## Outcome

@@ -3,6 +3,24 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-06 - XMem range policy
+
+- N5 - XMem per-range memory policy (#51) records ADR 0004: the rung is chosen
+  per range, and the adapter class only decides whether the custom UMA heap
+  (rung 1) is available. Six range classes map to the four rungs (custom UMA
+  no copy, default heap with a staging copy, existing heap opened over the
+  title's pages, zeros with a loud log), the predicate for the opened heap is
+  the eight clauses P1 to P8, and every row that is still level C names the M1
+  arm that would promote it. N4's task file moves three criteria from per
+  adapter to per range.
+- Numbers behind the decision, ours, from PR #42 in `blackwall-core` on an
+  RX 6750 XT and WARP: 10.2 to 10.9 ms to open a 64 MiB heap on the GPU (4.1 to
+  5.7 ms on WARP), 8.2 ms through a `SEC_COMMIT` section, 1.1 ms for a 4 MiB
+  subrange, and 1.06 ms (42 us on WARP) to take the region back after the
+  release. Still unmeasured: bandwidth of the opened heap against the staging
+  copy on the same discrete host, and the per-frame cost of a forwarded
+  protection change.
+
 ## 2026-12-06 - N4 merged
 
 - N4 - XMem memory mapping integration (#33) is done: Blackwall-6/blackwall-core#29 merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06. CI green (4 jobs), ctest 33/33 on `6f543f5`, 30 consecutive `test_xmem_mapping` runs with 0 failures, gates G1-G3 PASS. Task file `docs/tasks/core/N04-xmem-memory-mapping.md` status open -> done; PLAN.md row N4 open -> done. Next in the N4 stack: #40 -> #48 -> #42, each retargeted to `main` after the previous merge.
