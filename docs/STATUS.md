@@ -21,10 +21,11 @@ the same PR that produced it. Dated entries, newest first.
 - Task folders: the task index pointed at `docs/tasks/poc/`, an empty folder;
   the task files live in `docs/tasks/pocs/`. The empty folder was removed and
   the index points at the real one.
-- Drift left open, not fixed here: core issue titles #13-#16 still carry
-  internal file names of the `mandy-main` reference (`structure.rs`,
-  `wave.rs`, `opt.rs`), which ADR 0002 says org content must not record.
-  Renaming issues is live state, not a PR, so it needs a maintainer.
+- Drift left open, not fixed here: the core issue titles #13, #14 and #16
+  still carry internal file names of the `mandy-main` reference
+  (`structure.rs`, `wave.rs`, `opt.rs`), which ADR 0002 says org content
+  must not record. Renaming issues is live state, not a PR, so it needs an
+  maintainer.
 
 ## 2026-12-05 - board states and task index
 
