@@ -137,7 +137,7 @@ bool CanOpenExistingHeap(const XMemRangeDescriptor& range,
 | **P2, own allocation** | `range.base == range.allocation_base && range.size == range.allocation_size`, or P1 holds and `[base, base + size)` lies inside one `VirtualAlloc` region with a 64 KiB aligned offset | the allocator's region map (`XMemVirtualAllocator::Region`) | **A** for the whole region, **A** for a 4 MiB subrange at a 2 MiB offset; a 64 KiB aligned offset is not itself proven, so it stays **C**, and no run takes it: the probe's subrange rows open at a 2 MiB offset and no arm calls the open at all |
 | **P3, committed** | `VirtualQuery` reports `MEM_COMMIT` for the whole range, and the backing section was created with `SEC_COMMIT` | `XMemPhysicalPageStore::ClusterSection` and the probe's section rows | **A**; `SEC_RESERVE` is refused |
 | **P4, one protection** | one `PAGE_*` value for every page of the range, and `range.protection_changes_last_frame == 0` | the allocator's per-region protection, and the count N4 keeps for C3 | **A** for the refusal of `VirtualProtect` while the heap stands, **B** for the count |
-| **P5, shape** | `range.page_kind == Buffer`, or `range.page_kind == Texture && range.texture_layout == D3D12_TEXTURE_LAYOUT_ROW_MAJOR` | the resource description the runner is about to create | **A** |
+| **P5, shape** | `range.shape == XMemRangeShape::Buffer`, or `range.shape == XMemRangeShape::Texture && range.texture_row_major` | `range.shape` and `range.texture_row_major`, which the caller fills from the resource description it is about to create | **A** |
 | **P6, cross-adapter flag** | a buffer carries `D3D12_RESOURCE_FLAG_ALLOW_CROSS_ADAPTER`; a texture carries it as well | `range.cross_adapter_flag`, which the caller fills from the resource description it is about to create | **A**; without it the placed resource is refused with `E_INVALIDARG` |
 | **P7, no write binding** | no RTV, no DSV and no UAV bound to the range | `range.gpu_write_target`, set when an RTV, a DSV or a UAV is bound to the range; P7 reads this field and not `range.gpu_writes` | **B** |
 | **P8, ceiling** | `range.size <= kExistingHeapCeiling`, which is 4 GiB today | the probe, which refuses to try above 4 GiB unless asked | **A** under 4 GiB, **C** above: nobody has run the `--large` rows |
@@ -160,8 +160,9 @@ makes a range a resource the opened heap cannot hold — the opened heap cannot
 hold VRAM — and it is also what makes the range R4. A range the GPU writes
 through the rung that serves it is not refused: rung 2 copies one way and
 reads back the other, and rungs 1 and 3 let the GPU write the pages the CPU
-reads without a copy. `range.gpu_writes` stays in the descriptor, because it
-is how the policy recognises R2.
+reads without a copy. `range.gpu_writes` stays in the descriptor, because a
+caller still describes its range with it; R2 is recognised by
+`range.range_class`, not by this flag.
 
 The effect on the table is one row: R2 is served, at rung 3 when the
 predicate holds and at rung 2 when it does not. P7 refuses R4 alone, which is

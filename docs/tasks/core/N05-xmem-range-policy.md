@@ -128,7 +128,7 @@ The table as accepted, with P7 as amended, six classes and four rungs:
 |---|---|---|
 | R1, GPU read once (command and constant data) | 3 when the eight clauses hold, else 2 | C |
 | R2, CPU and GPU both touch (frame data, world stream) | 3 when the clauses hold, else 2 | C |
-| R3, texture | 2; 3 only for a `ROW_MAJOR` sampled texture after its M1 arm | B for the refusal, C for the choice |
+| R3, texture | 2; 3 only for a `ROW_MAJOR` sampled texture after its M1 arm | A for the refusal, C for the choice |
 | R4, render target and depth | 2 | B |
 | R5, protection or commit changes | 2 per frame, 3 under one change per range per second | A for the cost, C for the budget |
 | R6, everything else | 4, zeros with a loud log | A |
