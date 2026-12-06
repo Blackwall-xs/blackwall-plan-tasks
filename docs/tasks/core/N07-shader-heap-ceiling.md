@@ -127,13 +127,14 @@ limit 32 MiB, six programs of 2/3/5/8/6/9 MiB, then one of 1 MiB):
 The limit is 32 MiB + 1.125 MiB, the headroom over the 9 MiB program that was
 the largest built. At the refusal itself: **built = 34,603,008 bytes**,
 **free = 131,072 bytes**, **peak before it = 34,603,008 bytes**, and
-**headroom left = 131,072 bytes (128 KiB)**. `driver calls = 7` at that moment is
-the assertion that the refused compile started nothing: the same seven calls that
-built the seven admitted programs, and no eighth. The run then admits one more
-program of 128 KiB to show the refusal is not sticky, which the counters line
-above records - `shaders=7`, `refusals=2`, and after that last compile
-`built = peak = 34,734,080 bytes` - and the next 1 MiB request is refused again
-with the driver still not reached.
+**headroom left = 131,072 bytes (128 KiB)**. The driver calls are the assertion
+that the refused compile started nothing, and the test reads them at each step:
+**6** after the six programs that were admitted, still **6** across the refusal,
+**7** after one more program of 128 KiB is admitted to show the refusal is not
+sticky, and still **7** across the second refusal. That is the `calls=7` in the
+output above, which is the end of the run - `shaders=7`, `refusals=2`, and after
+the last admitted compile `built = peak = 34,734,080 bytes`. The refused request
+is never handed to the driver at either refusal.
 
 No title data, asset, offset or capture was read or included.
 
