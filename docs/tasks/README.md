@@ -48,11 +48,11 @@ on the prefixes above apply to it and the core issue points at the new one.
 
 | Field | Meaning |
 |---|---|
-| `id`, `title` | the task's ID and name, as in the issue title |
+| `id`, `title` | the task's ID and name, as in the issue title. A title may end in its issue number (`... console vtable #11`); see [the title's issue number](#the-titles-issue-number) below |
 | `kind` | only `parent`, for a task split into sub-tasks; it is never claimed itself |
 | `track`, `stage` | as in [`PLAN.md`](../../PLAN.md) sections 4 and 8 |
 | `status` | `open`, `done` or `dropped`. **Only the closing PR changes it.** `ready` and `blocked` are live state and live on the issue |
-| `issue` | the GitHub issue number |
+| `issue` | the GitHub issue number. `0` is the template's "not declared yet" placeholder and skips the title-number check below |
 | `blocked_by` | task IDs that must be `done` first |
 | `requires_gates` | gates that must be green first (none defined yet) |
 | `feeds_gates` | gates this task produces evidence for |
@@ -60,6 +60,17 @@ on the prefixes above apply to it and the core issue points at the new one.
 | `files` | the files the task writes |
 | `profile` | who can do it: RE, Rust, GPU, measurement, infra, CI |
 | `adrs` | the ADRs that bind the task |
+
+### The title's issue number
+
+A title may carry its issue number as a trailing `#<number>`
+(`Device D3D12.X console vtable #11`), or carry none at all
+(`PE loader and import routing`); both shapes are in use and both are fine.
+When it carries one it has to equal `issue:`, because a reader follows that
+number to the wrong issue otherwise, and G2 in
+[`tools/check-gates.ps1`](../../tools/check-gates.ps1) fails when the two
+disagree. Quoting the title changes nothing about the check. Only a trailing
+number counts: a `#` anywhere else in a title is prose (`C#`).
 
 ## Life of a task
 
