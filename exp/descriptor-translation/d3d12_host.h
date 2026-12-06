@@ -1,5 +1,15 @@
 #pragma once
 
+// Windows only. This file needs the D3D12 headers (<windows.h>, <d3d12.h>,
+// <dxgi1_6.h>, <wrl/client.h>), which only the Windows SDK provides, so the
+// whole file is empty on every other platform. main.cpp guards its own use of
+// the host device path the same way and falls back to the device-free model,
+// so the demo still builds and runs where the host device cannot exist. That
+// keeps the Linux CI job (.github/workflows/ci.yml), which builds every exp/
+// demo, building this one; a green Linux run says nothing about the device
+// path, which needs Windows and a hardware adapter by design.
+#if defined(_WIN32)
+
 // Host D3D12 device for the V3 descriptor-translation PoC.
 //
 // Nothing here is vendor specific. The device is chosen by capability only:
@@ -78,3 +88,5 @@ bool waitForQueueIdle(HostDevice& host, uint32_t timeoutMs, bool& timedOut);
 std::string deviceRemovedReasonText(HRESULT reason);
 
 }  // namespace descriptor_poc
+
+#endif  // defined(_WIN32)

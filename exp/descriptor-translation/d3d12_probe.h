@@ -1,5 +1,9 @@
 #pragma once
 
+// Windows only, for the reason written in d3d12_host.h: it includes that
+// header, so it is empty on every platform without the Windows SDK.
+#if defined(_WIN32)
+
 // The three CBV paths from E4 section 6.3, executed on a real host device:
 //
 //   path A: CreateConstantBufferView with a title-shaped (unmapped) address
@@ -47,3 +51,5 @@ CbvProbeResult probePathRootCbv();
 std::vector<CbvProbeResult> probeCbvPathsOnHost();
 
 }  // namespace descriptor_poc
+
+#endif  // defined(_WIN32)
