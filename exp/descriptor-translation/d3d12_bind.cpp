@@ -1,3 +1,8 @@
+// Windows only, for the reason written in d3d12_host.h. On any other platform
+// this is an empty translation unit: the Linux CI job still compiles it, and
+// main.cpp does not call into it.
+#if defined(_WIN32)
+
 #include "d3d12_bind.h"
 
 #include <algorithm>
@@ -262,3 +267,5 @@ HostBindCost measureHostBindCost(HostDevice& host, uint32_t slots,
 }
 
 }  // namespace descriptor_poc
+
+#endif  // defined(_WIN32)

@@ -25,6 +25,14 @@ jobs:
     # Scope: only C++ demos with a main.cpp are covered. V1 (C#) and V2
     # (PowerShell) have no main.cpp, so this job neither builds nor runs
     # them.
+    # Platform scope: this job runs on Linux, and one demo has a Windows-only
+    # path. exp/descriptor-translation keeps its D3D12 device path (host
+    # device, per-bind cost, the three CBV probes) inside #if defined(_WIN32);
+    # on Linux those translation units are empty and the demo runs its
+    # device-free model only, printing in its verdict that the device path was
+    # not covered. A green run here therefore does not show that the D3D12
+    # device path builds or works: that needs Windows and a hardware D3D12
+    # adapter, and is measured on the host, not in CI.
     name: build and run exp/ demos
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +47,11 @@ jobs:
           set -euo pipefail
           echo "Scope: C++ demos with a main.cpp only. V1 (C#) and V2" \
                "(PowerShell) are not built or run by this job."
+          echo "Platform: this runner is Linux. Windows-only sources in a demo" \
+               "are guarded out by #if defined(_WIN32), so they compile to" \
+               "empty translation units here; a demo on this platform does not" \
+               "cover its Windows-only path (exp/descriptor-translation does" \
+               "not run its D3D12 device path here)."
           out_dir="${RUNNER_TEMP}/exp-out"
           mkdir -p "$out_dir"
           found=0
