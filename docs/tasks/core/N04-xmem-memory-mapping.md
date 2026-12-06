@@ -74,7 +74,7 @@ ADR 0004 treats a range that fails one as a refusal rather than a copy.
 | Range class | Table rung today | What would change it |
 |---|---|---|
 | R1, GPU read once | 3 when the predicate holds, else 2 | M1 arm `r1-rung2-vs-rung3` |
-| R2, CPU and GPU both touch | 3 when the predicate holds, otherwise 4, never 2 | the ADR's R2 row and P7 disagree (P7 refuses a range the GPU writes), so a real R2 range is refused until the ADR is amended; M1 arm `r2-rung3-faults` is the measurement |
+| R2, CPU and GPU both touch | 3 when the predicate holds, otherwise 2 | M1 arm `r2-rung3-faults`: a discrete adapter keeps the copy until the arm shows no readback fault and no stall |
 | R3, texture | 2, including `ROW_MAJOR` | M1 arm `r3-rowmajor-sample` |
 | R4, render target and depth | 2 | none planned: the opened heap cannot hold VRAM |
 | R5, protection or commit changes | 2 per frame or over budget, otherwise 3 | the per-frame cost of a forwarded protection change |
@@ -83,7 +83,7 @@ ADR 0004 treats a range that fails one as a refusal rather than a copy.
 A refused range is written to the log once per distinct `(base, size, class)` and
 once per class, the log is capped at `XMemRangePolicy::kMaxRefusalLogLines` with
 one summary line past it, and the counters keep counting. Nothing is copied
-behind a class that needs C2 and nothing is zeroed without a line.
+behind a class rung 2 is not assigned, and nothing is zeroed without a line.
 
 ## Acceptance criteria
 
@@ -101,7 +101,8 @@ boxes stay unticked until that branch merges.
       adapter, no rung 1 on a discrete one, and the filter is the only thing
       the adapter class decides
 - [ ] `SelectXMemRung` applies the ADR 0004 table: each range class takes the
-      rung the ADR assigns it, and a class that needs C2 never falls to rung 2
+      rung the ADR assigns it, and a class the table does not send to rung 2
+      never falls to it
 - [ ] `CanOpenExistingHeap` implements the eight clauses P1 to P8 and returns
       the failed clause by name, so the rung 4 log line says which one it was
 - [ ] A refused range is visible: one log line per distinct range and a
@@ -131,6 +132,8 @@ carry the rungs served per class and the bytes copied per class. `ctest` is
 36/36 on the change and `blackwall xmem-selftest` walks one range per class on
 the host adapter: on WARP and on an RX 6750 XT it takes R1 to rung 3, refuses
 R2 and R6 with the clause in the line, sends R3, R4 and R5 to rung 2, and opens
-rung 3's heap over the engine's own identity range. The R2 row is refused under
-the accepted ADR because P7 and R2 disagree; that needs an ADR amendment and
-M1's `r2-rung3-faults` arm, not a code change.
+rung 3's heap over the engine's own identity range. The R2 row was refused under
+ADR 0004 as first accepted, because P7 refused a range the GPU writes; P7 has
+since been amended to read the write binding alone, so R2 now takes rung 3 when
+the predicate holds and rung 2 when it does not, and what is left is the code
+change the amended clause describes plus M1's `r2-rung3-faults` arm.
