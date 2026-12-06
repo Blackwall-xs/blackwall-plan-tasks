@@ -3,6 +3,27 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-06 - task files reconciled with the issues they track
+
+- N1 (`#30`) and E2 (`#11`) were closed on 2026-12-06 but their task files still
+  said `status: open` with the placeholder Outcome. Both are `done` now, with a
+  written Outcome, with the criteria these two issues genuinely meet ticked and
+  the parts that did not land as the scope reads named in the criterion itself
+  (the core's `blackwall_core` target is still outside `/W4`). The `PLAN.md`
+  row of N1 follows.
+- E7 (`#41`) was already `done` and its issue already closed, but its Outcome
+  was empty and its `PLAN.md` row said `in progress`. The row and the Outcome
+  now match the merged finding (PR #44) and the second reference (PR #49).
+- Six task titles carried a stale issue number in the `title:` field
+  (`#24`, `#16`, `#17`, `#18`, `#19`, `#1`). The number is gone from those six;
+  the `issue:` field and the `PLAN.md` row are the only places it is written.
+  Five of the six had pointed at issues that do not exist, and E1's `#1`
+  pointed at an unrelated issue, which is why the duplicate is removed rather
+  than corrected.
+- Checked and unchanged: the 19 task files point at 19 closed issues, every
+  `blocked_by` entry names a task that is `done`, and every `PLAN.md` row names
+  the issue of its task file and the number carried by that issue.
+
 ## 2026-12-06 - XMem range policy
 
 - N5 - XMem per-range memory policy (#51) records ADR 0004: the rung is chosen

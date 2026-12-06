@@ -1,6 +1,6 @@
 ---
 id: E1
-title: Imports of the title executable #1
+title: Imports of the title executable
 track: study
 stage: 1
 status: done
