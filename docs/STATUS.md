@@ -3,24 +3,37 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
-## 2026-12-06 - M1 baseline, C1/B3 landed, plan and board synced
+## 2026-12-06 - M1 baseline re-measured, C1/B3 landed, plan and board synced
 
-- **Core baseline.** `blackwall-core` `main` at `c69bbf6` (the merge of PR #56,
-  the M1 benchmark harness), Release MSVC 19.44 x64 with Ninja and
-  `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`: 183/183 targets built, 0 warnings, CTest
-  40/40 in 8.76 s.
-- **Benchmark, the first numbers from M1.** `blackwall_bench --frames 600` on
-  the desktop host, RX 6750 XT and WARP. This is a synthetic
-  allocator/page-store workload and no title ran, so nothing below is a frame
-  time of a game. Run 1, RX 6750 XT: mean 4.131 ms, p95 4.586 ms, p99
-  16.655 ms, 242.1 fps. Run 1, WARP: mean 5.660 ms, p95 8.440 ms, p99
-  58.537 ms, 176.7 fps. Both adapters recorded 2400 page_ops and 0 bytes
-  copied, because R2 resolves to `rung3-opened-heap`. Run 2 on the discrete
-  RX 6750 XT: mean 2.615 ms, p99 6.695 ms. The three ADR 0004 arms
-  `r1-rung2-vs-rung3`, `r2-rung3-faults` and `r3-rowmajor-sample` are still
-  unimplemented placeholders in `src/bench/main.cpp`: the harness runs
-  `Arm::FrameLoop` and nothing else, and the core's benchmark table records
-  all three as not run.
+- **Core baseline.** `blackwall-core` `origin/main` at `35eaaf5` (the merge of
+  PR #59, `[B3]` `#13`), built from a detached worktree of that commit: Release
+  MSVC 19.44 x64 with Ninja and `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`,
+  188/188 targets built, 0 warnings, CTest 42/42 in 10.79 s.
+- **Benchmark, re-measured clean on `35eaaf5`.** `blackwall_bench --frames 600`
+  (`warmup=4`, `pages=32`, Release MSVC x64) run three times back to back on an
+  idle Windows 11 host: 16 logical CPUs, 32 GiB RAM, no concurrent builds and
+  no compiler or test process running, with the AMD Radeon RX 6750 XT as the
+  discrete adapter and the Microsoft Basic Render Driver (WARP) as the software
+  one. This is the synthetic allocator/page-store workload only: no title ran
+  and no GPU frame was submitted, so nothing below is a frame time of a game.
+  RX 6750 XT, runs 1 to 3: mean 1.289 / 1.097 / 1.616 ms, p95 1.687 / 1.452 /
+  2.130 ms, p99 1.950 / 1.655 / 2.380 ms, 775.7 / 911.2 / 619.0 fps. WARP, runs
+  1 to 3: mean 1.263 / 1.113 / 1.342 ms, p95 1.653 / 1.473 / 1.796 ms, p99
+  1.811 / 1.656 / 2.140 ms, 791.9 / 898.6 / 745.0 fps. The clean range on this
+  host is therefore 1.10-1.62 ms mean and 1.66-2.38 ms p99 on the discrete
+  adapter, and 1.11-1.34 ms mean and 1.66-2.14 ms p99 on WARP. Each run
+  recorded 2400 page_ops per adapter (600 frames x 4 ops: 219.6-423.4 ms total
+  on the discrete adapter, 224.9-337.0 ms on WARP) and 0 bytes copied, because
+  R2 resolves to `rung3-opened-heap`. The numbers this entry carried before
+  (mean 4.131 ms, p95 4.586 ms, p99 16.655 ms and 242.1 fps on the discrete
+  adapter, mean 5.660 ms, p99 58.537 ms and 176.7 fps on WARP, plus a second
+  discrete run at mean 2.615 ms and p99 6.695 ms) were sampled on a loaded host
+  while other builds ran alongside the bench, and they do not reproduce: three
+  runs of the same binary at `35eaaf5` on an idle host stayed far below them.
+  The three ADR 0004 arms `r1-rung2-vs-rung3`, `r2-rung3-faults` and
+  `r3-rowmajor-sample` are still unimplemented placeholders in
+  `src/bench/main.cpp`: the harness runs `Arm::FrameLoop` and nothing else, and
+  the core's benchmark table records all three as not run.
 - **Core work merged.** `blackwall-core#57` (`5011b06`) aligned the core's
   readiness, roadmap, tier 3 and handoff documents with ADR 0003.
   `blackwall-core#58` (`[C1]` `#17`, merged `e6f7c47`) wired the console
