@@ -184,18 +184,21 @@ try {
         # YAML allows a title to be quoted ('title: "..."' or 'title: ''...'''),
         # and a quoted value ends in its closing quote, so matching the number at
         # the very end of the raw text would never see it and the number would
-        # drift uncaught. Take the text between the opening quote and the last
-        # matching quote first, which is the title as a reader sees it and also
-        # copes with a comment after the closing quote. Stripping is preferred
-        # to matching before a trailing quote because it is one rule for both
-        # quote characters and for the unquoted shape.
+        # drift uncaught. A value that really is a complete quoted scalar - an
+        # opening quote, the text, a closing quote and then nothing but
+        # whitespace or a comment - is unwrapped first, which is the title as a
+        # reader sees it and also copes with a comment after the closing quote.
+        # Unwrapping is preferred to matching before a trailing quote because it
+        # is one rule for both quote characters and for the unquoted shape.
+        #
+        # Only a closed value is unwrapped. A title that merely starts with a
+        # quote character (an unbalanced quote, or a plain scalar such as
+        # "'Tis a console's vtable #99") is left as it is, so the number at its
+        # end is still read instead of being cut off at a later apostrophe.
         $titleText = if ($titleLine.Success) { $titleLine.Groups[1].Value.Trim() } else { '' }
-        $quote = if ($titleText.Length -ge 2) { $titleText.Substring(0, 1) } else { '' }
-        if ($quote -eq '"' -or $quote -eq "'") {
-            $closingQuote = $titleText.LastIndexOf($quote)
-            if ($closingQuote -gt 0) {
-                $titleText = $titleText.Substring(1, $closingQuote - 1).Trim()
-            }
+        $quotedTitle = [regex]::Match($titleText, '^(["''])(.*)\1\s*(?:#.*)?$')
+        if ($quotedTitle.Success) {
+            $titleText = $quotedTitle.Groups[2].Value.Trim()
         }
         # '(?<![\w#])' keeps a '#' glued to a word ("C#12") from reading as a
         # number, and requiring a trailing position keeps a bare number
