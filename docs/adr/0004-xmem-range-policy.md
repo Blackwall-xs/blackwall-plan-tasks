@@ -71,10 +71,37 @@ XMemRung SelectXMemRung(const XMemRangeDescriptor& range,
 |---|---|---|---|---|
 | **R1, GPU read once** | command buffers, constant data, index and vertex data written once and read by the GPU | 3 when `CanOpenExistingHeap` holds, else 2 | **C** for the choice, **A** for the open cost | M1, arm `r1-rung2-vs-rung3`: the same 64 MiB R1 range on both rungs, 60 s each, on the same discrete host; promote if rung 3 lowers frame time or the copied bytes without raising faults |
 | **R2, CPU and GPU both touch** | frame data, world stream, dynamic buffers, anything the title reads after the GPU writes | 3 when `CanOpenExistingHeap` holds, else 2 | **C** for the choice, **A** for the copy rung 2 takes | M1, arm `r2-rung3-faults`: 60 s of a frame that writes on the GPU and reads on the CPU; on a discrete adapter the copy stays until the arm shows rung 3 with no readback fault and no stall |
-| **R3, texture** | sampled textures, including any tiled or swizzled layout | 2. 3 only for a `ROW_MAJOR` sampled texture, and only after the arm below | **B** for the layout refusal, **C** for the choice | M1, arm `r3-rowmajor-sample`: 60 s of a frame sampling one 64 MiB `ROW_MAJOR` texture; promote R3 to rung 3 only if sampling cost does not rise |
+| **R3, texture** | sampled textures, including any tiled or swizzled layout | 2. 3 only for a `ROW_MAJOR` sampled texture, and only after the arm below | **A** for the layout refusal, **C** for the choice | M1, arm `r3-rowmajor-sample`: 60 s of a frame sampling one 64 MiB `ROW_MAJOR` texture; promote R3 to rung 3 only if sampling cost does not rise |
 | **R4, render target and depth** | any range with an RTV, a DSV or a UAV the GPU writes | 2 | **B**, from the documented system-memory-only limit of the opened heap | none planned: the rung cannot hold VRAM, so no measurement can promote it |
-| **R5, protection or commit changes** | ranges the title protects, decommits or frees while the runner holds them | 2 when the change is per frame; 3 when the changes per run stay under `kProtectionChangeBudget` | **A** for the teardown cost, **C** for the budget | the per-frame cost of a forwarded protection change, which no run has taken; promote a per-frame class to 3 only if that cost falls under one frame's budget |
-| **R6, everything else** | a range that fails any clause of `CanOpenExistingHeap` and is not R1, R2 or R3 | 4 | **A**, from the probe rows that were refused | a probe row that opens the failing case, which is how each refusal stops being a refusal |
+| **R5, protection or commit changes** | ranges the title protects, decommits or frees while the runner holds them | 2 when the change is per frame; 3 when the changes per run stay under `kProtectionChangeBudget` | **A** for the teardown cost, **C** for the budget | the per-frame cost of a forwarded protection change, which no run has taken. No arm covers it: M1 names `r1-rung2-vs-rung3`, `r2-rung3-faults` and `r3-rowmajor-sample`, and none of the three forwards a protection change. Promote a per-frame class to 3 only after a protection-change run exists and its per-change cost falls under one frame's budget |
+| **R6, everything else** | a range that is not R1 to R5: no class above claims it, whether or not it passes `CanOpenExistingHeap` | 4 | **A**, from the probe rows that were refused | a probe row that opens the failing case, which is how each refusal stops being a refusal |
+
+**One class per range, and the order that makes it so.** A range belongs to
+one class and no more: the first row above that claims it, with R6 as what is
+left over after R1 to R5. The order carries weight for exactly two rows,
+because R4 and R5 are recognised by facts that also fail the predicate — an R4
+range carries an RTV, a DSV or a UAV, so it fails P7, and an R5 range that
+changes protection per frame fails P4. Both are claimed before R6 is tried, so
+both take rung 2, and neither is refused at rung 4 for failing a clause of a
+rung its own row never asked it to reach. That is why the R6 row reads "not R1
+to R5" and never "fails the predicate": read the other way, two rows would
+describe the same render target and disagree about its rung.
+
+Two consequences an implementer needs:
+
+- **The class arrives on the descriptor.** `XMemRangeDescriptor::range_class`
+  is the caller's answer and defaults to `R6Other`, and `SelectXMemRung`
+  switches on it with one case per class and R6 as the last case. The overlap
+  above is a defect in this text and not in the shipped code, and the code is
+  safe only because a classifier that decides the class from the predicates
+  does not exist yet; one written from the R6 row as it read before this
+  correction would send every R4 range to rung 4 instead of to its rung 2
+  copy.
+- **A refused range is not a misclassified one.** A range takes rung 4 either
+  because no class claims it, in which case no clause failed and `out_reason`
+  says so, or because its own class could not reach rung 3, in which case the
+  log names the clause in `out_failed_clause`. The two lines say different
+  things and the log keeps them apart.
 
 Two rules hold the table together:
 
@@ -107,12 +134,12 @@ bool CanOpenExistingHeap(const XMemRangeDescriptor& range,
 | Clause | The check | Where the value comes from | Evidence |
 |---|---|---|---|
 | **P1, interface** | `adapter.has_device13`, or the range is exactly one whole region so `OpenExistingHeapFromAddress` can be used | `ID3D12Device13` is present on Windows 11 24H2; the probe confirms it | **A** |
-| **P2, own allocation** | `range.base == range.allocation_base && range.size == range.allocation_size`, or P1 holds and `[base, base + size)` lies inside one `VirtualAlloc` region with a 64 KiB aligned offset | the allocator's region map (`XMemVirtualAllocator::Region`) | **A** for the whole region, **A** for a 4 MiB subrange at a 2 MiB offset; a 64 KiB aligned offset is not itself proven, so it stays **C** |
+| **P2, own allocation** | `range.base == range.allocation_base && range.size == range.allocation_size`, or P1 holds and `[base, base + size)` lies inside one `VirtualAlloc` region with a 64 KiB aligned offset | the allocator's region map (`XMemVirtualAllocator::Region`) | **A** for the whole region, **A** for a 4 MiB subrange at a 2 MiB offset; a 64 KiB aligned offset is not itself proven, so it stays **C**, and no run takes it: the probe's subrange rows open at a 2 MiB offset and no arm calls the open at all |
 | **P3, committed** | `VirtualQuery` reports `MEM_COMMIT` for the whole range, and the backing section was created with `SEC_COMMIT` | `XMemPhysicalPageStore::ClusterSection` and the probe's section rows | **A**; `SEC_RESERVE` is refused |
 | **P4, one protection** | one `PAGE_*` value for every page of the range, and `range.protection_changes_last_frame == 0` | the allocator's per-region protection, and the count N4 keeps for C3 | **A** for the refusal of `VirtualProtect` while the heap stands, **B** for the count |
-| **P5, shape** | `range.page_kind == Buffer`, or `range.page_kind == Texture && range.texture_layout == D3D12_TEXTURE_LAYOUT_ROW_MAJOR` | the resource description the runner is about to create | **A** |
-| **P6, cross-adapter flag** | a buffer carries `D3D12_RESOURCE_FLAG_ALLOW_CROSS_ADAPTER`; a texture carries it as well | the placed resource the probe created | **A**; without it the placed resource is refused with `E_INVALIDARG` |
-| **P7, no write binding** | no RTV, no DSV and no UAV bound to the range | the resource description | **B** |
+| **P5, shape** | `range.shape == XMemRangeShape::Buffer`, or `range.shape == XMemRangeShape::Texture && range.texture_row_major` | `range.shape` and `range.texture_row_major`, which the caller fills from the resource description it is about to create | **A** |
+| **P6, cross-adapter flag** | a buffer carries `D3D12_RESOURCE_FLAG_ALLOW_CROSS_ADAPTER`; a texture carries it as well | `range.cross_adapter_flag`, which the caller fills from the resource description it is about to create | **A**; without it the placed resource is refused with `E_INVALIDARG` |
+| **P7, no write binding** | no RTV, no DSV and no UAV bound to the range | `range.gpu_write_target`, set when an RTV, a DSV or a UAV is bound to the range; P7 reads this field and not `range.gpu_writes` | **B** |
 | **P8, ceiling** | `range.size <= kExistingHeapCeiling`, which is 4 GiB today | the probe, which refuses to try above 4 GiB unless asked | **A** under 4 GiB, **C** above: nobody has run the `--large` rows |
 
 #### P7 as amended
@@ -133,8 +160,9 @@ makes a range a resource the opened heap cannot hold — the opened heap cannot
 hold VRAM — and it is also what makes the range R4. A range the GPU writes
 through the rung that serves it is not refused: rung 2 copies one way and
 reads back the other, and rungs 1 and 3 let the GPU write the pages the CPU
-reads without a copy. `range.gpu_writes` stays in the descriptor, because it
-is how the policy recognises R2.
+reads without a copy. `range.gpu_writes` stays in the descriptor, because a
+caller still describes its range with it; R2 is recognised by
+`range.range_class`, not by this flag.
 
 The effect on the table is one row: R2 is served, at rung 3 when the
 predicate holds and at rung 2 when it does not. P7 refuses R4 alone, which is
@@ -159,14 +187,44 @@ string: the person reading the log needs the clause, not a verdict.
 | Open cost | 0, the plan already exists | 0, one heap created once per adapter | 10.2 to 10.9 ms per 64 MiB on the GPU, 4.1 to 5.7 ms on WARP, 8.2 ms for a 64 MiB `SEC_COMMIT` section, 1.1 ms for a 4 MiB subrange | 0 |
 | Teardown after a protection change | 0 | 0 | 1.06 ms per 64 MiB on the GPU, 42 us on WARP | 0 |
 | Copy bytes per frame | 0 | 2x the bytes touched, up and down, counted in `bytes_copied_frame` | 0 | 0 |
-| Faults per frame | 0 | 0 | unmeasured: residency and trim of an opened heap are not probed, **C** | 0 |
-| Effective bandwidth | local VRAM | VRAM bandwidth | system memory over PCIe; Microsoft calls `MEMORY_POOL_L0` "not efficient for discrete and NUMA adapter architectures", and the number against rung 2 is unmeasured, **C** | 0 |
+| Faults per frame | 0 | 0 | unmeasured: residency and trim of an opened heap are not probed, **C**, and no run takes it — see below | 0 |
+| Effective bandwidth | local VRAM | VRAM bandwidth | system memory over PCIe; Microsoft calls `MEMORY_POOL_L0` "not efficient for discrete and NUMA adapter architectures", and the number against rung 2 is unmeasured, **C**: M1's `r1-rung2-vs-rung3` arm, which times the same 64 MiB range on both rungs on one discrete host, is the run that would produce it | 0 |
 | Console bandwidth | no | no | no | no |
 
 The last row is a reminder rather than a cost: none of these rungs gives the
 console's one-pool bandwidth on a discrete host. Rung 3 removes the copy and
 keeps the transport. No log line, metric name or document may call an opened
 heap console memory.
+
+#### The level-C claims that no run takes yet
+
+This ADR is only as honest as the runs behind its numbers, so the three claims
+below are named as unmeasured, each with the run it waits for. None of the
+three exists today, and each needs a run defined somewhere before it can be
+run:
+
+- **Faults per frame on rung 3**, and with it residency and trim of an opened
+  heap. The nearest arm is `r2-rung3-faults`, which counts readback faults over
+  60 s of a frame that writes on the GPU and reads on the CPU, so a page lost
+  to a trim would show up there; it does not trim the heap and it counts no
+  residency, and the frame loop that does run measures frame time, page ops and
+  copied bytes only. Promoting this row needs a run that trims or evicts the
+  opened heap under load and records what the frame does, and M1 has no such
+  arm.
+- **P2 at a 64 KiB aligned offset.** This one is not an M1 arm at all: it is a
+  probe row. The existing-heaps probe opens a 4 MiB subrange at a 2 MiB offset
+  and records 1.1 ms, and it never asks `OpenExistingHeapFromAddress1` for a
+  64 KiB offset. A probe row that opens one is the run that promotes the
+  clause, and that row does not exist yet.
+- **R5's budget.** No run forwards a protection change at all, so the budget
+  of one change per range per second has nothing behind it but the teardown
+  cost of 1.06 ms per 64 MiB. M1's three arms do not cover it and the frame
+  loop forwards no protection call. Promoting the row needs a run that forwards
+  one change per frame over a rung-3 range and reports the cost against one
+  frame's budget, which M1 would have to gain as an arm before it can be run.
+
+A fourth level-C claim names its run and is not in this list: P8 above 4 GiB is
+the probe's `--large` rows.
 
 ### The failure mode of each rung
 
@@ -175,6 +233,7 @@ heap console memory.
 | 1 | the adapter is not UMA, so `CreateHeap` refuses the custom heap | nothing yet, because the plan is rejected before a range is served | one line naming the adapter class and the rung 2 plan that replaces it |
 | 2 | the copy is stale: the title reads before the GPU finished writing | the previous frame's bytes, which no fault reports | `bytes_copied_frame` for the class, and one line the first time a readback happens without a fence |
 | 3 | any of P1 to P8 fails, or the open call refuses | the range is served by the fallback the table gives it: 2 for R1, R2, R3 and R5, and 4 for R6 | one line per distinct range: base, size, class, failed clause |
+| 3 | the opened heap loses residency: the OS trims or evicts pages of the region the heap wraps, so a page the title wrote is not resident when the GPU reads it | a stall in place of a copy, and possibly a wrong frame if the bytes are gone; nothing has measured which, so this row claims neither, **C** | nothing yet: there is no per-class fault or residency counter, which is the run the cost table asks for |
 | 4 | the range is refused by policy | zeros: the range is left unserved, so reads return nothing the title wrote | one line per distinct range, naming the clause and the reason from `out_reason` |
 
 A refused range is logged once per distinct range and once per class, not once
@@ -207,11 +266,11 @@ These parts of N4 stop being per adapter and become per range:
 - Two numbers are still missing and both are named above: the bandwidth of
   rung 3 against rung 2 on the same discrete host, and the per-frame cost of a
   forwarded protection change. Until M1 runs the `r1-rung2-vs-rung3` arm and a
-  protection-change run exists, R1, R2, R3 and R5 stay level C and the table
-  is a hypothesis with a test attached to each row. The copy R2 takes on a
-  discrete adapter is not part of that hypothesis — rung 2 is measured and its
-  bytes are counted — and what R2 waits for is the arm that says the copy can
-  stop.
+  protection-change run is defined and run, R1, R2, R3 and R5 stay level C and
+  the table is a hypothesis with a test attached to each row. The copy R2 takes
+  on a discrete adapter is not part of that hypothesis — rung 2 is measured and
+  its bytes are counted — and what R2 waits for is the arm that says the copy
+  can stop.
 - P7 as amended corrects a clause that contradicted the table it belongs to;
   it opens no rung and adds no class. R4 still takes rung 2, R2 still takes
   rung 3 where the predicate holds, and the difference is that an R2 range now
