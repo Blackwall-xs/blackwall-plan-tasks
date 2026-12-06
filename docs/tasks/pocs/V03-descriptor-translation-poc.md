@@ -8,7 +8,7 @@ issue: 28
 blocked_by: [E4]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/tasks/pocs/V03-descriptor-translation-poc.md, exp/descriptor-translation/]
 profile: [GPU]
 adrs: []

@@ -9,7 +9,7 @@ issue: 0               # the GitHub issue that tracks the live state
 blocked_by: []         # task IDs that must be done before this one starts
 requires_gates: []     # gates that must be green before this one starts
 feeds_gates: []        # gates this task produces evidence for
-repo: blackwall-private # where the work happens: blackwall-private | core repo
+repo: blackwall-plan-tasks # where the work happens: blackwall-plan-tasks | blackwall-core | blackwall-site
 files: []              # files this task writes
 profile: []            # RE | Rust | GPU | measurement | infra | CI
 adrs: []               # ADRs this task must respect

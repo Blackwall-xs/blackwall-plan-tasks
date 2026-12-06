@@ -14,10 +14,27 @@ shaders (RDNA2 to DXIL) without emulating console hardware.
 
 ## 2. Non-goals
 
-- No emulation of console CPU or hardware.
+- No emulation of console CPU or hardware. Blackwall is a title runner, not an
+  emulator (ADR 0003).
 - No support for obtaining games: the runner takes unpacked titles the user
   already owns.
 - No game data in any repository of this org.
+- No published build until a title runs end to end: no release, no installer,
+  no download (ADR 0003).
+- No anonymous access: both code repositories are private and entered by
+  invitation (ADR 0003).
+
+## 2b. Position, distribution and access
+
+These three statements bind every document of the org. They are recorded as
+ADR 0003 and this section is the summary.
+
+| Question | Answer |
+|---|---|
+| Is Blackwall an emulator? | No. It is a native x64 title runner: it maps the title's own x64 code and replaces console libraries. No console CPU and no console hardware is emulated. |
+| Is there a build to download? | No. No release, no installer, no download; nothing runs end to end yet. |
+| How does someone get in? | By invitation, arranged through the Blackwall Discord (<https://discord.gg/eeuYhcP3av>). Both code repositories are private. |
+| What is the core based on? | The C++ ScarlettX base imported on 2026-12-03, used with an authorisation held by the maintainers. The authorisation covers ScarlettX only (ADR 0001 addendum). |
 
 ## 3. Method
 
@@ -50,8 +67,8 @@ Run all gates locally with `powershell -NoProfile -ExecutionPolicy Bypass -File 
 
 | Repo | What lives there | Visibility |
 |---|---|---|
-| `Blackwall-6/blackwall-plan-tasks` (this repo) | plan, tasks, specs, ADRs, tooling | private |
-| `Blackwall-6/blackwall-core` (core repo) | the runner code, C++ by default (adapted from ScarlettX) | private |
+| `Blackwall-6/blackwall-plan-tasks` (this repo) | plan, tasks, specs, ADRs, tooling | private, by invitation |
+| `Blackwall-6/blackwall-core` (core repo) | the runner code, C++ by default, built on the ScarlettX base | private, by invitation |
 | `Blackwall-6/blackwall-site` (site repo) | the public site and its status snapshot | public |
 
 ## 7. Team

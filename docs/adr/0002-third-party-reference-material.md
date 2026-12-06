@@ -22,3 +22,14 @@ Only what a person who already holds the material may read, on their own machine
 - Findings about third-party builds live in `docs/re/` with an evidence level (A/B/C), stating what was measured versus inferred.
 - ADRs and task files argue from our own design, public documentation and our own runs; the reference build appears as a data point only.
 - No org content may describe Blackwall's method as mirroring an external project.
+
+## Addendum 2026-12-05 - one project's permission is not another's
+
+This policy is the only way third-party material enters our thinking when no
+permission exists. It does not become a permission because a different project
+was authorised: the ScarlettX base authorisation recorded in ADR 0001 covers
+ScarlettX and nothing else. In particular, the Rust translator referred to in
+earlier working notes as `mandy-main` is read under this ADR only - its source,
+file paths, internal names, comments and structure are not copied, vendored or
+recorded as requirements, and no org document describes our implementation as
+following it. Notes that named its internal files were removed for that reason.

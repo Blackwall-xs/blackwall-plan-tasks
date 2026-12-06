@@ -8,7 +8,7 @@ issue: 15
 blocked_by: [E2, E4]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/re/shaders-rdna2-dxil.md]
 profile: [RE, GPU]
 adrs: []

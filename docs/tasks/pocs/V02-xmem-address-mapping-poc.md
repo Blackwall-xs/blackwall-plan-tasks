@@ -8,7 +8,7 @@ issue: 27
 blocked_by: [E5]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/tasks/pocs/V02-xmem-address-mapping-poc.md, exp/xmem-mapping/]
 profile: [GPU, Memory]
 adrs: []

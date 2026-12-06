@@ -8,7 +8,7 @@ issue: 10
 blocked_by: []
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/re/imports-game-exe.md]
 profile: [RE]
 adrs: []

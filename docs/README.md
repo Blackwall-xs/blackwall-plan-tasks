@@ -5,6 +5,9 @@ The map of every document in this repository.
 | Path | What it is |
 |---|---|
 | [`../PLAN.md`](../PLAN.md) | The master plan: goal, stages, gates, task index |
+| [`../AGENTS.md`](../AGENTS.md) | The rules for people and AI agents working here |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Access, the first-time checklist and the PR rules |
+| [`../GLOSSARY.md`](../GLOSSARY.md) | Every term the plan uses, in one line each |
 | [`STATUS.md`](STATUS.md) | The current measured state, updated by PRs that change it |
 | [`language-choice-rust-vs-cpp.md`](language-choice-rust-vs-cpp.md) | The language decision record, with evidence |
 | [`xmem-identity-conditions.md`](xmem-identity-conditions.md) | The three conditions XMem identity depends on, and the system-memory limit of the existing-heap rung (N4) |
@@ -20,3 +23,6 @@ The map of every document in this repository.
 - A finding without an evidence level is a rumour; label it A (proven), B
   (consistent evidence) or C (single observation).
 - The PR that closes a task fills the task file's "Outcome" section.
+- Blackwall is a title runner, not an emulator, and no build is published;
+  access to the private repositories is by invitation. See ADR 0003 before
+  writing any public-facing description.

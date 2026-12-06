@@ -8,7 +8,7 @@ issue: 29
 blocked_by: [E3]
 requires_gates: []
 feeds_gates: []
-repo: blackwall-private
+repo: blackwall-plan-tasks
 files: [docs/tasks/pocs/V04-command-queue-instrumentation-poc.md, exp/queue-instrumentation/]
 profile: [GPU]
 adrs: []
