@@ -24,10 +24,10 @@ shaders (RDNA2 to DXIL) without emulating console hardware.
 - No anonymous access: both code repositories are private and entered by
   invitation (ADR 0003).
 
-## 2b. Position, distribution and access
+### Position, distribution and access
 
-These three statements bind every document of the org. They are recorded as
-ADR 0003 and this section is the summary.
+These statements bind every document of the org. They are recorded as ADR
+0003 and this table is the summary.
 
 | Question | Answer |
 |---|---|
