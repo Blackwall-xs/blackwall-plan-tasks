@@ -13,7 +13,7 @@ in different words, so documents contradicted each other:
   `CONTRIBUTING.md` called the tree "the emulator core", and the glossary
   defines HLE as "high-level emulation".
 - Whether a build is available was never stated in the repository documents,
-  and there is none: no release, no installer and no download exists.
+  and there is none: no release, no installer and no download.
 - Both code repositories are private, and the only route in was described on
   the public site, not in the repositories themselves.
 
