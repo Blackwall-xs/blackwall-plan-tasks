@@ -181,20 +181,51 @@ try {
         # purpose: that helper strips a trailing ' #<number>' as if it were a
         # YAML comment, which is exactly the text this check has to see.
         $titleLine = [regex]::Match($fm, '(?m)^title\s*:\s*(.*)$')
+        # YAML allows a title to be quoted ('title: "..."' or 'title: ''...'''),
+        # and a quoted value ends in its closing quote, so matching the number at
+        # the very end of the raw text would never see it and the number would
+        # drift uncaught. A value that really is a complete quoted scalar - an
+        # opening quote, the text, a closing quote and then nothing but
+        # whitespace or a comment - is unwrapped first, which is the title as a
+        # reader sees it and also copes with a comment after the closing quote.
+        # Unwrapping is preferred to matching before a trailing quote because it
+        # is one rule for both quote characters and for the unquoted shape.
+        #
+        # Only a closed value is unwrapped. A title that merely starts with a
+        # quote character (an unbalanced quote, or a plain scalar such as
+        # "'Tis a console's vtable #99") is left as it is, so the number at its
+        # end is still read instead of being cut off at a later apostrophe.
+        $titleText = if ($titleLine.Success) { $titleLine.Groups[1].Value.Trim() } else { '' }
+        $quotedTitle = [regex]::Match($titleText, '^(["''])(.*)\1\s*(?:#.*)?$')
+        if ($quotedTitle.Success) {
+            $titleText = $quotedTitle.Groups[2].Value.Trim()
+        }
         # '(?<![\w#])' keeps a '#' glued to a word ("C#12") from reading as a
         # number, and requiring a trailing position keeps a bare number
         # ("XMem memory mapping integration") from doing so.
         $titleIssue = if ($titleLine.Success) {
-            [regex]::Match($titleLine.Groups[1].Value.Trim(), '(?<![\w#])#(\d+)\s*$')
+            [regex]::Match($titleText, '(?<![\w#])#(\d+)\s*$')
         }
         # issue: 0 is the template's placeholder and means "no issue declared
-        # yet", so it skips the comparison instead of failing on it. A value
-        # that is not a bare integer cannot be compared either.
+        # yet", so it skips the comparison instead of failing on it.
+        #
+        # Both sides are read as 64-bit integers and compared only once both
+        # parse. A title can carry a number too large for [int] ('#99999999999'
+        # made the cast throw, which ended the run before G2 and G3 printed),
+        # and a number the gate cannot parse is a number it cannot check, so it
+        # is reported as a finding rather than skipped in silence.
         $issueValue = Get-FrontMatterValue $fm 'issue'
-        $issueNumber = 0
-        if ($titleIssue.Success -and $issueValue -and [int]::TryParse($issueValue, [ref]$issueNumber) -and $issueNumber -gt 0) {
-            $titleNumber = [int]$titleIssue.Groups[1].Value
-            if ($titleNumber -ne $issueNumber) {
+        if ($titleIssue.Success) {
+            $titleNumberText = $titleIssue.Groups[1].Value
+            $titleNumber = [long]0
+            $issueNumber = [long]0
+            $titleIsNumber = [long]::TryParse($titleNumberText, [ref]$titleNumber)
+            $issueIsNumber = [bool]($issueValue -and [long]::TryParse($issueValue, [ref]$issueNumber))
+            if ($issueIsNumber -and $issueNumber -eq 0) {
+                # The template's placeholder: no issue declared yet.
+            } elseif (-not ($titleIsNumber -and $issueIsNumber)) {
+                $g2Errors.Add("G2: title issue number '#$titleNumberText' in '$taskFile' cannot be compared with the front-matter issue '$issueValue'")
+            } elseif ($titleNumber -ne $issueNumber) {
                 $g2Errors.Add("G2: title issue number '#$titleNumber' in '$taskFile' does not match the front-matter issue '$issueNumber'")
             }
         }
