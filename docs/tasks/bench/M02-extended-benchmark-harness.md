@@ -96,7 +96,7 @@ evidence column the arms move.
 ## Outcome
 
 Delivered in `blackwall-core` `main` via
-[PR #62](https://github.com/Blackwall-6/blackwall-core/pull/62)
+[PR #62](https://github.com/Blackwall-xs/blackwall-core/pull/62)
 ("feat(bench): rendered/presented fps, process memory, resolution ladder and
 ADR 0004 arms (M2)", head `e99d40d`, merge commit `b691b6b`, merged
 2026-12-06T23:24:13Z). Class B: a new bench module, new tests and new flags on

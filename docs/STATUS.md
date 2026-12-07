@@ -186,7 +186,7 @@ the same PR that produced it. Dated entries, newest first.
 
 ## 2026-12-06 - N4 merged
 
-- N4 - XMem memory mapping integration (#33) is done: Blackwall-6/blackwall-core#29 merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06. CI green (4 jobs), ctest 33/33 on `6f543f5`, 30 consecutive `test_xmem_mapping` runs with 0 failures, gates G1-G3 PASS. Task file `docs/tasks/core/N04-xmem-memory-mapping.md` status open -> done; PLAN.md row N4 open -> done. Next in the N4 stack: #40 -> #48 -> #42, each retargeted to `main` after the previous merge.
+- N4 - XMem memory mapping integration (#33) is done: Blackwall-xs/blackwall-core#29 merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06. CI green (4 jobs), ctest 33/33 on `6f543f5`, 30 consecutive `test_xmem_mapping` runs with 0 failures, gates G1-G3 PASS. Task file `docs/tasks/core/N04-xmem-memory-mapping.md` status open -> done; PLAN.md row N4 open -> done. Next in the N4 stack: #40 -> #48 -> #42, each retargeted to `main` after the previous merge.
 
 ## 2026-12-05 - documentation and ADR audit
 
@@ -236,7 +236,7 @@ the same PR that produced it. Dated entries, newest first.
 - Tasks: E1-E6 study tasks defined with GitHub issues #10-#15, all task
   files linked via PR #16. E1 in-progress; E2-E6 ready.
 - Team: MarcosJava24 added as third maintainer (PR #8).
-- Core repo: `Blackwall-6/blackwall-core` created (C++20/CMake, GPL-3.0-or-later).
+- Core repo: `Blackwall-xs/blackwall-core` created (C++20/CMake, GPL-3.0-or-later).
 
 ## 2026-12-03 - governance and language
 
@@ -248,7 +248,7 @@ the same PR that produced it. Dated entries, newest first.
 
 ## 2026-12-02 - foundation
 
-- Org `Blackwall-6` created; this repo is its first.
+- Org `Blackwall-xs` created; this repo is its first.
 - Language decision made: C++ is the default core language, adapted from the
   existing C++ codebase ScarlettX (ADR 0001, 2026-12-03), reversing the
   2026-12-02 "Rust by default" decision recorded in
@@ -259,7 +259,7 @@ the same PR that produced it. Dated entries, newest first.
   (`list`, `claim`, `update`, `release`).
 - Licence: GPL-3.0-or-later, org-wide, so any future derivation from the
   XCL ecosystem is compliant from day one.
-- Task board: [github.com/orgs/Blackwall-6/projects/1](https://github.com/orgs/Blackwall-6/projects/1).
+- Task board: [github.com/orgs/Blackwall-xs/projects/1](https://github.com/orgs/Blackwall-xs/projects/1).
 - Branch protection on `main` is not enforceable on GitHub (private repo,
   org free plan); the rule is review-only until the org upgrades to GitHub
   Pro.

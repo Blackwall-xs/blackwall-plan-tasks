@@ -9,11 +9,11 @@ where they conflict.
 ## 0. What this repo is
 
 The private plan and task repo of the Blackwall project,
-`Blackwall-6/blackwall-plan-tasks`: an experimental Xbox Series X|S (GDK)
+`Blackwall-xs/blackwall-plan-tasks`: an experimental Xbox Series X|S (GDK)
 title runner for Windows x64, built clean-room. It holds the plan, task files,
 specs, ADRs and the task tooling. The runner code lives in
-`Blackwall-6/blackwall-core`, and the public site in
-`Blackwall-6/blackwall-site`; no code lives here.
+`Blackwall-xs/blackwall-core`, and the public site in
+`Blackwall-xs/blackwall-site`; no code lives here.
 
 The language decision is made and recorded:
 [`docs/language-choice-rust-vs-cpp.md`](docs/language-choice-rust-vs-cpp.md)
@@ -50,7 +50,7 @@ Scope and live state are deliberately split (the "two halves"):
 
 A task is claimable when its issue has the `ready` label, no assignee and no
 open blocker. The board is
-[github.com/orgs/Blackwall-6/projects/1](https://github.com/orgs/Blackwall-6/projects/1).
+[github.com/orgs/Blackwall-xs/projects/1](https://github.com/orgs/Blackwall-xs/projects/1).
 Claim it before writing anything:
 
 ```

@@ -28,7 +28,7 @@ letter (`V03a-...` for `V3a`).
 
 ## Tasks owned by the core repo
 
-`Blackwall-6/blackwall-core` owns its own Phase B to E task list: the phase
+`Blackwall-xs/blackwall-core` owns its own Phase B to E task list: the phase
 checklist in its `docs/AAA_READINESS.md` and the issues `#13` to `#26` there.
 Those tasks have no file here, are not claimed through
 [`tools/task.ps1`](../../tools/task.ps1), and take their scope, live state and
@@ -91,7 +91,7 @@ number counts: a `#` anywhere else in a title is prose (`C#`).
 
 ## Board states
 
-The [board](https://github.com/orgs/Blackwall-6/projects/1) has five states,
+The [board](https://github.com/orgs/Blackwall-xs/projects/1) has five states,
 and the issue label decides which one. This table is the only copy of the
 mapping; the other docs link here.
 
@@ -111,7 +111,7 @@ flow label, the strongest wins in the order `needs-maintainer`, `blocked`,
 `in-progress`, `ready`. A closed issue is `Done` whatever its labels said, so
 the flow labels (`ready`, `in-progress`, `blocked`, `needs-maintainer`,
 `needs-info`) come off when it closes. The project is org-level and holds items
-from this repo and from `Blackwall-6/blackwall-core`; the Repository column says
+from this repo and from `Blackwall-xs/blackwall-core`; the Repository column says
 which.
 
 ## Changing a task's scope

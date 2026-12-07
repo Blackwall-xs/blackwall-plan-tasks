@@ -13,7 +13,7 @@ Each conclusion below carries an explicit evidence level:
 | Level | Meaning |
 | :--- | :--- |
 | **A** | Directly verified by repeatable tooling or host OS execution on an x64 Windows environment (e.g., PE COFF specification + `dumpbin` output structure, host loader probe). |
-| **B** | Derived from public Microsoft GDK / Windows SDK / PE-COFF documentation and corroborated against clean-room runner architecture (`Blackwall-6/blackwall-core`). |
+| **B** | Derived from public Microsoft GDK / Windows SDK / PE-COFF documentation and corroborated against clean-room runner architecture (`Blackwall-xs/blackwall-core`). |
 | **C** | Working hypothesis requiring runtime confirmation during Stage 2 proofs of concept or Stage 3 title bring-up. |
 
 ---

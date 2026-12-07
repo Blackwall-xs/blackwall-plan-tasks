@@ -44,7 +44,7 @@ Build the benchmark harness for stage 4 fidelity and reach. Measures frame time,
 ## Outcome
 
 Delivered and merged into `blackwall-core` `main` via
-[PR #56](https://github.com/Blackwall-6/blackwall-core/pull/56)
+[PR #56](https://github.com/Blackwall-xs/blackwall-core/pull/56)
 ("feat(bench): M1 benchmark harness (frame time, page ops, copies, adapters)",
 merge commit `c69bbf6`, merged 2026-12-06T19:16:31Z). Class B: a new library
 module, a new test suite and a new tool (`blackwall_bench`); no existing

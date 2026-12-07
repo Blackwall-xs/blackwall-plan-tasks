@@ -23,7 +23,7 @@ without breaking `main`. The task system details live in
 1. **Read the rules.** Read [`AGENTS.md`](AGENTS.md) and this file. If you
    use an AI agent, tell it to read both first.
 2. **Find a free task.** Run `pwsh tools/task.ps1 list`, or look at the
-   [task board](https://github.com/orgs/Blackwall-6/projects/1). A free task has the `ready` label, no assignee and no
+   [task board](https://github.com/orgs/Blackwall-xs/projects/1). A free task has the `ready` label, no assignee and no
    open blocker, and sits in the board's `Ready` column.
 3. **Claim it before you write anything.**
 
