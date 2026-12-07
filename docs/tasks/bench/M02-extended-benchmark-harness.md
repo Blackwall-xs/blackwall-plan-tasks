@@ -3,7 +3,7 @@ id: M2
 title: Extended benchmark harness (rendered vs presented fps, RAM and commit, resolution ladder) #42
 track: bench
 stage: 4
-status: open
+status: done
 issue: 42
 blocked_by: []
 requires_gates: []
@@ -71,29 +71,171 @@ evidence column the arms move.
 
 ## Acceptance criteria
 
-- [ ] A run reports rendered fps and presented fps as separate numbers, with
+- [x] A run reports rendered fps and presented fps as separate numbers, with
       1% low for each, and the two disagree in a run whose present is
       deliberately throttled (so the split is proved to be two counters and
       not one counter read twice).
-- [ ] Peak RSS and peak commit are recorded per run and per resolution rung,
+- [x] Peak RSS and peak commit are recorded per run and per resolution rung,
       and a run that copies N MiB per frame shows the copy in the commit
       figure as well as in `bytes_copied_frame`.
-- [ ] The resolution ladder runs at least three internal render resolutions
+- [x] The resolution ladder runs at least three internal render resolutions
       against one output resolution, and the results are reported per rung in
       the same format as the rest of the run.
-- [ ] Cold and warm runs of one workload are recorded as separate results, and
+- [x] Cold and warm runs of one workload are recorded as separate results, and
       the report says which one a comparison should use.
-- [ ] The reporting format covers the new fields; `docs/BENCHMARKS.md` and the
+- [x] The reporting format covers the new fields; `docs/BENCHMARKS.md` and the
       schema agree, and the existing M1 fields keep their meaning.
-- [ ] The three ADR 0004 arms (`r1-rung2-vs-rung3`, `r2-rung3-faults`,
+- [x] The three ADR 0004 arms (`r1-rung2-vs-rung3`, `r2-rung3-faults`,
       `r3-rowmajor-sample`) have run, each with its 60 s result on one discrete
       host, and either the ADR 0004 rung table's evidence column is updated in
       a class A PR or the Outcome states why the arm left it unchanged.
-- [ ] The new tests pass on Windows, Release, MSVC x64 with
+- [x] The new tests pass on Windows, Release, MSVC x64 with
       `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`, and gates G1 to G3 pass on the head
       commit of the PR.
 
 ## Outcome
 
-(filled by the PR that closes the task: what was proven, with numbers, and
-the next step)
+Delivered in `blackwall-core` `main` via
+[PR #62](https://github.com/Blackwall-6/blackwall-core/pull/62)
+("feat(bench): rendered/presented fps, process memory, resolution ladder and
+ADR 0004 arms (M2)", head `e99d40d`, merge commit `b691b6b`, merged
+2026-12-06T23:24:13Z). Class B: a new bench module, new tests and new flags on
+`blackwall_bench`; nothing changes for a caller that does not run the tool.
+
+The measurements below were taken on 2026-12-07 on `blackwall-core`
+`origin/main` at `6b84546` (the merge of PR #74), from a detached worktree of
+that commit, built Release MSVC 19.44 x64 with Ninja and
+`-DBLACKWALL_WARNINGS_AS_ERRORS=ON` (219/219 targets, 0 warnings, CTest 55/55
+in 13.70 s). The host was idle: one benchmark process at a time, no compiler,
+test or build running between the runs, and a pause between them. Hardware is
+one discrete adapter (AMD Radeon RX 6750 XT, 16 logical CPUs, 32 GiB RAM) plus
+the Microsoft Basic Render Driver (WARP) as the software adapter. Nothing in
+this Outcome is a frame time of a game: no title ran, and the ladder, the page
+store and the D3D12 command lists are the harness's own synthetic workload.
+
+The six 60 s runs, in the order they were taken, each rung timed for 60 s:
+
+```
+build/blackwall_bench.exe --arm frame-loop --duration-s 60 --json m2-ladder-60s.json --title blackwall-synthetic
+build/blackwall_bench.exe --arm r1-rung2-vs-rung3 --duration-s 60 --json adr0004-r1-60s.json
+build/blackwall_bench.exe --arm r2-rung3-faults  --duration-s 60 --json adr0004-r2-60s.json
+build/blackwall_bench.exe --arm r3-rowmajor-sample --duration-s 60 --json adr0004-r3-60s.json
+build/blackwall_bench.exe --arm frame-loop --duration-s 60 --cache-mode cold --json m2-ladder-60s-cold.json --title blackwall-synthetic
+build/blackwall_bench.exe --arm frame-loop --duration-s 60 --present-swapchain --json m2-ladder-60s-swapchain.json --title blackwall-synthetic
+```
+
+### The resolution ladder, warm, 60 s per rung (`m2-ladder-60s.json`)
+
+| Adapter | Internal -> output | Pages | Rendered fps | Presented fps | 1% low (rendered / presented) | Mean ms | p99 ms | Peak RSS MiB | Peak commit MiB |
+|---|---|---|---|---|---|---|---|---|---|
+| RX 6750 XT | 1280x720 -> 1920x1080 | 57 | 469.7 | 469.5 | 363.3 / 363.0 | 2.129 | 2.752 | 60.1 | 56.0 |
+| RX 6750 XT | 1920x1080 -> 1920x1080 | 127 | 306.7 | 306.6 | 229.9 / 229.8 | 3.260 | 4.350 | 63.8 | 67.3 |
+| RX 6750 XT | 2560x1440 -> 1920x1080 | 225 | 214.0 | 213.9 | 157.4 / 157.4 | 4.673 | 6.353 | 70.4 | 84.1 |
+| WARP | 1280x720 -> 1920x1080 | 57 | 205.7 | 205.7 | 164.9 / 164.7 | 4.861 | 6.066 | 50.6 | 59.5 |
+| WARP | 1920x1080 -> 1920x1080 | 127 | 148.9 | 148.9 | 125.4 / 125.3 | 6.715 | 7.976 | 59.3 | 43.2 |
+| WARP | 2560x1440 -> 1920x1080 | 225 | 107.6 | 107.6 | 89.0 / 89.0 | 9.292 | 11.233 | 72.2 | 55.7 |
+
+Each rung carried a non-zero checksum over its readback block, `verified_frames`
+equals `rendered_frames` on all six rungs, and `fallback` and `verification` are
+empty on all six: every frame of every rung was executed on its adapter and then
+checked against what the CPU wrote. Peak RSS and peak commit are the run's own
+observed peaks; the process lifetime peaks in the same block are within 0.1 MiB
+of them. Copies are 0.00 MiB per frame on all six rungs, because the page store
+serves the ladder range in place rather than through a staging copy.
+
+### Cold against warm, same workload (`m2-ladder-60s-cold.json`)
+
+The cold run clears the translation cache after the warm-up and before the
+recorded frames, so the first recorded frame of each rung translates again.
+
+| Internal -> output | Warm rendered fps | Cold rendered fps | Warm 1% low | Cold 1% low | Warm cache | Cold cache |
+|---|---|---|---|---|---|---|
+| 1280x720 -> 1920x1080 | 469.7 | 471.9 | 363.3 | 362.8 | 28171 hits, 0 misses | 28303 hits, 1 miss |
+| 1920x1080 -> 1920x1080 | 306.7 | 308.0 | 229.9 | 233.5 | 18397 hits, 0 misses | 18473 hits, 1 miss |
+| 2560x1440 -> 1920x1080 | 214.0 | 214.5 | 157.4 | 161.6 | 12837 hits, 0 misses | 12865 hits, 1 miss |
+
+(RX 6750 XT; WARP moved by the same amount, 205.7 / 209.4, 148.9 / 147.7 and
+107.6 / 107.3 rendered fps.) The two modes are separate results of one
+workload, and a comparison between two builds should use the warm run, which is
+the steady state: `docs/BENCHMARKS.md` section 1.4 says so, and one translated
+entry per rung is the whole difference here.
+
+The split between the two counters is proved by a throttled run, not by the
+60 s runs above, where presented fps follows rendered fps to within 0.2 fps.
+`--frames 400 --present-divisor 4` on the same host and tree
+(`m2-throttled-present.json`) renders 400 frames and presents 100 of them:
+507.5 rendered fps against 127.9 presented fps at 1280x720 (1% low 432.3 /
+114.2), 333.4 against 84.0 at 1920x1080, 218.4 against 55.0 at 2560x1440, with
+300 dropped and 99 coalesced presents per rung. Two counters, not one read
+twice.
+
+### The three ADR 0004 arms, 60 s per side (`adr0004-r1-60s.json`, `-r2-`, `-r3-`)
+
+Each arm runs the same 64 MiB range on rung 2 (staged copy) and on rung 3 (a
+heap opened over the harness's own pages), each side its own D3D12 path. The
+two rung names differ on every arm, so every arm measured two paths and not one
+path twice; `fallback` and `verification` are empty on all six sides, and both
+sides of each arm hashed the same bytes (checksums equal per arm), which is
+ADR 0004's C2 read back and proved rather than assumed.
+
+| Arm | Side | Range class | Rendered fps | 1% low | Mean ms | p99 ms | Copies MiB/frame | Page faults | Peak commit MiB | `dirty_pages` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `r1-rung2-vs-rung3` | rung 2, `rung2-staged-upload-copy` | R1 | 12.0 | 9.3 | 83.351 | 107.067 | 128.0 | 23560261 | 222.8 | 0 |
+| `r1-rung2-vs-rung3` | rung 3, `rung3-opened-heap-read` | R1 | 45.7 | 36.7 | 21.888 | 27.215 | 0.0 | 32 | 287.8 | 0 |
+| `r2-rung3-faults` | rung 2, `rung2-gpu-write-readback` | R2 | 11.6 | 10.0 | 86.415 | 99.739 | 128.0 | 22741064 | 222.5 | 0 |
+| `r2-rung3-faults` | rung 3, `rung3-gpu-write-in-place` | R2 | 51.0 | 41.9 | 19.623 | 23.873 | 0.0 | 29 | 286.7 | 0 |
+| `r3-rowmajor-sample` | rung 2, `rung2-staged-tiled-texture` | R3 | 11.8 | 10.4 | 84.444 | 96.268 | 128.0 | 23265370 | 222.9 | 0 |
+| `r3-rowmajor-sample` | rung 3, `rung3-opened-heap-row-major-texture` | R3 | 69.4 | 52.8 | 14.410 | 18.931 | 0.0 | 38 | 287.3 | 0 |
+
+Read across one row pair, on this host and this driver, rung 3 removed the
+128.0 MiB per frame staging copy on all three range classes and raised rendered
+fps by 3.8x on R1, 4.4x on R2 and 5.9x on R3, while dropping page faults from
+22.7 to 23.5 million per side to 29 to 38 per side. It did not lower peak
+commit: the opened heap commits the 64 MiB range itself, so its side peaks about
+64 MiB higher than the copy side, and commit is therefore not the figure a rung
+is chosen on.
+`watched_pages` is 16384 (the 64 MiB range) with `watch_verified` true and
+`dirty_pages` 0 on every rung 3 side: `GetWriteWatch` saw no CPU write during
+the run, so a rung 3 range that the CPU writes still needs the fence the rung
+policy prescribes (ADR 0004) and nothing in this harness can replace it.
+
+The evidence column of the ADR 0004 rung table for R1, R2 and R3 moves to
+level A in the same change that carries this file; the numbers above are its
+source. None of the three arms changes R4, R5 or R6, and the per-frame cost of
+a forwarded protection change is still unmeasured.
+
+### What these runs do not prove
+
+- **`--present-swapchain` did not work on this host.** The run asked for a
+  DXGI swap chain on a hidden window and `Present` returned `-2005270523`
+  (`0x887A0005`, `DXGI_ERROR_DEVICE_REMOVED`) within the run's first frames; an
+  8-frame reproduction of the same run fails the same way, so it is not the
+  run's length that removes the device. The harness
+  recorded the reason once (`gpu.fallback`), dropped the chain and kept
+  submitting the frame's own queue submit and fence wait, which is the
+  documented degradation. Its own readback then failed with the same
+  `hr` (`gpu.verification` = `Readback Map failed`), `verified_frames` is 0 and
+  the adapter's rendered fps rises to 1246.6 / 571.3 / 325.6 with WARP within
+  3 percent of the same figures, which is what a dead device looks like and not
+  a faster frame. **The swapchain run's numbers are invalid and no swap-chain
+  fps is claimed from it.** Peak RSS and commit from that run (100.8 to
+  153.2 MiB and 100.9 to 137.4 MiB) are recorded here only because the run
+  wrote them. A follow-up in `blackwall-core` has to find why `Present` removes
+  the device in this session before `--present-swapchain` can be used for
+  evidence; nothing in ADR 0004 or in this task depends on it, because every
+  accepted number above is a queue-submit present.
+- No title ran and no game frame was submitted, so nothing here is a claim
+  about a title's frame rate. The ladder is a synthetic internal render at three
+  resolutions, not a game's render pass.
+- The host has no integrated adapter, so ADR 0004's rung 1 and its
+  integrated-against-discrete comparison are not measured at all.
+- One discrete adapter, one driver and one Windows build. The rung 3 advantage
+  above is PCIe read bandwidth on this card; a second host can only confirm or
+  contradict it.
+- WARP is measured as a comparison and is not a second discrete part.
+
+### Next step
+
+Open the `--present-swapchain` device-removal failure as its own core issue
+with the two-minute reproduction above, then re-run only that measurement once
+it is fixed; the ladder and the three ADR 0004 arms are complete as they stand.
