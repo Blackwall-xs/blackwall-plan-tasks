@@ -25,11 +25,14 @@ the same PR that produced it. Dated entries, newest first.
   XT plus WARP; 16 logical CPUs, 32 GiB RAM; one benchmark process at a time,
   no build running). RX 6750 XT, internal -> 1920x1080 output: 1280x720
   **469.7 rendered / 469.5 presented fps**, 1% low 363.3 / 363.0, mean 2.129 ms,
-  p99 2.752 ms, peak RSS 60.1 MiB, peak commit 56.0 MiB; 1920x1080 **306.7 /
-  306.6 fps**, 1% low 229.9 / 229.8, mean 3.260 ms, p99 4.350 ms, RSS 63.8 MiB,
-  commit 67.3 MiB; 2560x1440 **214.0 / 213.9 fps**, 1% low 157.4 / 157.4, mean
-  4.673 ms, p99 6.353 ms, RSS 70.4 MiB, commit 84.1 MiB. WARP on the same
-  rungs: 205.7 / 148.9 / 107.6 rendered fps. Every rung's readback checksum is
+  p99 2.752 ms, rung-observed peak RSS 60.1 MiB, rung-observed peak commit
+  56.0 MiB; 1920x1080 **306.7 / 306.6 fps**, 1% low 229.9 / 229.8, mean
+  3.260 ms, p99 4.350 ms, RSS 63.8 MiB, commit 67.3 MiB; 2560x1440 **214.0 /
+  213.9 fps**, 1% low 157.4 / 157.4, mean 4.673 ms, p99 6.353 ms, RSS 70.4 MiB,
+  commit 84.1 MiB (all three pairs are `observed_peak_rss_bytes` /
+  `observed_peak_commit_bytes`, the maxima sampled while the rung was timed, not
+  the process lifetime peaks). WARP on the same rungs: 205.7 / 148.9 / 107.6
+  rendered fps. Every rung's readback checksum is
   non-zero and `verified_frames` equals `rendered_frames`, so each frame was
   executed on its adapter and then checked. The synthetic workload copies 0
   bytes per frame on all six rungs.

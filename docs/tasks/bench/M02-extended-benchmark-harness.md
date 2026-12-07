@@ -126,7 +126,7 @@ build/blackwall_bench.exe --arm frame-loop --duration-s 60 --present-swapchain -
 
 ### The resolution ladder, warm, 60 s per rung (`m2-ladder-60s.json`)
 
-| Adapter | Internal -> output | Pages | Rendered fps | Presented fps | 1% low (rendered / presented) | Mean ms | p99 ms | Peak RSS MiB | Peak commit MiB |
+| Adapter | Internal -> output | Pages | Rendered fps | Presented fps | 1% low (rendered / presented) | Mean ms | p99 ms | Observed peak RSS MiB | Observed peak commit MiB |
 |---|---|---|---|---|---|---|---|---|---|
 | RX 6750 XT | 1280x720 -> 1920x1080 | 57 | 469.7 | 469.5 | 363.3 / 363.0 | 2.129 | 2.752 | 60.1 | 56.0 |
 | RX 6750 XT | 1920x1080 -> 1920x1080 | 127 | 306.7 | 306.6 | 229.9 / 229.8 | 3.260 | 4.350 | 63.8 | 67.3 |
@@ -138,10 +138,20 @@ build/blackwall_bench.exe --arm frame-loop --duration-s 60 --present-swapchain -
 Each rung carried a non-zero checksum over its readback block, `verified_frames`
 equals `rendered_frames` on all six rungs, and `fallback` and `verification` are
 empty on all six: every frame of every rung was executed on its adapter and then
-checked against what the CPU wrote. Peak RSS and peak commit are the run's own
-observed peaks; the process lifetime peaks in the same block are within 0.1 MiB
-of them. Copies are 0.00 MiB per frame on all six rungs, because the page store
-serves the ladder range in place rather than through a staging copy.
+checked against what the CPU wrote. The two memory columns are the rung's own
+`observed_peak_rss_bytes` and `observed_peak_commit_bytes`, the maxima this run
+sampled while that rung was timed. They are not the process lifetime counters,
+which sit in the same block as `peak_rss_bytes` and `peak_commit_bytes` (read
+from `PeakWorkingSetSize` and `PeakPagefileUsage`): a lifetime peak never falls
+from one rung to the next, so inside one multi-rung process it reads higher
+than the rung it is quoted beside. Here that gap is up to 20.7 MiB on RSS
+(WARP rung 1: 50.6 MiB observed against 71.3 MiB lifetime) and up to 41.0 MiB
+on commit (WARP rung 2: 43.2 MiB observed against 84.2 MiB lifetime). The three
+discrete rungs run first and stay within 0.9 MiB on RSS and 0.04 MiB on commit
+of their own lifetime peaks; the WARP rungs that follow inherit the discrete
+high-water marks instead. Copies are 0.00 MiB per frame on all six rungs,
+because the page store serves the ladder range in place rather than through a
+staging copy.
 
 ### Cold against warm, same workload (`m2-ladder-60s-cold.json`)
 
@@ -192,8 +202,10 @@ Read across one row pair, on this host and this driver, rung 3 removed the
 fps by 3.8x on R1, 4.4x on R2 and 5.9x on R3, while dropping page faults from
 22.7 to 23.5 million per side to 29 to 38 per side. It did not lower peak
 commit: the opened heap commits the 64 MiB range itself, so its side peaks about
-64 MiB higher than the copy side, and commit is therefore not the figure a rung
-is chosen on.
+64 MiB higher (the `Peak commit MiB` column above is `peak_commit_bytes`, the
+process lifetime peak commit: 286.7 to 287.8 MiB on the rung 3 sides against
+222.5 to 222.9 MiB on the rung 2 sides), and commit is therefore not the figure
+a rung is chosen on.
 `watched_pages` is 16384 (the 64 MiB range) with `watch_verified` true and
 `dirty_pages` 0 on every rung 3 side: `GetWriteWatch` saw no CPU write during
 the run, so a rung 3 range that the CPU writes still needs the fence the rung
@@ -218,11 +230,11 @@ a forwarded protection change is still unmeasured.
   the adapter's rendered fps rises to 1246.6 / 571.3 / 325.6 with WARP within
   3 percent of the same figures, which is what a dead device looks like and not
   a faster frame. **The swapchain run's numbers are invalid and no swap-chain
-  fps is claimed from it.** Peak RSS and commit from that run (100.8 to
-  153.2 MiB and 100.9 to 137.4 MiB) are recorded here only because the run
-  wrote them. A follow-up in `blackwall-core` has to find why `Present` removes
-  the device in this session before `--present-swapchain` can be used for
-  evidence; nothing in ADR 0004 or in this task depends on it, because every
+  fps is claimed from it.** Process lifetime peak RSS and commit from that run
+  (100.8 to 153.2 MiB and 100.9 to 137.4 MiB) are recorded here only because
+  the run wrote them. A follow-up in `blackwall-core` has to find why `Present`
+  removes the device in this session before `--present-swapchain` can be used
+  for evidence; nothing in ADR 0004 or in this task depends on it, because every
   accepted number above is a queue-submit present.
 - No title ran and no game frame was submitted, so nothing here is a claim
   about a title's frame rate. The ladder is a synthetic internal render at three

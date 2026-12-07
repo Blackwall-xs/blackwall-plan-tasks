@@ -168,8 +168,10 @@ What these runs prove, and what they do not:
   present, so rung 1 is unmeasured. The ranges are the harness's own 64 MiB
   buffer or texture, not a title's ranges. R4, R5 and R6 are untouched. Peak
   commit does not fall with rung 3: the opened heap commits the range itself,
-  so its side peaks about 64 MiB higher (286.5 to 287.7 MiB against 222.5 to
-  222.9 MiB), and commit is not the figure a rung is chosen on.
+  so its side peaks about 64 MiB higher: `peak_commit_bytes`, the process
+  lifetime peak commit the table's `Peak commit MiB` column quotes, is 286.7 to
+  287.8 MiB on the rung 3 sides against 222.5 to 222.9 MiB on the rung 2 sides
+  across the three arms, and commit is not the figure a rung is chosen on.
 
 ### The predicate for rung 3
 
