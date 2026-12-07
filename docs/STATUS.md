@@ -3,6 +3,77 @@
 The current measured state. A number that changes this state goes here in
 the same PR that produced it. Dated entries, newest first.
 
+## 2026-12-07 - core reaches 100.0%, and the M2 60 s baseline measured
+
+- **Core baseline.** `blackwall-core` `origin/main` at `6b84546` (the merge of
+  PR #74, `CORE-E3` `#26`) built from a detached worktree of that commit:
+  Release MSVC 19.44 x64 with Ninja and
+  `-DBLACKWALL_WARNINGS_AS_ERRORS=ON`, 219/219 targets, 0 warnings, CTest
+  55/55 in 13.70 s. The core's own `docs/AAA_READINESS.md` at that commit
+  reports **100.0%** overall, with Phases A to E each at 100% and a 55/55 test
+  baseline. Every core phase issue `#14` to `#26` (`B4` to `B6`, `C1` to `C3`,
+  `D1` to `D4`, `CORE-E1` to `CORE-E3`) is closed, and so is PR #71 (the PE
+  mapper bounds fix aimed at `#38`). `#38` itself stays open as an unverified
+  warning, exactly as the 2026-12-06 entry left it: the `0xC0000409` fail-fast
+  did not reproduce and nothing on this host can catch it where it fires.
+- **M2 harness merged.** `blackwall-core` PR #62 (`b691b6b`) adds rendered and
+  presented fps with 1% low for each, peak RSS and peak commit per run and per
+  rung, a resolution ladder, cold and warm runs as separate results, and the
+  three ADR 0004 arms the M1 harness declared unrun. Reporting schema stays
+  `blackwall.bench.title/1` and `docs/BENCHMARKS.md` documents every new field.
+- **Ladder, 60 s per rung, warm, idle host** (one discrete AMD Radeon RX 6750
+  XT plus WARP; 16 logical CPUs, 32 GiB RAM; one benchmark process at a time,
+  no build running). RX 6750 XT, internal -> 1920x1080 output: 1280x720
+  **469.7 rendered / 469.5 presented fps**, 1% low 363.3 / 363.0, mean 2.129 ms,
+  p99 2.752 ms, rung-observed peak RSS 60.1 MiB, rung-observed peak commit
+  56.0 MiB; 1920x1080 **306.7 / 306.6 fps**, 1% low 229.9 / 229.8, mean
+  3.260 ms, p99 4.350 ms, RSS 63.8 MiB, commit 67.3 MiB; 2560x1440 **214.0 /
+  213.9 fps**, 1% low 157.4 / 157.4, mean 4.673 ms, p99 6.353 ms, RSS 70.4 MiB,
+  commit 84.1 MiB (all three pairs are `observed_peak_rss_bytes` /
+  `observed_peak_commit_bytes`, the maxima sampled while the rung was timed, not
+  the process lifetime peaks). WARP on the same rungs: 205.7 / 148.9 / 107.6
+  rendered fps. Every rung's readback checksum is
+  non-zero and `verified_frames` equals `rendered_frames`, so each frame was
+  executed on its adapter and then checked. The synthetic workload copies 0
+  bytes per frame on all six rungs.
+- **Cold against warm** (same workload, translation cache cleared before the
+  recorded frames): RX 6750 XT rendered fps 471.9 / 308.0 / 214.5 against warm
+  469.7 / 306.7 / 214.0, with 1 cache miss against 0 per rung. A comparison
+  between two builds should use the warm run; `docs/BENCHMARKS.md` section 1.4
+  says so.
+- **The two counters are proved separate** by `--frames 400 --present-divisor
+  4`: 507.5 rendered against 127.9 presented fps at 1280x720 (1% low 432.3 /
+  114.2), with 400 rendered frames, 100 presents, 300 dropped and 99
+  coalesced. The 60 s runs alone would not show it, because there presented fps
+  follows rendered fps to within 0.2 fps.
+- **ADR 0004 arms, 60 s per side**, same host, each side its own D3D12 path and
+  both sides hashing the same bytes (C2 read back): `r1-rung2-vs-rung3` **45.7
+  against 12.0 rendered fps**, 0 against 128.0 MiB copied per frame, 32 against
+  23,560,261 page faults; `r2-rung3-faults` **51.0 against 11.6 fps**, 0 against
+  128.0 MiB copied, 29 against 22,741,064 faults and no readback stall;
+  `r3-rowmajor-sample` **69.4 against 11.8 fps**, 14.410 against 84.444 ms mean,
+  0 against 128.0 MiB copied, 38 against 23,265,370 faults. Each rung 3 side
+  reports `watched_pages` 16384 with `watch_verified` true and `dirty_pages` 0,
+  so `GetWriteWatch` never reports a GPU write and the fence between a GPU
+  write and a CPU read stays required. R1, R2 and R3 in the ADR 0004 rung table
+  move to evidence level A on this host; R4, R5 and R6 do not move, and
+  residency and trim of an opened heap and the cost of a forwarded protection
+  change are still unmeasured.
+- **`--present-swapchain` failed on this host and its run is not evidence.**
+  `Present` on the DXGI swap chain returned `-2005270523` (`0x887A0005`,
+  `DXGI_ERROR_DEVICE_REMOVED`) within the run's first frames, so the harness
+  recorded the reason, dropped the chain and kept its queue-submit presents;
+  the readback then failed with the same `hr`, `verified_frames` is 0, and the
+  adapter's fps rises to 1246.6 / 571.3 / 325.6 with WARP within 3 percent of
+  the same figures, which is what a dead device looks like. No swap-chain fps
+  is claimed from that run. The failure is a `blackwall-core` follow-up: every
+  number recorded above is a queue-submit present.
+- **Plan.** This PR closes M2 (`#42`), ticks its acceptance criteria, records
+  the measurements above in its Outcome, adds the ADR 0004 evidence, and moves
+  the `PLAN.md` row to `done`. `tools/task.ps1 sync-board` has not been run for
+  the label change: it moves the board after the merge, as `AGENTS.md` section
+  7 describes.
+
 ## 2026-12-06 - M1 baseline re-measured, C1/B3 landed, plan and board synced
 
 - **Core baseline.** `blackwall-core` `origin/main` at `35eaaf5` (the merge of

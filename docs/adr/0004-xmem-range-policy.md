@@ -69,9 +69,9 @@ XMemRung SelectXMemRung(const XMemRangeDescriptor& range,
 
 | Range class | What it covers | Rung | Evidence | The measurement that would change it |
 |---|---|---|---|---|
-| **R1, GPU read once** | command buffers, constant data, index and vertex data written once and read by the GPU | 3 when `CanOpenExistingHeap` holds, else 2 | **C** for the choice, **A** for the open cost | M1, arm `r1-rung2-vs-rung3`: the same 64 MiB R1 range on both rungs, 60 s each, on the same discrete host; promote if rung 3 lowers frame time or the copied bytes without raising faults |
-| **R2, CPU and GPU both touch** | frame data, world stream, dynamic buffers, anything the title reads after the GPU writes | 3 when `CanOpenExistingHeap` holds, else 2 | **C** for the choice, **A** for the copy rung 2 takes | M1, arm `r2-rung3-faults`: 60 s of a frame that writes on the GPU and reads on the CPU; on a discrete adapter the copy stays until the arm shows rung 3 with no readback fault and no stall |
-| **R3, texture** | sampled textures, including any tiled or swizzled layout | 2. 3 only for a `ROW_MAJOR` sampled texture, and only after the arm below | **A** for the layout refusal, **C** for the choice | M1, arm `r3-rowmajor-sample`: 60 s of a frame sampling one 64 MiB `ROW_MAJOR` texture; promote R3 to rung 3 only if sampling cost does not rise |
+| **R1, GPU read once** | command buffers, constant data, index and vertex data written once and read by the GPU | 3 when `CanOpenExistingHeap` holds, else 2 | **A** for the choice and for the open cost, from the 60 s arm below; one discrete host | the arm `r1-rung2-vs-rung3` has run: 45.7 against 12.0 rendered fps, 0 against 128.0 MiB copied per frame, 32 against 23,560,261 page faults. A second discrete host, or the same arm on an integrated adapter, is what could contradict it |
+| **R2, CPU and GPU both touch** | frame data, world stream, dynamic buffers, anything the title reads after the GPU writes | 3 when `CanOpenExistingHeap` holds, else 2 | **A** for the choice and for the copy rung 2 takes, from the 60 s arm below; one discrete host | the arm `r2-rung3-faults` has run: 51.0 against 11.6 rendered fps, 0 against 128.0 MiB copied per frame, 29 against 22,741,064 page faults and no readback stall. Trim and eviction of the opened heap are still unmeasured |
+| **R3, texture** | sampled textures, including any tiled or swizzled layout | 2. 3 only for a `ROW_MAJOR` sampled texture, and only after the arm below | **A** for the layout refusal, **A** for the choice on a `ROW_MAJOR` texture from the 60 s arm below; one discrete host | the arm `r3-rowmajor-sample` has run: 69.4 against 11.8 rendered fps and 14.410 against 84.444 ms mean, so sampling cost fell rather than rose. A tiled texture is still refused by P5, and no run changes that |
 | **R4, render target and depth** | any range with an RTV, a DSV or a UAV the GPU writes | 2 | **B**, from the documented system-memory-only limit of the opened heap | none planned: the rung cannot hold VRAM, so no measurement can promote it |
 | **R5, protection or commit changes** | ranges the title protects, decommits or frees while the runner holds them | 2 when the change is per frame; 3 when the changes per run stay under `kProtectionChangeBudget` | **A** for the teardown cost, **C** for the budget | the per-frame cost of a forwarded protection change, which no run has taken. No arm covers it: M1 names `r1-rung2-vs-rung3`, `r2-rung3-faults` and `r3-rowmajor-sample`, and none of the three forwards a protection change. Promote a per-frame class to 3 only after a protection-change run exists and its per-change cost falls under one frame's budget |
 | **R6, everything else** | a range that is not R1 to R5: no class above claims it, whether or not it passes `CanOpenExistingHeap` | 4 | **A**, from the probe rows that were refused | a probe row that opens the failing case, which is how each refusal stops being a refusal |
@@ -119,6 +119,59 @@ Two rules hold the table together:
 `kProtectionChangeBudget` is fixed at 1 change per range per second of
 runtime, so a range that changes protection per frame never reaches rung 3. The
 number is a starting point, not a measurement, and the row says so.
+
+### The arms, measured on a discrete host (2026-12-07)
+
+The three arms the table names were run to completion on 2026-12-07 against
+`blackwall-core` `6b84546`, each side 60 s, one process at a time on an idle
+host: one discrete adapter (AMD Radeon RX 6750 XT), 16 logical CPUs, 32 GiB RAM,
+one Windows build, Release MSVC x64. Each arm runs one 64 MiB range through
+both rungs, each rung as its own D3D12 path, so the two rung names differ on
+every arm and a comparison happened rather than one path being measured twice.
+Both sides of every arm hashed the same bytes, which is C2 read back and
+checked rather than assumed.
+
+| Range class | Side | Path | Rendered fps | 1% low | Mean ms | p99 ms | Copies MiB/frame | Page faults | `dirty_pages` |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | rung 2 | `rung2-staged-upload-copy` | 12.0 | 9.3 | 83.351 | 107.067 | 128.0 | 23560261 | 0 |
+| R1 | rung 3 | `rung3-opened-heap-read` | 45.7 | 36.7 | 21.888 | 27.215 | 0.0 | 32 | 0 |
+| R2 | rung 2 | `rung2-gpu-write-readback` | 11.6 | 10.0 | 86.415 | 99.739 | 128.0 | 22741064 | 0 |
+| R2 | rung 3 | `rung3-gpu-write-in-place` | 51.0 | 41.9 | 19.623 | 23.873 | 0.0 | 29 | 0 |
+| R3 | rung 2 | `rung2-staged-tiled-texture` | 11.8 | 10.4 | 84.444 | 96.268 | 128.0 | 23265370 | 0 |
+| R3 | rung 3 | `rung3-opened-heap-row-major-texture` | 69.4 | 52.8 | 14.410 | 18.931 | 0.0 | 38 | 0 |
+
+What these runs prove, and what they do not:
+
+- **Rung 3 removes the copy and the faults the copy pays.** On the same host,
+  the same range and the same 60 s, rung 3 was 3.8x faster on R1, 4.4x on R2
+  and 5.9x on R3, and it copied nothing where rung 2 copied 128.0 MiB per frame
+  (both directions counted). The copy also pays about 32,768 page faults per
+  frame for its 128 MiB (32,723, 32,721 and 32,722 per frame across the three
+  arms), and the opened-heap side pays 29 to 38 faults for the whole 60 s.
+  The cost model's zero beside rung 2 in the fault row is corrected below.
+- **The opened heap is not write-watch coherent, and these runs prove it.**
+  Each rung 3 side reports `watched_pages` 16384 (the 64 MiB range) with
+  `watch_verified` true and `dirty_pages` 0. `GetWriteWatch` saw no page
+  written, which is right: the CPU wrote none of these ranges while the GPU
+  read them. A `GetWriteWatch` result is therefore not a way to find out what
+  the GPU wrote, and the fence D1 puts between a GPU write and the CPU read is
+  still what R2 coherence rests on when a range takes rung 3. A range the
+  title itself writes stays a range whose CPU-visible bytes are only valid
+  after that fence, and no rung removes the fence.
+- **R3 moves only for `ROW_MAJOR`.** The arm sampled a `ROW_MAJOR` texture,
+  which is the shape P5 admits, and the sampling cost fell instead of rising.
+  A tiled or swizzled texture is still refused at rung 3 by P5; nothing here
+  measured one.
+- **What is still open.** One discrete adapter, one driver, one Windows build:
+  the rung 3 gain above is system memory read over PCIe on this card, and a
+  second host can only confirm or contradict it. No integrated adapter was
+  present, so rung 1 is unmeasured. The ranges are the harness's own 64 MiB
+  buffer or texture, not a title's ranges. R4, R5 and R6 are untouched. Peak
+  commit does not fall with rung 3: the opened heap commits the range itself,
+  so its side peaks about 64 MiB higher: `peak_commit_bytes`, the process
+  lifetime peak commit the table's `Peak commit MiB` column quotes, is 286.7 to
+  287.8 MiB on the rung 3 sides against 222.5 to 222.9 MiB on the rung 2 sides
+  across the three arms, and commit is not the figure a rung is chosen on.
 
 ### The predicate for rung 3
 
@@ -187,8 +240,8 @@ string: the person reading the log needs the clause, not a verdict.
 | Open cost | 0, the plan already exists | 0, one heap created once per adapter | 10.2 to 10.9 ms per 64 MiB on the GPU, 4.1 to 5.7 ms on WARP, 8.2 ms for a 64 MiB `SEC_COMMIT` section, 1.1 ms for a 4 MiB subrange | 0 |
 | Teardown after a protection change | 0 | 0 | 1.06 ms per 64 MiB on the GPU, 42 us on WARP | 0 |
 | Copy bytes per frame | 0 | 2x the bytes touched, up and down, counted in `bytes_copied_frame` | 0 | 0 |
-| Faults per frame | 0 | 0 | unmeasured: residency and trim of an opened heap are not probed, **C**, and no run takes it — see below | 0 |
-| Effective bandwidth | local VRAM | VRAM bandwidth | system memory over PCIe; Microsoft calls `MEMORY_POOL_L0` "not efficient for discrete and NUMA adapter architectures", and the number against rung 2 is unmeasured, **C**: M1's `r1-rung2-vs-rung3` arm, which times the same 64 MiB range on both rungs on one discrete host, is the run that would produce it | 0 |
+| Faults per frame | 0 | about 32,768 for 128 MiB of copy, **A** from the three arms below | 29 to 38 faults for a whole 60 s run, **A** from the three arms below; residency and trim of an opened heap are still unprobed, **C** | 0 |
+| Effective bandwidth | local VRAM | VRAM bandwidth | system memory over PCIe; Microsoft calls `MEMORY_POOL_L0` "not efficient for discrete and NUMA adapter architectures", and the arm `r1-rung2-vs-rung3` measured 45.7 against 12.0 rendered fps for the same 64 MiB range on one discrete host, so on that host rung 3 is the faster side | 0 |
 | Console bandwidth | no | no | no | no |
 
 The last row is a reminder rather than a cost: none of these rungs gives the
@@ -198,19 +251,17 @@ heap console memory.
 
 #### The level-C claims that no run takes yet
 
-This ADR is only as honest as the runs behind its numbers, so the three claims
-below are named as unmeasured, each with the run it waits for. None of the
-three exists today, and each needs a run defined somewhere before it can be
-run:
+This ADR is only as honest as the runs behind its numbers, so the claims below
+are named as unmeasured, each with the run it waits for:
 
-- **Faults per frame on rung 3**, and with it residency and trim of an opened
-  heap. The nearest arm is `r2-rung3-faults`, which counts readback faults over
-  60 s of a frame that writes on the GPU and reads on the CPU, so a page lost
-  to a trim would show up there; it does not trim the heap and it counts no
-  residency, and the frame loop that does run measures frame time, page ops and
-  copied bytes only. Promoting this row needs a run that trims or evicts the
-  opened heap under load and records what the frame does, and M1 has no such
-  arm.
+- **Residency and trim of an opened heap**, and the faults a trim would cost.
+  The arm `r2-rung3-faults` has now run and it counts the faults of 60 s of a
+  frame that writes on the GPU and reads on the CPU: 29 on the rung 3 side
+  against 22,741,064 on the rung 2 side, so nothing in that run lost residency.
+  It does not trim or evict the heap and it counts no residency, and the frame
+  loop measures frame time, page ops, faults and copied bytes only. Promoting
+  this claim needs a run that trims or evicts the opened heap under load and
+  records what the frame does, and no arm does that.
 - **P2 at a 64 KiB aligned offset.** This one is not an M1 arm at all: it is a
   probe row. The existing-heaps probe opens a 4 MiB subrange at a 2 MiB offset
   and records 1.1 ms, and it never asks `OpenExistingHeapFromAddress1` for a
@@ -263,14 +314,14 @@ These parts of N4 stop being per adapter and become per range:
 - Rung 3 is diagnostic-grade by Microsoft's own description and this decision
   treats it that way: it is per range, logged per range, and never the default
   for a range class without a named measurement.
-- Two numbers are still missing and both are named above: the bandwidth of
-  rung 3 against rung 2 on the same discrete host, and the per-frame cost of a
-  forwarded protection change. Until M1 runs the `r1-rung2-vs-rung3` arm and a
-  protection-change run is defined and run, R1, R2, R3 and R5 stay level C and
-  the table is a hypothesis with a test attached to each row. The copy R2 takes
-  on a discrete adapter is not part of that hypothesis — rung 2 is measured and
-  its bytes are counted — and what R2 waits for is the arm that says the copy
-  can stop.
+- R1, R2 and R3 are measured on one discrete host now (the section above) and
+  their rows read level A for that reason; the copy R2 takes on a discrete
+  adapter is measured, and the arm says it can stop where the predicate holds.
+  Two numbers are still missing: the per-frame cost of a forwarded protection
+  change, which no run takes and which keeps R5 at level C, and residency and
+  trim of an opened heap under a trim, which keeps that one cost-model cell at
+  level C. A second discrete host and an integrated host would turn the three
+  level-A rows into a general result, and one host cannot do it.
 - P7 as amended corrects a clause that contradicted the table it belongs to;
   it opens no rung and adds no class. R4 still takes rung 2, R2 still takes
   rung 3 where the predicate holds, and the difference is that an R2 range now
