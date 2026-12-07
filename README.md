@@ -2,11 +2,11 @@
 
 Plan, specs and task tracking for **Blackwall**, an experimental title runner
 for Xbox Series X|S (GDK) games on Windows x64, built clean-room by the
-Blackwall-6 team.
+Blackwall-xs team.
 
 **This repository is private.** It holds the plan, the task system and the
 process documents. Core code lives in
-[`Blackwall-6/blackwall-core`](https://github.com/Blackwall-6/blackwall-core).
+[`Blackwall-xs/blackwall-core`](https://github.com/Blackwall-xs/blackwall-core).
 
 **Blackwall is not an emulator.** It maps a title's own x64 code onto the host
 CPU and reimplements the console libraries, so no console CPU and no console

@@ -18,12 +18,12 @@ adrs: [0001-cplusplus-core-language]
 
 ## What to build
 
-Initialize the Blackwall core repository (`Blackwall-6/blackwall-core`) as the runner codebase: C++20/CMake build, GPL-3.0-or-later license, project structure, build configuration, CI workflow, and basic scaffolding. The core is adapted from ScarlettX per ADR 0001. This is the foundation for all stage 3 runner work.
+Initialize the Blackwall core repository (`Blackwall-xs/blackwall-core`) as the runner codebase: C++20/CMake build, GPL-3.0-or-later license, project structure, build configuration, CI workflow, and basic scaffolding. The core is adapted from ScarlettX per ADR 0001. This is the foundation for all stage 3 runner work.
 
 ## Scope
 
 **In scope:**
-- `Blackwall-6/blackwall-core` repository initialization (C++20/CMake)
+- `Blackwall-xs/blackwall-core` repository initialization (C++20/CMake)
 - GPL-3.0-or-later license
 - Project directory structure (src, include, tests, exp, docs, tools)
 - CMake build configuration
@@ -38,7 +38,7 @@ Initialize the Blackwall core repository (`Blackwall-6/blackwall-core`) as the r
 
 ## Acceptance criteria
 
-- [x] `Blackwall-6/blackwall-core` repository created (C++20/CMake, GPL-3.0-or-later)
+- [x] `Blackwall-xs/blackwall-core` repository created (C++20/CMake, GPL-3.0-or-later)
 - [x] CMake builds cleanly with no warnings — for the N1 scaffolding targets
       (`blackwall`, `test_version`) at `/W4 /WX`; `blackwall_core` (loader, GPU
       and shim sources) is still outside `blackwall_enable_warnings()` and
@@ -55,8 +55,8 @@ Initialize the Blackwall core repository (`Blackwall-6/blackwall-core`) as the r
 Two details of the scope above do not match the repository that now exists, and
 are kept as written rather than rewritten:
 
-- The repository is named `Blackwall-6/blackwall-core` (the short name
-  `Blackwall-6/Blackwall` redirects to it).
+- The repository is named `Blackwall-xs/blackwall-core` (the short name
+  `Blackwall-xs/Blackwall` redirects to it).
 - The core repository has **no** `tools/check-gates.ps1` and no G1-G3 gates.
   Its CI runs `pr-hygiene` (template sections, `## Task`, no personal absolute
   paths in added lines) and `build-and-test` (Release configure, build, full
@@ -73,13 +73,13 @@ repository and the core has its own.
 
 ## Outcome
 
-The repository `Blackwall-6/blackwall-core` exists as the runner codebase:
+The repository `Blackwall-xs/blackwall-core` exists as the runner codebase:
 C++20/CMake (`cmake_minimum_required(VERSION 3.20)`, `CMAKE_CXX_STANDARD 20`,
 `CMAKE_CXX_EXTENSIONS OFF`), GPL-3.0-or-later in `LICENSE` and as an
 `SPDX-License-Identifier` line in every source file, and the layout this plan
 indexes (`include/`, `src/`, `tests/`, `docs/`, `tools/`, `.githooks/`;
 the scope above also names `exp/`, which the core root does not carry today).
-Delivered by [PR #39](https://github.com/Blackwall-6/blackwall-core/pull/39)
+Delivered by [PR #39](https://github.com/Blackwall-xs/blackwall-core/pull/39)
 ("N1: core runner setup - version single source, scaffolding warnings,
 repository gates"), squash-merged on 2026-12-06T02:55:46Z at merge commit
 `dc2b113`; plan issue #30 was closed on 2026-12-06T04:47:04Z.

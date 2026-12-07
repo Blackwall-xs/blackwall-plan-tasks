@@ -87,7 +87,7 @@ behind a class rung 2 is not assigned, and nothing is zeroed without a line.
 
 ## Acceptance criteria
 
-The first three and the last were met by Blackwall-6/blackwall-core#29 and are
+The first three and the last were met by Blackwall-xs/blackwall-core#29 and are
 recorded in the Outcome below. The per-range criteria are implemented in the branch
 dispatched for this fix and covered by `tests/test_xmem_mapping.cpp`
 (`rung-table-discrete`, `rung-table-integrated`, `predicate-clauses`,
@@ -113,7 +113,7 @@ boxes stay unticked until that branch merges.
 
 ## Outcome
 
-Closed by Blackwall-6/blackwall-core#29 ("feat(xmem): add the identity mapping engine for XMem"), merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06.
+Closed by Blackwall-xs/blackwall-core#29 ("feat(xmem): add the identity mapping engine for XMem"), merged by the owner at merge commit `01bd66f5` (head `6f543f5`, base `main` `dc2b113`) on 2026-12-06.
 
 - CI green on the head: 4 jobs pass (Gates G1-G3, build-and-test, pr-hygiene, xmem-mapping-linux).
 - ctest 33/33 on `6f543f5`; 30 consecutive `test_xmem_mapping` runs with 0 failures.

@@ -41,7 +41,7 @@ Arguments against (noted but outweighed):
 - **Adopt C++ as Blackwall's core language**, reversing the 2026-12-02
   "Rust by default" decision.
 - **Adapt ScarlettX as the starting base** for the dedicated core repository
-  under Blackwall-6 (GPL-3.0-or-later), rather than building a new core from
+  under Blackwall-xs (GPL-3.0-or-later), rather than building a new core from
   scratch.
 - **Keep Blackwall-private** for specs, tasks, gates (G1-G3) and PR classes
   A/B/C, as before.
@@ -56,7 +56,7 @@ Arguments against (noted but outweighed):
   decision is reversed; C++ becomes the default, with per-component exceptions
   allowed only with measurement.
 - PLAN.md §6 is updated: core repo language is C++, not "decided when created."
-- New core repository will be created under Blackwall-6 when development starts
+- New core repository will be created under Blackwall-xs when development starts
   (after Stage 1 studies close).
 - The Rust safety argument no longer applies to the core; injected-code safety
   in C++ must be handled through careful code and auditing instead.
@@ -125,8 +125,8 @@ GPL-3.0-or-later, before it is committed. "It was already in the base" is not
 an answer for anything outside the import at `0be0dcd`.
 
 **Names moved since this ADR was accepted.** The plan repository was renamed
-from `Blackwall-private` to `Blackwall-6/blackwall-plan-tasks`, and the core
-repository is `Blackwall-6/blackwall-core` (created 2026-12-03; the sentences
+from `Blackwall-private` to `Blackwall-xs/blackwall-plan-tasks`, and the core
+repository is `Blackwall-xs/blackwall-core` (created 2026-12-03; the sentences
 above that say it "will be created" are historical). The names in the decision
 text are not rewritten, per the ADR rule; read them as the repositories they
 are today.

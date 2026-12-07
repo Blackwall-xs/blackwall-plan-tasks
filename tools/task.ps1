@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-The task system of Blackwall-6/blackwall-plan-tasks: live state on the task
+The task system of Blackwall-xs/blackwall-plan-tasks: live state on the task
 issues, never a pull request.
 
 .DESCRIPTION
@@ -33,13 +33,13 @@ change and write nothing. That is how the script is tested against a live
 repository.
 
 claim, release and sync-board write the org project board
-("Blackwall-6" project #1). The board follows the label, never the other way
+("Blackwall-xs" project #1). The board follows the label, never the other way
 round: an issue's state label is the source of truth and this script moves the
 item. sync-board reads issues from both blackwall-plan-tasks and
 blackwall-core, because the project is org-level.
 
 Requires gh, authenticated with repo and project scope. The default repository
-is Blackwall-6/blackwall-plan-tasks; set BLACKWALL_TASK_REPO to "owner/repo" to
+is Blackwall-xs/blackwall-plan-tasks; set BLACKWALL_TASK_REPO to "owner/repo" to
 point the script at a scratch repository. Set BLACKWALL_TASK_PROJECT to
 "owner/number" to use a scratch project, and BLACKWALL_TASK_SYNC_REPOS to a
 comma-separated "owner/repo" list to change which repositories sync-board
@@ -72,7 +72,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Owner = 'Blackwall-6'
+$Owner = 'Blackwall-xs'
 # The task repo is blackwall-plan-tasks. It was renamed from Blackwall-private,
 # and GitHub still redirects the old name, so a stale name "works" while hiding
 # the rename - and stops working the day someone creates a repo under the old
@@ -98,7 +98,7 @@ $ClaimLapseDays = 7
 # The org project board is one object for both repositories and is opened by
 # owner and number, never by the task repo's name. BLACKWALL_TASK_PROJECT is
 # the scratch-project override, mirroring BLACKWALL_TASK_REPO.
-$ProjectOwner = 'Blackwall-6'
+$ProjectOwner = 'Blackwall-xs'
 $ProjectNumber = 1
 if ($env:BLACKWALL_TASK_PROJECT) {
     $projParts = $env:BLACKWALL_TASK_PROJECT -split '/', 2

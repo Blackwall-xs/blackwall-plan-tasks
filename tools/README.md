@@ -25,7 +25,7 @@ tooling it mirrors: features land when a task needs them.
 - `claim`, `update` and `release` accept `-WhatIf`, which prints what would
   change and writes nothing. That is how the script is tested against a live
   repository.
-- The repository defaults to `Blackwall-6/blackwall-plan-tasks`; set
+- The repository defaults to `Blackwall-xs/blackwall-plan-tasks`; set
   `BLACKWALL_TASK_REPO=owner/repo` to point the script at a scratch repository.
 
 ## check-gates.ps1 in practice
