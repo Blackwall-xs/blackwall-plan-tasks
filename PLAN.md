@@ -113,6 +113,8 @@ scope links only.
 | N10 | Remaining _f64 rounding/roots/classify, exact narrow raw-buffer RMW and default DXIL opt #88 | core | done | docs/tasks/core/N10-f64-roots-classify.md |
 | M1 | Benchmark harness (frame time, page-op cost, bytes copied per frame) #34 | bench | done | docs/tasks/bench/M01-benchmark-harness.md |
 | M2 | Extended benchmark harness (rendered vs presented fps, RAM and commit, resolution ladder) #42 | bench | done | docs/tasks/bench/M02-extended-benchmark-harness.md |
+| M3 | Stage 4 performance measurement framework #90 | bench | open | docs/tasks/bench/M03-stage4-performance-measurement.md |
+| N11 | GTA VI title bring-up and testing #91 | core | open | docs/tasks/core/N11-gta-vi-title-testing.md |
 
 Task ID prefixes: `E` study, `V` proof of concept, `N` core, `M` bench.
 Numbers pad to two digits in file names (`E01-...`), not in prose (`E1`).
