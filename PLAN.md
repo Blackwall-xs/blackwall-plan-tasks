@@ -108,6 +108,9 @@ scope links only.
 | N5 | XMem per-range memory policy #51 | core | done | docs/tasks/core/N05-xmem-range-policy.md |
 | N6 | Pipeline readiness gate before input #54 | core | done | docs/tasks/core/N06-pipeline-readiness-gate.md |
 | N7 | Shader-heap ceiling as a named failure #55 | core | done | docs/tasks/core/N07-shader-heap-ceiling.md |
+| N8 | Loader in-process mapping crash 0xC0000409 after successful map #86 | core | done | docs/tasks/core/N08-loader-ucrt-crash.md |
+| N9 | PE loader static TLS redirection, thread lifecycle dispatch and crash symbolizer #87 | core | done | docs/tasks/core/N09-pe-loader-static-tls.md |
+| N10 | Remaining _f64 rounding/roots/classify, exact narrow raw-buffer RMW and default DXIL opt #88 | core | done | docs/tasks/core/N10-f64-roots-classify.md |
 | M1 | Benchmark harness (frame time, page-op cost, bytes copied per frame) #34 | bench | done | docs/tasks/bench/M01-benchmark-harness.md |
 | M2 | Extended benchmark harness (rendered vs presented fps, RAM and commit, resolution ladder) #42 | bench | done | docs/tasks/bench/M02-extended-benchmark-harness.md |
 
